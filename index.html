@@ -807,9 +807,9 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
       <option value="Manque médicament">Manque médicament</option>
     </select>
     <select id="miFilterStatut">
-      <option value="__encours">En cours (non résolus)</option>
-      <option value="Résolu">✅ Résolus</option>
-      <option value="">Tous les statuts</option>
+      <option value="__encours">En cours</option>
+      <option value="Résolu">✅ Terminés</option>
+      <option value="">Tous</option>
     </select>
     <input type="text" id="miSearch" placeholder="Rechercher (description...)">
     <label class="gest-only hidden" style="flex-direction:row;align-items:center;gap:5px;font-size:12.5px;font-weight:normal;">
@@ -873,11 +873,12 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
       <option value="Manque médicament">Manque médicament</option>
     </select>
     <select id="mtFilterStatut">
-      <option value="__encours">En cours (non résolus)</option>
-      <option value="__atraiter">🆕 À traiter (nouveau, pris en compte)</option>
+      <option value="__encours">Dossiers en cours</option>
+      <option value="__atraiter">🆕 À traiter / pris en charge</option>
       <option value="__reparation">🔧 Devis / en réparation</option>
-      <option value="Résolu">✅ Résolus</option>
-      <option value="">Tous les statuts</option>
+      <option value="__retard">⏰ Retour prévu dépassé</option>
+      <option value="Résolu">✅ Terminés (dossiers clôturés)</option>
+      <option value="">Tous</option>
     </select>
     <input type="text" id="mtSearch" placeholder="Rechercher (description, prestataire...)">
     <label style="flex-direction:row;align-items:center;gap:5px;font-size:12.5px;font-weight:normal;">
@@ -1761,7 +1762,11 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 <div class="modal-bg" id="modalMaterielIncident"><div class="modal">
   <h3 id="modalMaterielIncidentTitle">Incident matériel</h3>
   <div class="config-box hidden" id="materielIncidentBanner" style="background:#fee2e2;border-color:#fecaca;"></div>
+  <!-- 26.11.2026 : même disposition que la fiche Travaux d'un véhicule (Appareil, Suivi,
+       Planning, Prestataire, Description, Coût et facturation). Les valeurs de statut
+       enregistrées ne changent pas, seuls les libellés (MI_STATUT_LIBELLE). -->
   <div class="form-grid">
+    <div class="form-section-title">Appareil</div>
     <label>Ambulance <select id="fMiAmb2" onchange="refreshMiAssetChoice('2');refreshMiReserveSwap()"><option value="">— Général / Base —</option></select></label>
     <label>Type
       <select id="fMiType2" onchange="onMiEquipementChange('fMiEquipement2','fMiType2','fMiGravite2','fMiEquipementAutre2')"><option>Incident matériel</option><option>Manque matériel</option><option>Manque médicament</option></select>
@@ -1782,9 +1787,25 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <label id="fMiAccordCadreWrap2" class="hidden full">Cadre ayant donné son accord téléphonique (bloquant ou relèves uniquement)
       <select id="fMiAccordCadre2"><option value="">— Sélectionner —</option></select>
     </label>
-    <label>Statut
-      <select id="fMiStatut2" onchange="refreshMiReserveSwap()"><option>Nouveau</option><option>Pris en compte</option><option>Devis en cours</option><option>En réparation</option><option>Résolu</option></select>
+    <div class="form-section-title">Suivi</div>
+    <label class="full">État
+      <select id="fMiStatut2" onchange="refreshMiReserveSwap();syncMiDateReparation()"><option value="Nouveau">À traiter (signalé)</option><option value="Pris en compte">Pris en charge</option><option value="Devis en cours">Devis en cours</option><option value="En réparation">En réparation</option><option value="Résolu">Réparation terminée / résolu</option></select>
     </label>
+    <div class="full" style="display:flex;align-items:center;justify-content:space-between;background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:8px 12px;">
+      <span>Dossier : <span id="fMiDossierBadge" class="badge badge-orange">En cours</span></span>
+      <span style="font-size:11.5px;color:var(--grey);">Clôturé automatiquement à « Réparation terminée » ; l'appareil revient alors en réserve</span>
+    </div>
+
+    <div class="form-section-title">Planning</div>
+    <label>Déclaré le <input type="date" id="fMiDateDeclaration2"></label>
+    <label id="fMiDateReparationWrap2" class="hidden">Parti en réparation / devis le <input type="date" id="fMiDateReparation2"></label>
+    <label id="fMiDateRetourWrap2" class="hidden">Retour prévu le <input type="date" id="fMiDateRetour2">
+      <span style="display:block;font-size:11px;font-weight:400;color:var(--grey);margin-top:4px;">Affiché dans « Prochains rendez-vous » ; en orange s'il est dépassé</span>
+    </label>
+    <label id="fMiDateResolutionWrap2" class="hidden">Terminé le <input type="date" id="fMiDateResolution2"></label>
+
+    <div class="form-section-title">Remplacement</div>
+    <div class="full" id="fMiRemplacementVide" style="font-size:12px;color:var(--grey);">Disponible une fois la fiche enregistrée, pour un appareil installé sur une ambulance.</div>
     <label id="fMiReserveSwapWrap2" class="hidden full">🔄 Remplacer par un appareil de réserve (installé immédiatement ; l'appareil en panne est retiré du véhicule et passe « En réparation »)
       <div style="display:flex;gap:8px;">
         <select id="fMiReserveSwap2" style="flex:1;"><option value="">— Choisir —</option></select>
@@ -1797,15 +1818,20 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
         <button type="button" class="btn btn-outline btn-sm" onclick="createAndInstallReplacementAsset()">Créer et installer</button>
       </div>
     </label>
+    <div class="form-section-title">Prestataire</div>
+    <label>Prestataire <select id="fMiPrestataire" onchange="onMiPrestataireChange()"></select></label>
+    <label class="full hidden" id="fMiPrestataireNouveauWrap">Nom du nouveau prestataire <input id="fMiPrestataireNouveau" placeholder="Sera ajouté automatiquement à l'onglet Prestataires — complétez-y ensuite ses coordonnées"></label>
     <label>Lieu <input id="fMiLieu2"></label>
-    <label class="full">Description <textarea id="fMiDescription2"></textarea></label>
-    <label class="full">Commentaire de résolution <textarea id="fMiCommentaire2" placeholder="Ce qui a été fait / commandé..."></textarea></label>
+
+    <div class="form-section-title">Description</div>
+    <label class="full">Panne / manque constaté <textarea id="fMiDescription2"></textarea></label>
+    <label class="full">Commentaires (ce qui a été fait, commandé…) <textarea id="fMiCommentaire2" placeholder="Ce qui a été fait / commandé..."></textarea></label>
     <label class="full">Documents joints (photos, devis...)
       <div id="fMiDocuments2" style="font-size:12.5px;"></div>
       <input type="file" id="fMiAjoutDocument2" multiple accept="image/*,application/pdf">
     </label>
-    <label>Prestataire <select id="fMiPrestataire" onchange="onMiPrestataireChange()"></select></label>
-    <label class="full hidden" id="fMiPrestataireNouveauWrap">Nom du nouveau prestataire <input id="fMiPrestataireNouveau" placeholder="Sera ajouté automatiquement à l'onglet Prestataires — complétez-y ensuite ses coordonnées"></label>
+
+    <div class="form-section-title">Coût et facturation</div>
     <label>Coût (CHF) <input type="number" step="0.05" id="fMiCout"></label>
     <label>N° facture <input id="fMiFacture"></label>
     <label>Statut paiement
@@ -4543,9 +4569,18 @@ function renderDashboard(){
   // echeances des travaux : RDV déjà programmés chez un prestataire, avec le nombre
   // de jours restants avant la date programmée (ou le retard si la date est dépassée
   // sans que le statut n'ait été mis à jour).
+  // 26.11.2026 : les retours prévus des réparations de matériel (date_retour_prevue)
+  // figurent aussi ici, au même format qu'un RDV de véhicule.
+  const retoursMateriel = (state.materiel_incidents||[])
+    .filter(m => !m.archive && MI_REPAIR_PIPELINE_STATUTS.includes(m.statut) && m.date_retour_prevue)
+    .map(m => {
+      const asset = m.materiel_asset_id ? (state.materiel_assets||[]).find(x=>x.id===m.materiel_asset_id) : null;
+      return {t: {ambulance: m.ambulance || 'Réserve', travaux: '🩺 Retour de réparation — ' + (asset ? asset.nom : (m.equipement_concerne||'matériel')), prestataire: m.prestataire, date_debut: m.date_retour_prevue, priorite: m.priorite}, joursRestants: daysBetween(todayISO(), m.date_retour_prevue)};
+    });
   const travEcheances = state.travaux
     .filter(t => t.etat==='RDV programmé' && t.date_debut && !isArchivedAmbulance(t.ambulance))
     .map(t => ({t, joursRestants: daysBetween(todayISO(), t.date_debut)}))
+    .concat(retoursMateriel)
     .sort((a,b)=>(a.t.date_debut||'').localeCompare(b.t.date_debut||''));
   document.getElementById('dashTravauxEcheances').innerHTML = travEcheances.length ? `<table><thead><tr><th>Ambulance</th><th>Travaux</th><th>Prestataire</th><th>Date programmée</th><th>Temps restant</th><th>Priorité</th></tr></thead><tbody>${
     travEcheances.map(r=>{
@@ -5038,7 +5073,7 @@ function openBoardIncidentView(kind, id){
       ${materielGraviteExigeAccord(m.gravite) && m.cadre_garde_accord ? `<div>🚨 <b>Accord donné par :</b> ${escapeHtml(m.cadre_garde_accord)}</div>` : ''}
       <div><b>Description :</b> ${escapeHtml(m.description||'')}</div>
       <div><b>Priorité :</b> ${escapeHtml(m.priorite||'')}</div>
-      <div><b>Statut :</b> ${escapeHtml(m.statut||'')}</div>
+      <div><b>Statut :</b> ${escapeHtml(materielStatutLibelle(m.statut))}</div>
       ${m.declarant_nom ? `<div><b>Signalé par :</b> ${escapeHtml(m.declarant_nom)}</div>` : ''}
       ${m.lieu ? `<div><b>Lieu :</b> ${escapeHtml(m.lieu)}</div>` : ''}
       ${(m.documents||[]).length ? `<div><b>Photo(s)/document(s) :</b><br>${m.documents.map(d=>`
@@ -7040,7 +7075,7 @@ function maCardHtml(a){
   if(enRep){
     const inc = materielAssetOpenIncident(a);
     const depuis = a.reparation_depuis || (inc && inc.date_creation) || '';
-    ruban = `<div class="ma-ruban-reparation">🔧 EN RÉPARATION${depuis ? ' depuis le ' + fmtDate(depuis) : ''}${inc && inc.statut ? ' · ' + escapeHtml(inc.statut) : ''}</div>`;
+    ruban = `<div class="ma-ruban-reparation">🔧 EN RÉPARATION${depuis ? ' depuis le ' + fmtDate(depuis) : ''}${inc && inc.statut ? ' · ' + escapeHtml(materielStatutLibelle(inc.statut)) : ''}${inc && inc.date_retour_prevue ? ' · retour prévu ' + fmtDate(inc.date_retour_prevue) : ''}</div>`;
   }
   return `
   <div class="veh-card${enRep?' ma-en-reparation':''}" onclick="openMaterielAssetView('${a.id}')" style="cursor:pointer;${a.archive?'opacity:.6;':''}">
@@ -7191,6 +7226,7 @@ function envoyerEnReparation(assetId){
     if(!MI_REPAIR_PIPELINE_STATUTS.includes(ouverte.statut)){
       document.getElementById('fMiStatut2').value = 'En réparation';
       refreshMiReserveSwap();
+      syncMiDateReparation();
       showToast('Panne déjà signalée pour cet appareil : statut passé à « En réparation ». Complétez le prestataire, puis Enregistrer.');
     }
     return;
@@ -7452,6 +7488,14 @@ const MI_HIST_TYPE_LABEL = {declaration:'📋 Signalé', resolution:'✅ Résolu
 // Couleur de badge par statut, partagée entre l'onglet Matériel médical et l'onglet
 // Travaux matériel (mêmes fiches, deux vues) pour éviter qu'un même statut n'apparaisse
 // dans une couleur différente selon l'onglet consulté.
+// Libellés affichés des statuts (26.11.2026, même vocabulaire que les travaux véhicule).
+// Les valeurs ENREGISTRÉES ne changent pas (règles du serveur, données existantes).
+const MI_STATUT_LIBELLE = {'Nouveau':'À traiter', 'Pris en compte':'Pris en charge', 'Devis en cours':'Devis en cours', 'En réparation':'En réparation', 'Résolu':'Terminé'};
+function materielStatutLibelle(statut){ return MI_STATUT_LIBELLE[statut] || statut || ''; }
+// Retour prévu dépassé (réparation encore en cours) → ligne en orange.
+function materielRetourDepasse(m){
+  return !!(m.date_retour_prevue && MI_REPAIR_PIPELINE_STATUTS.includes(m.statut) && m.date_retour_prevue < todayISO());
+}
 function materielStatutBadgeClass(statut){
   if(statut==='Résolu') return 'badge-green';
   if(statut==='Nouveau') return 'badge-red';
@@ -7516,7 +7560,7 @@ function renderMaterielIncidents(){
       <td>${m.gravite ? `<span class="badge ${materielGraviteBadgeClass(m.gravite)}">${escapeHtml(m.gravite)}</span>` : '<span style="color:var(--grey);">—</span>'}</td>
       <td>${escapeHtml(m.description||'')}</td>
       <td><span class="badge ${m.priorite==='URGENT'?'badge-red':'badge-grey'}">${escapeHtml(m.priorite||'')}</span></td>
-      <td><span class="badge ${statutClass}">${escapeHtml(m.statut||'')}</span></td>
+      <td><span class="badge ${statutClass}">${escapeHtml(materielStatutLibelle(m.statut))}</span></td>
       <td>${hist ? `<span style="font-size:11.5px;color:#374151;white-space:pre-line;">${hist}</span>` : (m.statut!=='Résolu' && !m.archive ? '' : '<span style="color:var(--grey);">—</span>')}
         ${(m.statut!=='Résolu' && !m.archive) ? `<button class="btn btn-outline btn-sm" onclick="openResolveMaterielModal('${m.id}')">✅ Résoudre</button>` : ''}</td>
       <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}">
@@ -7600,7 +7644,7 @@ function filteredMaterielTravaux(){
     if(!amb && isArchivedAmbulance(m.ambulance)) return false;
     if(m.archive && !showArchived) return false;
     if(type && m.type!==type) return false;
-    if(!materielStatutCorrespond(m.statut, statut)) return false;
+    if(statut === '__retard' ? !materielRetourDepasse(m) : !materielStatutCorrespond(m.statut, statut)) return false;
     if(q && !JSON.stringify(m).toLowerCase().includes(q)) return false;
     return true;
   }).sort((a,b)=>(b.date_creation||'').localeCompare(a.date_creation||''));
@@ -7631,7 +7675,7 @@ function renderMaterielTravaux(){
   const fStatut = document.getElementById('mtFilterStatut').value;
   const fAmb = document.getElementById('mtFilterAmb').value;
   const avecPanne = new Set((state.materiel_incidents||[]).filter(m=>!m.archive && MI_REPAIR_PIPELINE_STATUTS.includes(m.statut)).map(m=>m.materiel_asset_id).filter(Boolean));
-  const anciens = (fAmb || document.getElementById('mtFilterType').value || !['__encours','__reparation',''].includes(fStatut)) ? []
+  const anciens = (fAmb || document.getElementById('mtFilterType').value || !['__encours','__reparation',''].includes(fStatut)) ? [] /* (« __retard » exclu : pas de date de retour) */
     : (state.materiel_assets||[]).filter(a=>!a.archive && a.en_reparation && materielAssetStatus(a)==='en_reparation' && !avecPanne.has(a.id));
   document.getElementById('mtEmpty').classList.toggle('hidden', list.length + anciens.length > 0);
   const lignesAnciens = anciens.map(a=>`
@@ -7649,7 +7693,9 @@ function renderMaterielTravaux(){
     </tr>`).join('');
   document.getElementById('mtBody').innerHTML = lignesAnciens + list.map(m=>{
     const isNewDecl = m.declare_par_collaborateur && m.statut==='Nouveau';
-    const trStyle = isNewDecl ? 'style="background:#fef2f2;border-left:4px solid var(--red);"' : (m.declare_par_collaborateur ? 'style="border-left:4px solid var(--orange);"' : (m.archive ? 'style="opacity:.55;"' : ''));
+    const trStyle = isNewDecl ? 'style="background:#fef2f2;border-left:4px solid var(--red);"'
+      : (materielRetourDepasse(m) ? 'style="background:#fff7ed;border-left:4px solid var(--orange);"'
+      : (m.declare_par_collaborateur ? 'style="border-left:4px solid var(--orange);"' : (m.archive ? 'style="opacity:.55;"' : '')));
     const declTag = isNewDecl
       ? '<span class="badge badge-red" title="Signalé par un collaborateur, pas encore pris en compte">🆕 </span>'
       : (m.declare_par_collaborateur ? '<span class="badge badge-orange" title="Signalement d\'un collaborateur">✅ </span>' : '');
@@ -7664,7 +7710,7 @@ function renderMaterielTravaux(){
       <td>${m.gravite ? `<span class="badge ${materielGraviteBadgeClass(m.gravite)}">${escapeHtml(m.gravite)}</span>` : '<span style="color:var(--grey);">—</span>'}</td>
       <td>${escapeHtml(m.description||'')}</td>
       <td><span class="badge ${m.priorite==='URGENT'?'badge-red':'badge-grey'}">${escapeHtml(m.priorite||'')}</span></td>
-      <td><span class="badge ${statutClass}">${escapeHtml(m.statut||'')}</span>${MI_REPAIR_PIPELINE_STATUTS.includes(m.statut) ? `<div style="font-size:11px;color:var(--grey);">depuis le ${fmtDate(materielIncidentStatutDepuis(m))}</div>` : ''}</td>
+      <td><span class="badge ${statutClass}">${escapeHtml(materielStatutLibelle(m.statut))}</span>${MI_REPAIR_PIPELINE_STATUTS.includes(m.statut) ? `<div style="font-size:11px;color:var(--grey);">depuis le ${fmtDate(materielIncidentStatutDepuis(m))}</div>` : ''}${MI_REPAIR_PIPELINE_STATUTS.includes(m.statut) && m.date_retour_prevue ? `<div style="font-size:11px;${materielRetourDepasse(m)?'color:#c2410c;font-weight:700;':'color:var(--grey);'}">${materielRetourDepasse(m)?'⏰ retour prévu dépassé : ':'retour prévu : '}${fmtDate(m.date_retour_prevue)}</div>` : ''}${m.statut==='Résolu' ? '<div style="font-size:11px;color:var(--grey);">Dossier clôturé</div>' : ''}</td>
       <td>${m.prestataire ? escapeHtml(m.prestataire) : '—'}</td>
       <td>${m.cout_chf!=null && m.cout_chf!=='' ? parseFloat(m.cout_chf).toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})+' CHF' : '<span style="color:var(--grey);">—</span>'}</td>
       <td>${m.facture_ref ? escapeHtml(m.facture_ref) : '—'}</td>
@@ -7687,6 +7733,8 @@ document.getElementById('btnAddMaterielTravail').onclick = () => editMaterielInc
 // défaut sa date de création — sert d'approximation pour "depuis quand" dans l'onglet
 // Réparation (il n'existe pas de champ dédié "date d'entrée en réparation").
 function materielIncidentStatutDepuis(m){
+  // Date saisie / corrigée à la main dans la fiche (26.11.2026) prioritaire.
+  if(m.date_reparation && MI_REPAIR_PIPELINE_STATUTS.includes(m.statut)) return m.date_reparation;
   const dernierStatut = (m.historique||[]).filter(e=>e.type==='statut').slice(-1)[0];
   return dernierStatut ? dernierStatut.date : m.date_creation;
 }
@@ -7878,7 +7926,7 @@ function editMaterielIncident(id, presets){
   const m = id ? (state.materiel_incidents||[]).find(x=>x.id===id) : Object.assign({}, presets||{});
   const ambOptions = [...new Set(state.vehicules.map(v=>v.nom))].sort();
   document.getElementById('fMiAmb2').innerHTML = '<option value="">— Général / Base —</option>' + ambOptions.map(a=>`<option ${a===m.ambulance?'selected':''}>${escapeHtml(a)}</option>`).join('');
-  document.getElementById('modalMaterielIncidentTitle').textContent = id ? 'Modifier l\'incident / manque' : 'Signaler un incident / manque';
+  document.getElementById('modalMaterielIncidentTitle').textContent = id ? '🧰 Panne / réparation de matériel' : '🧰 Nouvelle panne / manque de matériel';
   const banner = document.getElementById('materielIncidentBanner');
   if(m.declare_par_collaborateur){
     banner.classList.remove('hidden');
@@ -7910,6 +7958,13 @@ function editMaterielIncident(id, presets){
   document.getElementById('fMiAccordCadreWrap2').classList.toggle('hidden', !miBloquant2);
   document.getElementById('fMiAccordCadre2').value = m.cadre_garde_accord || '';
   document.getElementById('fMiStatut2').value = m.statut || 'Nouveau';
+  // Dates modifiables en gestion (26.11.2026) : déclaration, mise en réparation, résolution.
+  document.getElementById('fMiDateDeclaration2').value = m.date_creation || todayISO();
+  document.getElementById('fMiDateDeclaration2').max = todayISO();
+  document.getElementById('fMiDateReparation2').value = MI_REPAIR_PIPELINE_STATUTS.includes(m.statut) ? (id ? materielIncidentStatutDepuis(m) : (m.date_reparation || todayISO())) : (m.date_reparation || '');
+  document.getElementById('fMiDateResolution2').value = m.date_resolution || '';
+  document.getElementById('fMiDateRetour2').value = m.date_retour_prevue || '';
+  syncMiDateReparation();
   document.getElementById('fMiLieu2').value = m.lieu || '';
   document.getElementById('fMiDescription2').value = m.description || '';
   document.getElementById('fMiCommentaire2').value = m.commentaire || '';
@@ -7961,6 +8016,12 @@ function refreshMiReserveSwap(){
   const show = !!(id && veh && CRITICAL_EQUIPEMENT.includes(equip) && statut !== 'Résolu');
   document.getElementById('fMiReserveSwapWrap2').classList.toggle('hidden', !show);
   document.getElementById('fMiCreateReplacementWrap2').classList.toggle('hidden', !show);
+  const vide = document.getElementById('fMiRemplacementVide');
+  if(vide){
+    vide.classList.toggle('hidden', show);
+    vide.textContent = statut === 'Résolu' ? 'Dossier terminé : pas de remplacement à faire.'
+      : (!id ? 'Disponible une fois la fiche enregistrée.' : (!veh ? 'Appareil hors ambulance (réserve, centrale) : pas de remplacement à faire.' : 'Remplacement proposé pour le matériel suivi individuellement (scope, brancard, radio…).'));
+  }
   if(show){
     const options = materielReserveAvailable(equip);
     document.getElementById('fMiReserveSwap2').innerHTML = '<option value="">— Choisir —</option>' + options.map(a=>`<option value="${a.id}">${escapeHtml(a.nom)}</option>`).join('');
@@ -8101,6 +8162,20 @@ document.getElementById('fMiAjoutDocument2').addEventListener('change', async (e
   await pushState();
   renderMi2Documents(m);
 });
+// Affiche « Parti en réparation le » pour Devis en cours / En réparation et « Résolu le »
+// pour Résolu ; pré-remplit la date du jour si le statut vient d'être choisi.
+function syncMiDateReparation(){
+  const statut = document.getElementById('fMiStatut2').value;
+  const enRep = MI_REPAIR_PIPELINE_STATUTS.includes(statut), resolu = statut === 'Résolu';
+  document.getElementById('fMiDateReparationWrap2').classList.toggle('hidden', !enRep);
+  document.getElementById('fMiDateRetourWrap2').classList.toggle('hidden', !enRep);
+  document.getElementById('fMiDateResolutionWrap2').classList.toggle('hidden', !resolu);
+  const badge = document.getElementById('fMiDossierBadge');
+  badge.textContent = resolu ? 'Clôturé' : 'En cours';
+  badge.className = 'badge ' + (resolu ? 'badge-green' : 'badge-orange');
+  if(enRep && !document.getElementById('fMiDateReparation2').value) document.getElementById('fMiDateReparation2').value = todayISO();
+  if(resolu && !document.getElementById('fMiDateResolution2').value) document.getElementById('fMiDateResolution2').value = todayISO();
+}
 // L'appareil part en réparation : il quitte son ambulance ou sa centrale (26.11.2026 :
 // centrale comprise, ex. extincteur du local).
 function materielSortirPourReparation(assetId){
@@ -8134,6 +8209,15 @@ document.getElementById('btnSaveMaterielIncident').onclick = async () => {
     }
   }
   const cout = document.getElementById('fMiCout').value;
+  const dateDecl = document.getElementById('fMiDateDeclaration2').value || todayISO();
+  if(dateDecl > todayISO()){ alert('La date de déclaration ne peut pas être dans le futur.'); return; }
+  const statutChoisi = document.getElementById('fMiStatut2').value;
+  const dateRep = MI_REPAIR_PIPELINE_STATUTS.includes(statutChoisi) ? (document.getElementById('fMiDateReparation2').value || todayISO()) : null;
+  const dateRes = statutChoisi === 'Résolu' ? (document.getElementById('fMiDateResolution2').value || todayISO()) : null;
+  if(dateRep && dateRep < dateDecl){ alert('La date de mise en réparation ne peut pas être avant la date de déclaration.'); return; }
+  if(dateRes && dateRes < dateDecl){ alert('La date de résolution ne peut pas être avant la date de déclaration.'); return; }
+  const dateRetour = dateRep ? (document.getElementById('fMiDateRetour2').value || '') : null;
+  if(dateRetour && dateRetour < dateRep){ alert('Le retour prévu ne peut pas être avant le départ en réparation.'); return; }
   const data = {
     ambulance: document.getElementById('fMiAmb2').value,
     type: document.getElementById('fMiType2').value,
@@ -8159,9 +8243,14 @@ document.getElementById('btnSaveMaterielIncident').onclick = async () => {
     // notamment le cas où le responsable de flotte résout lui-même une fiche sans passer
     // par le bouton public "Résoudre" — sinon cette résolution ne serait pas historisée.
     if(before.statut !== updated.statut){
-      logHistoriqueMateriel(updated, 'statut', 'Responsable de flotte', `${before.statut||'—'} → ${updated.statut||'—'}${updated.statut==='Résolu' && data.commentaire ? ' — '+data.commentaire : ''}`);
+      logHistoriqueMateriel(updated, 'statut', 'Responsable de flotte', `${materielStatutLibelle(before.statut)||'—'} → ${materielStatutLibelle(updated.statut)||'—'}${updated.statut==='Résolu' && data.commentaire ? ' — '+data.commentaire : ''}`);
       if(updated.statut==='Résolu'){ updated.resolu_par = updated.resolu_par || 'Responsable de flotte'; updated.date_resolution = todayISO(); }
     }
+    // Dates saisies dans la fiche (26.11.2026).
+    updated.date_creation = dateDecl;
+    if(dateRep) updated.date_reparation = dateRep;
+    if(dateRetour !== null) updated.date_retour_prevue = dateRetour;
+    if(dateRes) updated.date_resolution = dateRes;
     // Ne réévalue le rattachement à l'appareil (findMaterielAssetFor) que si
     // l'ambulance ou l'équipement concerné a changé, ou s'il n'y avait pas encore de
     // lien — sinon un simple ajustement (coût, statut, commentaire...) sur une fiche
@@ -8184,7 +8273,10 @@ document.getElementById('btnSaveMaterielIncident').onclick = async () => {
     materielEffacerAncienDrapeau(updated.materiel_asset_id);
     state.materiel_incidents[idx] = updated;
   } else {
-    const rec = {id: uid('MI'), declare_par_collaborateur:false, date_creation: todayISO(), historique:[], ...data};
+    const rec = {id: uid('MI'), declare_par_collaborateur:false, date_creation: dateDecl, historique:[], ...data};
+    if(dateRep) rec.date_reparation = dateRep;
+    if(dateRetour) rec.date_retour_prevue = dateRetour;
+    if(dateRes){ rec.date_resolution = dateRes; rec.resolu_par = rec.resolu_par || 'Responsable de flotte'; }
     rec.materiel_asset_id = selectedMiAsset('2') || findMaterielAssetFor(rec.ambulance, rec.equipement_concerne);
     if(rec.materiel_asset_id && MI_REPAIR_PIPELINE_STATUTS.includes(rec.statut)){
       materielSortirPourReparation(rec.materiel_asset_id);
@@ -9197,6 +9289,8 @@ function updateGestionPendingBar(){
     if(nSi) items.push({view:'sinistres', text:'🚨 ' + pl(nSi, 'sinistre déclaré', 'sinistres déclarés')});
     if(nSv) items.push({view:'suivi', text:'🚑 ' + pl(nSv, 'signalement véhicule', 'signalements véhicules')});
     if(nMat) items.push({view:'materiel-travaux', text:'🩺 ' + pl(nMat, 'signalement matériel', 'signalements matériel')});
+    const nRetard = (state.materiel_incidents||[]).filter(m=>!m.archive && materielRetourDepasse(m)).length;
+    if(nRetard) items.push({view:'materiel-travaux', text:'⏰ ' + pl(nRetard, 'retour de réparation dépassé', 'retours de réparation dépassés')});
     const nLiq = countVehiculesLiquidesAAjouter();
     if(nLiq) items.push({view:'board', text:'💧 ' + pl(nLiq, 'ambulance', 'ambulances') + ' : liquide à ajouter'});
   }
@@ -11947,7 +12041,7 @@ function onFaVehiculeChange(){
   const optTravaux = list.map(t=>`<option value="${t.id}" ${t.id===curVal?'selected':''}>${fmtDate(t.date_debut)} — ${escapeHtml((t.travaux||'').slice(0,60))}</option>`).join('');
   const optPannes = pannes.map(m=>{
     const asset = m.materiel_asset_id ? (state.materiel_assets||[]).find(x=>x.id===m.materiel_asset_id) : null;
-    return `<option value="mi:${m.id}" ${('mi:'+m.id)===curVal?'selected':''}>🩺 ${fmtDate(m.date_creation)} — ${escapeHtml(asset ? asset.nom : (m.equipement_concerne||m.type||''))} : ${escapeHtml((m.description||'').slice(0,50))} (${escapeHtml(m.statut||'')})</option>`;
+    return `<option value="mi:${m.id}" ${('mi:'+m.id)===curVal?'selected':''}>🩺 ${fmtDate(m.date_creation)} — ${escapeHtml(asset ? asset.nom : (m.equipement_concerne||m.type||''))} : ${escapeHtml((m.description||'').slice(0,50))} (${escapeHtml(materielStatutLibelle(m.statut))})</option>`;
   }).join('');
   document.getElementById('fFaTravaux').innerHTML = '<option value="">— Aucune —</option>'
     + (optTravaux ? `<optgroup label="Interventions véhicule">${optTravaux}</optgroup>` : '')
@@ -13050,7 +13144,7 @@ const AIDE_FICHES = [
   {titre:'Prendre en charge un signalement', q:['confirmer la prise en charge','repondre au declarant','demander un complement'], mots:'prise charge confirmer accuser reception declarant email complement repondre', r:'Ouvrez la fiche, puis « Confirmer la prise en charge » (un e-mail est préparé si le déclarant a laissé le sien). Pour un sinistre, « Demander un complément » envoie une question.', guide:'gestion'},
   {titre:'Remplacer un appareil en panne', q:['remplacer une radio','installer un appareil de reserve','creer et installer'], mots:'remplacer remplacement installer creer nouveau panne', r:'Fiche de l\'incident (gestion) → vérifiez « Quel appareil ? » → « Remplacer par un appareil de réserve » ou « Créer et installer ». L\'appareil en panne passe « En réparation » et revient en réserve à la résolution.', vue:'materiel-travaux', guide:'gestion'},
   {titre:'Réserve et réparation', q:['ou sont les appareils de reserve','materiel en reparation'], mots:'reserve stock disponible reparation retour appareil liste trouver secours', r:'Onglet <b>Parc matériel</b> : le bouton « 📦 Réserve » montre les appareils disponibles (avec « Affecter à… » pour les installer sur une ambulance), « 🔧 En réparation » ceux qui sont partis. Pour envoyer un appareil en réparation : sa fiche → <b>« 🔧 Envoyer en réparation »</b> → indiquez le motif et le prestataire, puis Enregistrer. L\'appareil quitte son ambulance ou sa centrale ; la réparation se suit dans l\'onglet <b>Pannes &amp; réparations</b> (filtre « Devis / en réparation »), avec coût et facture. Quand vous la passez à « Résolu », l\'appareil revient tout seul en réserve.', vue:'materiel-fiches', guide:'gestion'},
-  {titre:'Pannes et réparations du matériel', q:['ou suivre les pannes de materiel','travaux materiel','suivi des reparations materiel','cout d une reparation materiel'], mots:'panne pannes reparation reparations manque suivi prestataire cout facture travaux materiel devis resolu', r:'Onglet <b>Pannes &amp; réparations</b> (gestion et direction) : une ligne par panne ou manque, comme « Signalements véhicules ». Par défaut, seuls les dossiers en cours ; le menu de statut permet de voir « À traiter », « Devis / en réparation », « Résolus » ou tout. ✏️ ouvre la fiche : prise en charge, statut, prestataire, coût, facture, remplacement de l\'appareil par un appareil de réserve. Pour relier une facture importée : onglet <b>Factures</b> → la facture → « Fiche liée » → rubrique « Matériel médical » ; le coût de la réparation devient le total de ses factures.', vue:'materiel-travaux', guide:'gestion'},
+  {titre:'Pannes et réparations du matériel', q:['ou suivre les pannes de materiel','travaux materiel','suivi des reparations materiel','cout d une reparation materiel'], mots:'panne pannes reparation reparations manque suivi prestataire cout facture travaux materiel devis resolu', r:'Onglet <b>Pannes &amp; réparations</b> (gestion et direction) : une ligne par panne ou manque, comme « Signalements véhicules ». Par défaut, seuls les dossiers en cours ; le menu permet de voir « À traiter », « Devis / en réparation », « Retour prévu dépassé », « Terminés » ou tout. ✏️ ouvre la fiche, rangée comme celle d\'une intervention véhicule : Appareil, Suivi (état, dossier En cours / Clôturé), Planning (déclaré le, parti en réparation le, <b>retour prévu le</b> — affiché dans « Prochains rendez-vous » du tableau de bord, en orange et dans la barre « À prendre en compte » s\'il est dépassé), Remplacement, Prestataire, Description, Coût et facturation. « Terminé » clôture le dossier et remet l\'appareil en réserve (pas de clôture automatique à la date prévue). Pour relier une facture importée : onglet <b>Factures</b> → la facture → « Fiche liée » → rubrique « Matériel médical » ; le coût de la réparation devient le total de ses factures.', vue:'materiel-travaux', guide:'gestion'},
   {titre:'Changer un appareil de place (échange)', q:['changer l affectation d un extincteur','deplacer un appareil','echanger deux appareils','mettre un extincteur dans une autre ambulance'], mots:'affectation affecter deplacer echanger echange extincteur centrale ambulance place prise remplacer', r:'Ouvrez la fiche de l\'appareil : menu « Réaffecter à un autre véhicule », ou ✏️ Modifier la fiche → « Véhicule actuel » ou « Ou centrale » (choisir l\'un vide l\'autre). Une ambulance n\'a qu\'un appareil de chaque type (2 radios, 2 téléphones) et une centrale un seul extincteur : si la place est déjà prise, le logiciel propose un <b>échange</b> — l\'appareil qui l\'occupait prend l\'ancienne place de celui que vous déplacez (ambulance, centrale ou réserve). Le glisser-déposer sur l\'État de la flotte propose aussi l\'échange.', vue:'materiel-fiches', guide:'gestion'},
   {titre:'Fiche Travaux', q:['programmer un rendez vous garage','immobiliser pendant l intervention','cloture automatique'], mots:'travaux rendez vous garage intervention prestataire immobilise alerte cloture date', r:'Onglet Signalements véhicules (gestion). « Véhicule immobilisé » = rouge le jour prévu ; « Utilisable uniquement pour les relèves » = orange avec cadre ; « Alerte sur l\'État de la flotte » = bande sans changer la couleur. Clôture automatique après la date de fin.', vue:'suivi', guide:'gestion'},
   {titre:'Programmer la réparation d\'un sinistre', q:['programmer une reparation apres un sinistre','rendez vous carrosserie sinistre','intervention liee au sinistre'], mots:'sinistre programmer reparation intervention rendez carrosserie garage lier lien', r:'Ouvrez le sinistre (onglet <b>Sinistres</b>, mode gestion ou direction) → « 📅 Programmer une intervention ». Le sinistre est enregistré, puis une fiche d\'intervention s\'ouvre, pré-remplie et liée : date, prestataire, immobilisation ou relèves. Elle apparaît sur l\'État de la flotte, dans les RDV du tableau de bord, le carnet et les factures, comme tous les travaux. La liste des interventions s\'affiche dans le sinistre ; la fiche d\'intervention a un bouton « Ouvrir le sinistre ».', vue:'sinistres', guide:'gestion'},
@@ -13389,7 +13483,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261126-124409';
+const VERSION_LOGICIEL = '20261126-130536';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));

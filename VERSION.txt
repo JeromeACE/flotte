@@ -1,3 +1,3 @@
-Préparé le 26.11.2026 12:44
-Dernier enregistrement : 011f0f5 26.11.2026 12:43 Factures : rattachement possible ├á une panne / r├®paration de mat├®riel (co├╗t = total des factures)
-Code : 20261126-124409
+Préparé le 26.11.2026 13:05
+Dernier enregistrement : 3f7c089 26.11.2026 13:05 Mat├®riel : fiche de panne / r├®paration sur le mod├¿le de la fiche v├®hicule (sections, dossier, retour pr├®vu)
+Code : 20261126-130536
