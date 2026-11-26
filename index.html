@@ -6253,22 +6253,54 @@ function materielAssetOpenIncident(asset){
 // openMaterielAssetView. Même garde-fou anti-doublon que btnSaveMaterielAsset.onclick
 // (voir MATERIEL_QUANTITE_MAX_PAR_VEHICULE) et mêmes droits que la gestion
 // (isGestion||isDirection||isDirectionOp).
+// Échange d'appareils (26.11.2026, demande du propriétaire) : quand la place visée est
+// déjà prise (1 appareil d'un type par ambulance — 2 pour radios/téléphones — et 1 par
+// centrale), on propose d'échanger : l'appareil qui occupait la place prend l'ancienne
+// place de celui qu'on déplace (ambulance, centrale ou réserve ; jamais « en réparation »,
+// il va alors en réserve).
+function materielPlace(a){
+  return a ? {vehicule_actuel:a.vehicule_actuel||'', emplacement_centrale:a.emplacement_centrale||'', en_reparation:!!a.en_reparation && !a.vehicule_actuel && !a.emplacement_centrale, reparation_depuis:a.reparation_depuis||''}
+           : {vehicule_actuel:'', emplacement_centrale:'', en_reparation:false, reparation_depuis:''};
+}
+function materielPlaceLibelle(p){
+  return p.vehicule_actuel || (p.emplacement_centrale ? 'centrale ' + p.emplacement_centrale : 'la réserve');
+}
+function materielMettreA(autre, p){
+  autre.vehicule_actuel = p.vehicule_actuel;
+  autre.emplacement_centrale = p.vehicule_actuel ? '' : p.emplacement_centrale;
+  autre.en_reparation = false;
+  autre.reparation_depuis = '';
+}
+// Renvoie l'appareil à déplacer en échange (ou null si la place est libre) ; false si
+// l'utilisateur refuse l'échange.
+function materielOccupantPour(a, type, dest){
+  const tous = (state.materiel_assets||[]).filter(x=>(!a || x.id!==a.id) && !x.archive && x.type===type);
+  let occupants, max, lieu;
+  if(dest.vehicule_actuel){
+    occupants = tous.filter(x=>x.vehicule_actuel===dest.vehicule_actuel);
+    max = materielMaxParVehicule(type); lieu = dest.vehicule_actuel;
+  } else if(dest.emplacement_centrale){
+    occupants = tous.filter(x=>x.emplacement_centrale===dest.emplacement_centrale);
+    max = 1; lieu = 'La centrale ' + dest.emplacement_centrale;
+  } else return null;
+  if(occupants.length < max) return null;
+  const autre = occupants[0];
+  const ancienne = materielPlace(a);
+  const ok = confirm(`${lieu} a déjà ${max>1 ? occupants.length + ' appareils « ' + type + ' » (maximum ' + max + '), dont ' : ''}« ${autre.nom} ».\n\nÉchanger ? « ${autre.nom} » ira à la place de ${a ? '« ' + a.nom + ' »' : 'ce nouvel appareil'} : ${materielPlaceLibelle(ancienne)}.`);
+  return ok ? autre : false;
+}
 async function reassignMaterielAsset(assetId, newVeh){
   if(!isGestion && !isDirection && !isDirectionOp) return false;
   const a = (state.materiel_assets||[]).find(x=>x.id===assetId);
   if(!a) return false;
-  if((a.vehicule_actuel||'') === (newVeh||'')) return true;
-  if(newVeh){
-    const max = materielMaxParVehicule(a.type);
-    const existants = (state.materiel_assets||[]).filter(x=>x.id!==a.id && !x.archive && x.type===a.type && x.vehicule_actuel===newVeh);
-    if(existants.length >= max){
-      const detail = max>1 ? `${existants.length} appareils "${a.type}" (maximum ${max})` : `un appareil "${a.type}" (${existants[0].nom})`;
-      alert(`Impossible : ${newVeh} a déjà ${detail}. Désaffectez-en un d'abord si vous voulez le remplacer par celui-ci.`);
-      return false;
-    }
-  }
+  if((a.vehicule_actuel||'') === (newVeh||'') && !a.emplacement_centrale) return true;
+  const ancienne = materielPlace(a);
+  const autre = newVeh ? materielOccupantPour(a, a.type, {vehicule_actuel:newVeh}) : null;
+  if(autre === false) return false;
   a.vehicule_actuel = newVeh || '';
+  a.emplacement_centrale = '';
   if(newVeh && a.en_reparation){ a.en_reparation = false; a.reparation_depuis = ''; }
+  if(autre){ materielMettreA(autre, ancienne); showToast('🔁 Échange : ' + a.nom + ' → ' + newVeh + ', ' + autre.nom + ' → ' + materielPlaceLibelle(ancienne) + '.'); }
   await pushState();
   renderAll();
   return true;
@@ -7103,15 +7135,16 @@ function openMaterielAssetView(assetId){
       <div class="fm-bloc-titre">Derniers signalements</div>
       ${incidents.length ? incidents.map(m=>`<div class="fm-inc"><span class="fm-inc-date">${fmtDate(m.date_creation)}</span><span class="fm-inc-txt">${escapeHtml(m.description||m.type||'')}</span><span class="fm-inc-badges"><span class="badge ${materielGraviteBadgeClass(m.gravite)}">${escapeHtml(m.gravite||'')}</span>${m.statut==='Résolu'?' <span class="badge badge-green">Résolu</span>':''}</span></div>`).join('') : '<div class="fm-vide">Aucun signalement pour cet appareil.</div>'}
     </div>
-    ${(isGestion||isDirection||isDirectionOp) && !a.emplacement_centrale && !MATERIEL_FIXE_VEHICULE.includes(a.type) ? `
+    ${(isGestion||isDirection||isDirectionOp) && !MATERIEL_FIXE_VEHICULE.includes(a.type) ? `
     <div class="ma-quick-actions fm-bloc" style="display:flex;flex-direction:column;gap:8px;">
-      <label style="margin:0;">Réaffecter à un autre véhicule
+      <label style="margin:0;">Réaffecter à un autre véhicule <span style="font-weight:400;color:var(--grey);">(si la place est prise, un échange est proposé)</span>
         <select id="vibReassignVeh" onchange="reassignMaterielAssetFromView('${a.id}', this.value)">
-          <option value="">— Non affecté —</option>
+          ${a.emplacement_centrale ? `<option value="__centrale__" selected disabled>🏢 Centrale ${escapeHtml(a.emplacement_centrale)}</option>` : ''}
+          <option value="">— Non affecté (réserve) —</option>
           ${[...new Set((state.vehicules||[]).filter(v=>!v.archive).map(v=>v.nom))].sort().map(nom=>`<option ${a.vehicule_actuel===nom?'selected':''}>${escapeHtml(nom)}</option>`).join('')}
         </select>
       </label>
-    </div>` : ((isGestion||isDirection||isDirectionOp) ? `<div class="fm-bloc fm-vide">${MATERIEL_FIXE_VEHICULE.includes(a.type) ? 'Fixé dans l\'ambulance' : 'Rattaché à une centrale (bâtiment)'} — pour le changer, utilisez « ✏️ Modifier la fiche ».</div>` : '')}
+    </div>` : ((isGestion||isDirection||isDirectionOp) ? `<div class="fm-bloc fm-vide">Fixé dans l'ambulance — pour le changer, utilisez « ✏️ Modifier la fiche ».</div>` : '')}
   </div>`;
   document.getElementById('viewIncidentBoardBody').innerHTML = html;
   // Collaborateurs (2026-10-06) : déclaration d'une panne directement depuis la fiche de
@@ -7147,12 +7180,12 @@ function populateMaCentraleSelect(selected){
 function wireMaAttachmentExclusivity(){
   const vehSel = document.getElementById('fMaVehicule');
   const centraleSel = document.getElementById('fMaCentrale');
+  // 26.11.2026 : plus de menu grisé (le propriétaire ne pouvait plus changer un extincteur
+  // de centrale) — choisir l'un vide simplement l'autre.
   vehSel.onchange = () => {
-    centraleSel.disabled = !!vehSel.value;
     if(vehSel.value) centraleSel.value = '';
   };
   centraleSel.onchange = () => {
-    vehSel.disabled = !!centraleSel.value;
     if(centraleSel.value) vehSel.value = '';
   };
 }
@@ -7177,8 +7210,8 @@ function editMaterielAsset(id){
     + `<option value="${MA_EN_REPARATION}" ${enRep?'selected':''}>🔧 En réparation</option>`
     + vehOptions.map(nom=>`<option ${a.vehicule_actuel===nom?'selected':''}>${escapeHtml(nom)}</option>`).join('');
   populateMaCentraleSelect(a.emplacement_centrale || '');
-  document.getElementById('fMaVehicule').disabled = !!a.emplacement_centrale;
-  document.getElementById('fMaCentrale').disabled = !!a.vehicule_actuel;
+  document.getElementById('fMaVehicule').disabled = false;
+  document.getElementById('fMaCentrale').disabled = false;
   document.getElementById('fMaNumSerieLabel').textContent = materielNumeroLabel(a.type);
   syncMaControleFields(a.type);
   document.getElementById('fMaNumSerie').value = a.numero_serie || '';
@@ -7243,24 +7276,14 @@ document.getElementById('btnSaveMaterielAsset').onclick = async () => {
   // un véhicule — un doublon en trop (ex. 3 Scope sur le même véhicule par erreur) rend
   // les suivants invisibles sans aucun message. On bloque donc l'affectation au-delà du
   // nombre autorisé pour ce type (1 par défaut, 2 pour Radio Polycom/Téléphone).
-  if(vehiculeChoisi){
-    const max = materielMaxParVehicule(type);
-    const existants = (state.materiel_assets||[]).filter(x=>(isNew || x.id!==a.id) && !x.archive && x.type===type && x.vehicule_actuel===vehiculeChoisi);
-    if(existants.length >= max){
-      const detail = max>1 ? `${existants.length} appareils "${type}" (maximum ${max})` : `un appareil "${type}" (${existants[0].nom})`;
-      alert(`Impossible : ${vehiculeChoisi} a déjà ${detail}. Désaffectez-en un d'abord si vous voulez le remplacer par celui-ci.`);
-      return;
-    }
-  }
   // Même garde-fou pour le rattachement à une centrale (boardCentraleExtincteurIconHtml
   // ne cherche lui aussi que le premier appareil trouvé pour cette centrale).
-  if(centraleChoisie){
-    const doublonCentrale = (state.materiel_assets||[]).find(x=>(isNew || x.id!==a.id) && !x.archive && x.type===type && x.emplacement_centrale===centraleChoisie);
-    if(doublonCentrale){
-      alert(`Impossible : "${doublonCentrale.nom}" (${type}) est déjà rattaché à la centrale ${centraleChoisie}. Désaffectez-le d'abord si vous voulez le remplacer par celui-ci.`);
-      return;
-    }
-  }
+  // 26.11.2026 : place déjà prise → proposition d'échange (materielOccupantPour).
+  const ancienne = materielPlace(a);
+  const dest = centraleChoisie ? {emplacement_centrale:centraleChoisie} : {vehicule_actuel:vehiculeChoisi};
+  const memePlace = !isNew && (centraleChoisie ? a.emplacement_centrale===centraleChoisie : (vehiculeChoisi && a.vehicule_actuel===vehiculeChoisi));
+  const autre = memePlace ? null : materielOccupantPour(a, type, dest);
+  if(autre === false) return;
   if(isNew){
     a = {id: uid('MA'), type, archive:false};
     if(!state.materiel_assets) state.materiel_assets = [];
@@ -7282,6 +7305,10 @@ document.getElementById('btnSaveMaterielAsset').onclick = async () => {
   a.date_dernier = document.getElementById('fMaDateDernier').value || '';
   a.date_prochain = document.getElementById('fMaDateProchain').value || '';
   a.commentaire = document.getElementById('fMaCommentaire').value.trim();
+  if(autre){
+    materielMettreA(autre, ancienne);
+    showToast('🔁 Échange : ' + a.nom + ' → ' + materielPlaceLibelle(materielPlace(a)) + ', ' + autre.nom + ' → ' + materielPlaceLibelle(ancienne) + '.');
+  }
   await pushState();
   closeModal('modalMaterielAsset');
   renderAll();
@@ -12906,6 +12933,7 @@ const AIDE_FICHES = [
   {titre:'Prendre en charge un signalement', q:['confirmer la prise en charge','repondre au declarant','demander un complement'], mots:'prise charge confirmer accuser reception declarant email complement repondre', r:'Ouvrez la fiche, puis « Confirmer la prise en charge » (un e-mail est préparé si le déclarant a laissé le sien). Pour un sinistre, « Demander un complément » envoie une question.', guide:'gestion'},
   {titre:'Remplacer un appareil en panne', q:['remplacer une radio','installer un appareil de reserve','creer et installer'], mots:'remplacer remplacement installer creer nouveau panne', r:'Fiche de l\'incident (gestion) → vérifiez « Quel appareil ? » → « Remplacer par un appareil de réserve » ou « Créer et installer ». L\'appareil en panne passe « En réparation » et revient en réserve à la résolution.', vue:'materiel-travaux', guide:'gestion'},
   {titre:'Réserve et réparation', q:['ou sont les appareils de reserve','materiel en reparation'], mots:'reserve stock disponible reparation retour appareil liste trouver secours', r:'Onglet <b>Réserve</b> : appareils disponibles et appareils en réparation (ils reviennent seuls en réserve quand l\'incident est résolu). Onglet <b>Réparation</b> : suivi des réparations. Pour envoyer un appareil en réparation sans signalement : Fiches matériel → la fiche → ✏️ Modifier → Véhicule actuel « 🔧 En réparation » ; à son retour, choisissez une ambulance ou « Non affecté (réserve) ». Dans Fiches matériel, les boutons Ambulances / Réserve / En réparation filtrent la liste.', vue:'materiel-reserve', guide:'gestion'},
+  {titre:'Changer un appareil de place (échange)', q:['changer l affectation d un extincteur','deplacer un appareil','echanger deux appareils','mettre un extincteur dans une autre ambulance'], mots:'affectation affecter deplacer echanger echange extincteur centrale ambulance place prise remplacer', r:'Ouvrez la fiche de l\'appareil : menu « Réaffecter à un autre véhicule », ou ✏️ Modifier la fiche → « Véhicule actuel » ou « Ou centrale » (choisir l\'un vide l\'autre). Une ambulance n\'a qu\'un appareil de chaque type (2 radios, 2 téléphones) et une centrale un seul extincteur : si la place est déjà prise, le logiciel propose un <b>échange</b> — l\'appareil qui l\'occupait prend l\'ancienne place de celui que vous déplacez (ambulance, centrale ou réserve). Le glisser-déposer sur l\'État de la flotte propose aussi l\'échange.', vue:'materiel-fiches', guide:'gestion'},
   {titre:'Fiche Travaux', q:['programmer un rendez vous garage','immobiliser pendant l intervention','cloture automatique'], mots:'travaux rendez vous garage intervention prestataire immobilise alerte cloture date', r:'Onglet Signalements véhicules (gestion). « Véhicule immobilisé » = rouge le jour prévu ; « Utilisable uniquement pour les relèves » = orange avec cadre ; « Alerte sur l\'État de la flotte » = bande sans changer la couleur. Clôture automatique après la date de fin.', vue:'suivi', guide:'gestion'},
   {titre:'Programmer la réparation d\'un sinistre', q:['programmer une reparation apres un sinistre','rendez vous carrosserie sinistre','intervention liee au sinistre'], mots:'sinistre programmer reparation intervention rendez carrosserie garage lier lien', r:'Ouvrez le sinistre (onglet <b>Sinistres</b>, mode gestion ou direction) → « 📅 Programmer une intervention ». Le sinistre est enregistré, puis une fiche d\'intervention s\'ouvre, pré-remplie et liée : date, prestataire, immobilisation ou relèves. Elle apparaît sur l\'État de la flotte, dans les RDV du tableau de bord, le carnet et les factures, comme tous les travaux. La liste des interventions s\'affiche dans le sinistre ; la fiche d\'intervention a un bouton « Ouvrir le sinistre ».', vue:'sinistres', guide:'gestion'},
   {titre:'Prêts de véhicule', q:['preter une ambulance','formation exercice'], mots:'pret preter formation exercice mise disposition', r:'Onglet <b>Prêts</b> : le véhicule passe indisponible pendant la période du prêt, et l\'indisponibilité est annoncée quelques jours avant.', vue:'prets', guide:'gestion'},
@@ -13243,7 +13271,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261126-092737';
+const VERSION_LOGICIEL = '20261126-103358';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
