@@ -443,6 +443,9 @@ body.board-fullscreen main{padding:14px;max-width:none;}
 .bc-suivi-checks input[type=checkbox]{margin:0;width:14px;height:14px;flex:0 0 auto;}
 .bc-perime-form input[type=number]{flex:0 1 108px;min-width:80px;padding:4px 5px;border:1px solid var(--border);border-radius:6px;font-size:11px;background:#fff;margin:0;box-sizing:border-box;}
 .bc-suivi-lastnote{font-size:10.5px;color:var(--grey);margin:-3px 0 5px;}
+.bc-liquide-attente{display:flex;flex-direction:column;gap:4px;margin:0 0 6px;}
+.bc-liquide-item{display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:#fff7ed;border:1px solid #fdba74;border-left:4px solid var(--orange);border-radius:6px;padding:4px 8px;font-size:11.5px;color:#9a3412;}
+.bc-liquide-item .bc-liquide-fait{margin-left:auto;font-size:11px;padding:2px 8px;border:1px solid #16a34a;background:#f0fdf4;color:#166534;border-radius:5px;cursor:pointer;}
 .bc-suivi-detail{display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:6px 7px;margin-top:2px;}
 .bc-suivi-liquide-title{font-size:10px;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.03em;}
 .bc-suivi-liquide-list{display:flex;flex-direction:column;gap:3px;}
@@ -5287,15 +5290,16 @@ function boardCentraleCard(v){
         </div>
       </div>
     </div>
-    <div class="bc-perime ${suiviHebdo.status.level==='red'?'bc-perime-alert':''}">
+    <div class="bc-perime ${suiviHebdo.status.level==='red'?'bc-perime-alert':(liquidesAAjouter(v).length?'bc-perime-alert-orange':'')}">
       <div class="bc-perime-label">🧴 Suivi hebdo — niveaux — dernier : <b>${suiviHebdoDateTxt}</b>${suiviHebdoParTxt} <span class="badge badge-${suiviHebdo.status.level}">${suiviHebdoBadgeTxt}</span></div>
-      ${suiviHebdo.eq && ((suiviHebdo.eq.liquides_ajoutes||[]).length || suiviHebdo.eq.commentaire) ? `<div class="bc-suivi-lastnote">${(suiviHebdo.eq.liquides_ajoutes||[]).length ? '💧 ' + escapeHtml(suiviHebdo.eq.liquides_ajoutes.join(', ')) : ''}${(suiviHebdo.eq.liquides_ajoutes||[]).length && suiviHebdo.eq.commentaire ? ' — ' : ''}${suiviHebdo.eq.commentaire ? escapeHtml(suiviHebdo.eq.commentaire) : ''}</div>` : ''}
+      ${liquidesAAjouter(v).length ? `<div class="bc-liquide-attente">${liquidesAAjouter(v).map(l=>`<div class="bc-liquide-item">💧 À ajouter : <b>${escapeHtml(l.liquide)}</b> — signalé le ${fmtDate(l.date)}${l.par ? ' par '+escapeHtml(l.par) : ''}<button type="button" class="bc-liquide-fait" data-veh="${escapeHtml(v.nom)}" data-liquide="${escapeHtml(l.liquide)}" title="Choisissez vos initiales (Équipier) ci-dessous, puis cliquez">✅ Ajouté</button></div>`).join('')}</div>` : ''}
+      ${suiviHebdo.eq && ((suiviHebdo.eq.liquides_ajoutes||[]).length || suiviHebdo.eq.commentaire) ? `<div class="bc-suivi-lastnote">${(suiviHebdo.eq.liquides_ajoutes||[]).length ? '💧 Ajouté : ' + escapeHtml(suiviHebdo.eq.liquides_ajoutes.join(', ')) : ''}${(suiviHebdo.eq.liquides_ajoutes||[]).length && suiviHebdo.eq.commentaire ? ' — ' : ''}${suiviHebdo.eq.commentaire ? escapeHtml(suiviHebdo.eq.commentaire) : ''}</div>` : ''}
       <div class="bc-perime-form">
         <div class="bc-suivi-checks">
           <label><input type="checkbox" class="bc-suivi-check"> Niveaux contrôlés</label>
         </div>
         <div class="bc-suivi-detail hidden">
-          <div class="bc-suivi-liquide-title">Liquide(s) ajouté(s)</div>
+          <div class="bc-suivi-liquide-title">Liquide(s) à ajouter</div>
           <div class="bc-suivi-liquide-list">
             ${LIQUIDES_SUIVI.map(l=>`<label class="bc-suivi-liquide-label"><input type="checkbox" class="bc-suivi-liquide-opt" value="${escapeHtml(l)}"> ${escapeHtml(l)}</label>`).join('')}
             <label class="bc-suivi-liquide-label"><input type="checkbox" class="bc-suivi-liquide-opt-autre"> Autre :</label>
@@ -5494,15 +5498,24 @@ function wireBoardCards(root){
       if(!eq){ eq = {type:'Suivi hebdomadaire', date_dernier:'', date_prochain:'', commentaire:''}; v.equipement.push(eq); }
       eq.date_dernier = dateRealisee;
       eq.verifie_par = initiales.toUpperCase();
-      eq.liquides_ajoutes = liquides;
-      eq.liquide_ajoute = liquides.length > 0;
+      // 25.11.2026 (demande du propriétaire) : les liquides cochés sont « à ajouter »
+      // (et non plus « ajoutés ») — ils restent en alerte orange sur l'ambulance et
+      // dans la barre de la gestion jusqu'à ce que quelqu'un clique « Ajouté »
+      // (voir .bc-liquide-fait). Un liquide déjà en attente n'est pas ajouté deux fois.
+      const enAttente = Array.isArray(eq.liquides_a_ajouter) ? eq.liquides_a_ajouter.slice() : [];
+      liquides.forEach(l=>{
+        if(!enAttente.some(x=>String(x.liquide).toLowerCase()===l.toLowerCase())) enAttente.push({liquide:l, date:dateRealisee, par:initiales.toUpperCase()});
+      });
+      eq.liquides_a_ajouter = enAttente;
+      eq.liquides_ajoutes = [];
+      eq.liquide_ajoute = false;
       eq.commentaire = quoiControle;
       const kmVal = parseFloat(km);
       if(!state.releves_km) state.releves_km = [];
-      // Chaque relevé conserve aussi les liquides ajoutés et le commentaire de ce
+      // Chaque relevé conserve aussi les liquides signalés et le commentaire de ce
       // contrôle précis (pas seulement le dernier, écrasé sur l'équipement) : c'est
       // ce qui alimente l'historique complet affiché dans le Carnet d'entretien.
-      state.releves_km.push({id: uid('KM'), ambulance: v.nom, date: dateRealisee, km: kmVal, par: initiales.toUpperCase(), liquides_ajoutes: liquides, commentaire: quoiControle});
+      state.releves_km.push({id: uid('KM'), ambulance: v.nom, date: dateRealisee, km: kmVal, par: initiales.toUpperCase(), liquides_a_ajouter: liquides, commentaire: quoiControle});
       // Le kilométrage relevé pendant le suivi hebdomadaire est la source la plus
       // fréquente et la plus fiable : il met directement à jour la fiche véhicule,
       // visible dans l'onglet Véhicules & échéances (voir renderVehicules), sans
@@ -5511,6 +5524,31 @@ function wireBoardCards(root){
       v.km_date = dateRealisee;
       await pushState();
       renderAll();
+    });
+  });
+  // Liquide à ajouter → « Ajouté » : retire l'alerte, garde une trace (qui, quand).
+  // Initiales prises dans le menu « Équipier » du même bloc (obligatoires).
+  root.querySelectorAll('.bc-liquide-fait').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const box = btn.closest('.bc-perime');
+      const slot = box.querySelector('.bc-perime-init-slot');
+      const sel = slot && slot.querySelector('.bc-perime-initiales');
+      const autre = slot && slot.querySelector('.bc-perime-initiales-autre');
+      const initiales = sel ? (sel.value === '__autre__' ? (autre.value||'') : (sel.value||'')).trim().toUpperCase() : '';
+      if(!initiales){ showToast('Choisissez d\'abord vos initiales dans « Équipier » (sous la liste), puis cliquez « Ajouté ».'); if(sel) sel.focus(); return; }
+      const v = state.vehicules.find(x=>x.nom===btn.dataset.veh);
+      const eq = v && (v.equipement||[]).find(e=>e.type==='Suivi hebdomadaire');
+      if(!eq || !Array.isArray(eq.liquides_a_ajouter)) return;
+      const nom = btn.dataset.liquide;
+      const item = eq.liquides_a_ajouter.find(x=>x.liquide===nom);
+      if(!item) return;
+      eq.liquides_a_ajouter = eq.liquides_a_ajouter.filter(x=>x!==item);
+      const hist = Array.isArray(eq.liquides_historique) ? eq.liquides_historique.slice() : [];
+      hist.unshift({liquide:item.liquide, signale_le:item.date, signale_par:item.par||'', ajoute_le:todayISO(), ajoute_par:initiales});
+      eq.liquides_historique = hist.slice(0, 50);
+      await pushState();
+      renderAll();
+      showToast('💧 ' + item.liquide + ' : ajouté (' + initiales + '). Merci !');
     });
   });
   // Désinfection complète et désinfection des sacs (séparées le 2026-10-07) : même
@@ -5872,8 +5910,9 @@ function renderBoardTactile(){
           const bandTravaux = info.travauxBand ? `<span class="bc-tactile-band band-orange">${escapeHtml(info.travauxBand)}</span>` : '';
           const bandEcheance = info.echeanceBand ? `<span class="bc-tactile-band band-orange">${escapeHtml(info.echeanceBand.label)}</span>` : '';
           const bandPerime = info.peremptionBand ? `<span class="bc-tactile-band band-${info.peremptionBand}">⚠️ ${info.peremptionBand==='red' ? 'Péremption dépassée' : 'Péremption proche'}</span>` : '';
+          const bandLiquide = liquidesAAjouter(v).length ? '<span class="bc-tactile-band band-orange">💧 Liquide à ajouter</span>' : '';
           return `<button type="button" class="bc-tactile-veh st-${st}${selected}" data-veh="${escapeHtml(v.nom)}" ${reasonTxt ? `title="${escapeHtml(reasonTxt)}"` : ''}>
-            ${bandReleve}${bandImpactant}${bandTravaux}${bandEcheance}${bandPerime}
+            ${bandReleve}${bandImpactant}${bandTravaux}${bandEcheance}${bandPerime}${bandLiquide}
             <span class="bc-tactile-icon">🚑</span>
             <span class="bc-tactile-nom">${escapeHtml(v.nom)}</span>
             ${reasonTxt ? `<span class="bc-tactile-reason">${escapeHtml(reasonTxt)}</span>` : ''}
@@ -6046,6 +6085,16 @@ function materielMaxParVehicule(type){ return MATERIEL_QUANTITE_MAX_PAR_VEHICULE
 // Liquides couramment vérifiés/complétés lors du suivi hebdomadaire des niveaux —
 // voir le panneau "Liquide(s) ajouté(s)" sur État de la flotte (boardCentraleCard).
 const LIQUIDES_SUIVI = ['Huile moteur','Liquide de refroidissement','Lave-glace','Liquide de frein','AdBlue'];
+// Liquides signalés « à ajouter » lors du suivi hebdo et pas encore ajoutés (25.11.2026).
+// Rangés dans l'équipement « Suivi hebdomadaire » (champ que collaborateurs et bornes
+// peuvent modifier — contrôle des champs), champ optionnel : aucune migration.
+function liquidesAAjouter(v){
+  const eq = v && (v.equipement||[]).find(e=>e.type==='Suivi hebdomadaire');
+  return (eq && Array.isArray(eq.liquides_a_ajouter)) ? eq.liquides_a_ajouter : [];
+}
+function countVehiculesLiquidesAAjouter(){
+  return (state.vehicules||[]).filter(v=>!v.archive && liquidesAAjouter(v).length).length;
+}
 // "Relèves uniquement" (2026-10-06) : le véhicule ne peut servir que pour les relèves ;
 // accord d'un cadre obligatoire comme "Bloquant", mais le véhicule reste disponible et
 // passe en orange sur l'État de la flotte (voir vehiculeSinistresReleve).
@@ -6649,7 +6698,7 @@ function renderCarnet(){
         <td>${fmtDate(r.date)}</td>
         <td>${r.km!=null?Number(r.km).toLocaleString('fr-CH')+' km':'—'}</td>
         <td>${r.par?escapeHtml(r.par):'—'}</td>
-        <td>${(r.liquides_ajoutes&&r.liquides_ajoutes.length)?escapeHtml(r.liquides_ajoutes.join(', ')):(r.source==='gestion'?'<i>relevé km seul</i>':'—')}</td>
+        <td>${(r.liquides_a_ajouter&&r.liquides_a_ajouter.length)?'À ajouter : '+escapeHtml(r.liquides_a_ajouter.join(', ')):((r.liquides_ajoutes&&r.liquides_ajoutes.length)?'Ajouté : '+escapeHtml(r.liquides_ajoutes.join(', ')):(r.source==='gestion'?'<i>relevé km seul</i>':'—'))}</td>
         <td>${r.commentaire?escapeHtml(r.commentaire):'—'}</td>
         ${isGestion ? `<td><button class="icon-btn" title="Corriger ou supprimer ce relevé" onclick="ouvrirReleveKm('${escapeHtml(v.nom)}','${escapeHtml(r.id||'')}')">✏️</button></td>` : ''}
       </tr>`).join('') : `<tr><td colspan="${isGestion?6:5}" class="empty-row">Aucun relevé enregistré.</td></tr>`;
@@ -6690,7 +6739,7 @@ function renderCarnet(){
             ${niveauxTous.length > 10 ? `<button class="btn btn-outline btn-sm" onclick="basculerRelevesTout('${v.id}')">${carnetRelevesTout.has(v.id) ? 'Voir les 10 derniers' : 'Tout afficher'}</button>` : ''}
             ${isGestion ? `<button class="btn btn-outline btn-sm" onclick="ouvrirReleveKm('${escapeHtml(v.nom)}',null)">+ Ajouter un relevé km</button>` : ''}
           </div>
-          <table><thead><tr><th>Date</th><th>Km</th><th>Par</th><th>Liquide(s) ajouté(s)</th><th>Commentaire</th>${isGestion?'<th></th>':''}</tr></thead><tbody>${niveauxRows}</tbody></table>
+          <table><thead><tr><th>Date</th><th>Km</th><th>Par</th><th>Liquides</th><th>Commentaire</th>${isGestion?'<th></th>':''}</tr></thead><tbody>${niveauxRows}</tbody></table>
         </div>
       </div>
     </details>`;
@@ -6751,7 +6800,7 @@ function ouvrirReleveKm(vehNom, id){
   document.getElementById('fRkCommentaire').value = r ? (r.commentaire||'') : '';
   document.getElementById('btnRkSupprimer').classList.toggle('hidden', !r);
   document.getElementById('fRkNote').textContent = r
-    ? (r.source==='gestion' ? 'Relevé saisi en gestion.' : 'Relevé du suivi hebdomadaire (liquides : ' + ((r.liquides_ajoutes||[]).join(', ') || 'aucun') + ').') + ' Le kilométrage du véhicule sera recalculé à partir du relevé le plus récent.'
+    ? (r.source==='gestion' ? 'Relevé saisi en gestion.' : 'Relevé du suivi hebdomadaire (liquides : ' + ((r.liquides_a_ajouter||[]).length ? 'à ajouter : ' + r.liquides_a_ajouter.join(', ') : ((r.liquides_ajoutes||[]).join(', ') || 'aucun')) + ').') + ' Le kilométrage du véhicule sera recalculé à partir du relevé le plus récent.'
     : 'Relevé kilométrique seul (ne remplace pas le suivi hebdomadaire des niveaux).';
   openModal('modalReleveKm');
 }
@@ -9018,6 +9067,8 @@ function updateGestionPendingBar(){
     if(nSi) items.push({view:'sinistres', text:'🚨 ' + pl(nSi, 'sinistre déclaré', 'sinistres déclarés')});
     if(nSv) items.push({view:'suivi', text:'🚑 ' + pl(nSv, 'signalement véhicule', 'signalements véhicules')});
     if(nMat) items.push({view:'materiel-travaux', text:'🩺 ' + pl(nMat, 'signalement matériel', 'signalements matériel')});
+    const nLiq = countVehiculesLiquidesAAjouter();
+    if(nLiq) items.push({view:'board', text:'💧 ' + pl(nLiq, 'ambulance', 'ambulances') + ' : liquide à ajouter'});
   }
   bar.classList.toggle('hidden', !items.length);
   bar.innerHTML = items.length
@@ -12836,7 +12887,7 @@ const AIDE_FICHES = [
   {titre:'Signification des couleurs', q:['que veut dire orange','vehicule rouge','couleur ambulance','disponible avec restriction'], mots:'couleur vert orange rouge disponible indisponible restriction legende signification', r:'<b>Vert</b> : disponible. <b>Orange</b> : disponible avec restriction (relèves uniquement, équipement dégradé, indisponibilité prévue demain). <b>Rouge</b> : ne doit pas partir (sinistre non roulant, panne bloquante, garage du jour, prêt en cours).', vue:'board', guide:'flotte'},
   {titre:'Bandes sur les pictogrammes', q:['bande attention','bandeau sur l ambulance','pieces en commande'], mots:'bande bandeau attention etape pictogramme peremption proche depassee', r:'Les bandes précisent une raison sans changer la couleur : intervention prévue dans les 7 jours (« Attention – date »), étape d\'un dossier travaux, péremption proche ou dépassée, relèves uniquement.', vue:'board', guide:'flotte'},
   {titre:'Valider les péremptions', q:['comment valider les peremptions','controle peremption','initiales peremption refusees'], mots:'peremption medicament controle mensuel valider fait initiale equipier deux', r:'Touchez l\'ambulance, partie Péremptions : choisissez les initiales des <b>2 équipiers (deux personnes différentes)</b>, puis « Fait ». Alerte orange 3 jours avant l\'échéance, rouge le jour venu.', vue:'board', guide:'flotte'},
-  {titre:'Suivi hebdomadaire', q:['suivi hebdo','niveaux','releve kilometrique'], mots:'suivi hebdomadaire niveau huile liquide kilometrage km releve semaine', r:'Touchez l\'ambulance : cochez « Niveaux contrôlés », indiquez le kilométrage et vos initiales, puis « Fait ».', vue:'board', guide:'flotte'},
+  {titre:'Suivi hebdomadaire', q:['suivi hebdo','niveaux','releve kilometrique'], mots:'suivi hebdomadaire niveau huile liquide kilometrage km releve semaine', r:'À faire <b>chaque semaine</b> (orange la veille, rouge au 7e jour). Touchez l\'ambulance : cochez « Niveaux contrôlés », indiquez le kilométrage et vos initiales, puis « Fait ». Un niveau est bas ? Cochez le liquide dans « Liquide(s) à ajouter » : une alerte orange « 💧 À ajouter » reste sur l\'ambulance jusqu\'à ce que quelqu\'un l\'ajoute, choisisse ses initiales (Équipier) et clique « ✅ Ajouté ».', vue:'board', guide:'flotte'},
   {titre:'Désinfection', q:['desinfection','valider desinfection','desinfection des sacs','desinfection complete'], mots:'desinfection mensuelle complete sac sacs nettoyage ambulance', r:'Touchez l\'ambulance : la désinfection complète et la désinfection des sacs sont deux contrôles séparés, chacun avec sa propre date. Pour celui que vous avez fait : cochez sa case, vos initiales, puis « Fait ».', vue:'board', guide:'flotte'},
   {titre:'Icônes du matériel', q:['que signifie le point d exclamation','icone grisee','chiffre 1 2 sur la radio','tablette rouge bleue'], mots:'icone pastille point exclamation grise chiffre materiel affecte tablette 144 attrib', r:'Une icône par appareil. Pastille = état du contrôle ; <b>« ! »</b> = panne en cours ; <b>grisé</b> = aucun appareil affecté ; chiffre <b>1/2</b> = radio ou téléphone n° 1 ou 2 ; tablette <b>144 en rouge</b>, <b>Attrib en bleu</b>.', vue:'board', guide:'flotte'},
   {titre:'Radios, téléphones, tablettes', q:['controle radio','date de controle telephone','tablette controle periodique'], mots:'radio polycom telephone tablette controle periodique date remplacement', r:'Pas de contrôle périodique : en cas de panne, l\'appareil est remplacé par un appareil de réserve pendant la réparation. Ils restent verts tant qu\'aucune panne n\'est ouverte.', guide:'flotte'},
@@ -13192,7 +13243,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261119-164651';
+const VERSION_LOGICIEL = '20261126-092737';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));

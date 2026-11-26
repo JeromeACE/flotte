@@ -1,3 +1,3 @@
-Préparé le 19.11.2026 16:46
-Dernier enregistrement : 8f35db5 19.11.2026 16:43 Cl├┤ture automatique : relire le serveur avant de cl├┤turer (poste pas ├á jour avait referm├® l'intervention ACE 707)
-Code : 20261119-164651
+Préparé le 26.11.2026 09:27
+Dernier enregistrement : 9d0b4bf 25.11.2026 16:14 Suivi hebdo : ┬½ Liquide(s) ├á ajouter ┬╗ avec alerte jusqu'├á l'ajout
+Code : 20261126-092737
