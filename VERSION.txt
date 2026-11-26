@@ -1,3 +1,3 @@
-Préparé le 26.11.2026 10:33
-Dernier enregistrement : d7f282e 26.11.2026 10:33 Mat├®riel : ├®change propos├® quand la place est d├®j├á prise (extincteurs de centrale compris)
-Code : 20261126-103358
+Préparé le 26.11.2026 12:44
+Dernier enregistrement : 011f0f5 26.11.2026 12:43 Factures : rattachement possible ├á une panne / r├®paration de mat├®riel (co├╗t = total des factures)
+Code : 20261126-124409
