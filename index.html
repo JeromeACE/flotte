@@ -212,6 +212,12 @@ table tr:hover td{background:#fafbfc;}
 .acc-carte{border-radius:10px;padding:12px 16px;margin-bottom:10px;border:2px solid;}
 .acc-carte.rouge{background:#fef2f2;border-color:#dc2626;color:#7f1d1d;}
 .acc-carte.bleu{background:#eff6ff;border-color:#2563eb;color:#1e3a8a;}
+.acc-carte.orange{background:#fff7ed;border-color:#ea580c;color:#7c2d12;}
+.acc-carte.verte{background:#f0fdf4;border-color:#16a34a;color:#14532d;}
+.mi-arbre-app{display:inline-flex;align-items:center;gap:6px;}
+.mi-arbre-app svg{width:20px;height:20px;}
+.mi-pastilles{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;}
+.mi-pastilles span{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid currentColor;}
 .acc-carte h3{margin:0 0 6px;font-size:16px;}
 .acc-carte label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:15px;cursor:pointer;}
 .acc-carte input{width:20px;height:20px;flex:none;margin-top:1px;}
@@ -219,7 +225,7 @@ table tr:hover td{background:#fafbfc;}
 .acc-notes{font-size:12.5px;color:var(--grey);margin:4px 0 0;}
 .acc-label{display:flex;flex-direction:column;gap:4px;max-width:320px;font-weight:600;margin-bottom:10px;}
 /* Champs restés au style brut du navigateur (revue d'affichage du 26.11.2026). */
-#fPropNom, #fPropNomAutre, #fPropOnglet, #fCadresGarde, #caViewerVue, .ma-affecter select{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:inherit;font-weight:400;background:#fff;max-width:100%;}
+#fPropNom, #fPropNomAutre, #fPropOnglet, #fCadresGarde, #caViewerVue, #vibReassignVeh, .ma-affecter select{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:inherit;font-weight:400;background:#fff;max-width:100%;}
 .ma-affecter{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:12.5px;font-weight:600;}
 .acc-label select{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:inherit;font-weight:400;background:#fff;}
 .acc-table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px;}
@@ -1740,10 +1746,18 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 </div></div>
 
 <div class="modal-bg" id="modalDeclarationMateriel"><div class="modal">
-  <h3>🚨 Signaler un incident matériel ou un manque</h3>
-  <p style="font-size:12.5px;color:#4b5563;margin-top:-8px;">Ce formulaire est ouvert à tous les collaborateurs, sans code d'accès. Le responsable de flotte sera informé et prendra le relais.</p>
+  <h3>🚨 Signaler une panne ou un manque de matériel</h3>
+  <p style="font-size:12.5px;color:#4b5563;margin-top:-8px;">Répondez aux questions une par une : le logiciel en déduit la gravité, l'effet sur l'ambulance et les consignes à suivre. Le responsable de flotte est informé.</p>
+  <!-- 30.11.2026 : arbre de décision (même principe que la Procédure accident). Les
+       champs techniques ci-dessous (type, équipement, gravité…) sont remplis par
+       l'arbre (miArbre*) et restent cachés ; seuls réapparaissent cadre, lieu,
+       description, photos et nom une fois la réponse obtenue. -->
   <div class="form-grid">
-    <label>Ambulance concernée <select id="fMiAmb" onchange="refreshMiAssetChoice('')"><option value="">— Général / Base (non lié à un véhicule) —</option></select></label>
+    <label class="full">Ambulance concernée <select id="fMiAmb" onchange="refreshMiAssetChoice('');miArbreDepart()"><option value="">— Général / Base (non lié à un véhicule) —</option></select></label>
+  </div>
+  <div id="miArbre" class="acc-questions" style="margin-top:10px;"></div>
+  <div id="miResultat"></div>
+  <div class="form-grid hidden" id="miTechnique">
     <label>Type
       <select id="fMiType" onchange="onMiEquipementChange('fMiEquipement','fMiType','fMiGravite','fMiEquipementAutre')"><option>Incident matériel</option><option>Manque matériel</option><option>Manque médicament</option></select>
     </label>
@@ -1760,12 +1774,14 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <label>Gravité
       <select id="fMiGravite" onchange="syncMiAccordCadreVisibility('fMiGravite','fMiAccordCadreWrap','fMiAccordCadre')"></select>
     </label>
+  </div>
+  <div class="form-grid hidden" id="miSuite">
     <label id="fMiAccordCadreWrap" class="hidden full">Cadre ayant donné son accord téléphonique (bloquant ou relèves uniquement)
       <select id="fMiAccordCadre"><option value="">— Sélectionner —</option></select>
       <span style="font-size:11.5px;font-weight:400;color:#4b5563;">Contactez d'abord l'un des 5 cadres par téléphone pour obtenir son accord, puis indiquez-le ici.</span>
     </label>
     <label>Lieu <input id="fMiLieu" placeholder="Optionnel"></label>
-    <label class="full">Description <textarea id="fMiDescription" placeholder="Ce qui manque ou qui est en panne, quantité si utile..."></textarea></label>
+    <label class="full"><span id="fMiDescriptionLabel">Description</span> <textarea id="fMiDescription" placeholder="Ce qui manque ou qui est en panne, quantité si utile..."></textarea></label>
     <label class="full">Photo(s) (facultatif) <input type="file" id="fMiPhotos" multiple accept="image/*"></label>
     <div class="full" id="fMiPhotosListe" style="font-size:12px;color:#4b5563;"></div>
     <label>Votre nom
@@ -1776,7 +1792,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
   </div>
   <div class="modal-actions">
     <button class="btn btn-outline" onclick="closeModal('modalDeclarationMateriel')">Annuler</button>
-    <button class="btn btn-danger" id="btnSendDeclarationMateriel">Envoyer le signalement</button>
+    <button class="btn btn-danger hidden" id="btnSendDeclarationMateriel">Envoyer le signalement</button>
   </div>
 </div></div>
 
@@ -7219,9 +7235,10 @@ function openMaterielAssetView(assetId){
       <div class="fm-tete-txt">
         <div class="fm-nom">${escapeHtml(a.nom)}</div>
         <div class="fm-type">${escapeHtml(a.type)} · ${maAttachmentLabel(a, false)}</div>
-        <div class="fm-badges"><span class="badge ${materielAssetStatusBadgeClass(opStatus)}">${materielAssetStatusLabel(opStatus)}</span>${panne ? ` <span class="badge badge-orange">⚠️ Panne en cours</span>` : ''}</div>
+        <div class="fm-badges">${materielEtatUniqueHtml(a, panne)}</div>
       </div>
     </div>
+    ${panne ? materielEncadrePanneHtml(a, panne) : ''}
     <div class="fm-bloc">
       <div class="fm-bloc-titre">Contrôle</div>
       ${status.sansControle
@@ -7235,7 +7252,7 @@ function openMaterielAssetView(assetId){
     ${a.commentaire ? `<div class="fm-bloc"><div class="fm-bloc-titre">Remarque</div><div class="fm-texte">${escapeHtml(a.commentaire)}</div></div>` : ''}
     <div class="fm-bloc">
       <div class="fm-bloc-titre">Derniers signalements</div>
-      ${incidents.length ? incidents.map(m=>`<div class="fm-inc"><span class="fm-inc-date">${fmtDate(m.date_creation)}</span><span class="fm-inc-txt">${escapeHtml(m.description||m.type||'')}</span><span class="fm-inc-badges"><span class="badge ${materielGraviteBadgeClass(m.gravite)}">${escapeHtml(m.gravite||'')}</span>${m.statut==='Résolu'?' <span class="badge badge-green">Résolu</span>':''}</span></div>`).join('') : '<div class="fm-vide">Aucun signalement pour cet appareil.</div>'}
+      ${incidents.length ? incidents.map(m=>`<div class="fm-inc"><span class="fm-inc-date">${fmtDate(m.date_creation)}</span><span class="fm-inc-txt">${escapeHtml(m.description||m.type||'')}</span><span class="fm-inc-badges"><span class="badge ${materielGraviteBadgeClass(m.gravite)}">${escapeHtml(m.gravite||'')}</span> <span class="badge ${materielStatutBadgeClass(m.statut)}">${escapeHtml(materielStatutLibelle(m.statut))}${m.statut==='Résolu' && m.date_resolution ? ' le ' + fmtDate(m.date_resolution) : ''}</span></span></div>`).join('') : '<div class="fm-vide">Aucun signalement pour cet appareil.</div>'}
     </div>
     ${(isGestion||isDirection||isDirectionOp) && !MATERIEL_FIXE_VEHICULE.includes(a.type) ? `
     <div class="ma-quick-actions fm-bloc" style="display:flex;flex-direction:column;gap:8px;">
@@ -7256,13 +7273,16 @@ function openMaterielAssetView(assetId){
   // réparation » crée la fiche de réparation reliée à l'appareil (Pannes & réparations) ;
   // si elle existe déjà, « Voir la réparation » l'ouvre.
   const reparationOuverte = (state.materiel_incidents||[]).find(m=>!m.archive && m.materiel_asset_id===a.id && MI_REPAIR_PIPELINE_STATUTS.includes(m.statut));
+  // 30.11.2026 : panne ouverte → ses actions sont dans l'encadré « Panne en cours » ;
+  // le pied de la fiche ne garde que « Modifier la fiche » (pas de doublon).
   document.getElementById('viewIncidentBoardActions').innerHTML = (isGestion||isDirection||isDirectionOp)
-    ? `<button type="button" class="btn btn-outline" data-veh="${escapeHtml(a.vehicule_actuel||'')}" data-equip="${escapeHtml(a.type)}" onclick="closeModal('modalVoirIncidentBoard');editMaterielIncident(null, {ambulance: this.dataset.veh, type: 'Incident matériel', equipement_concerne: this.dataset.equip, materiel_asset_id: '${a.id}'})">🚨 Signaler une panne</button>
+    ? (panne ? `<button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');editMaterielAsset('${a.id}')">✏️ Modifier la fiche</button>` :
+      `<button type="button" class="btn btn-outline" data-veh="${escapeHtml(a.vehicule_actuel||'')}" data-equip="${escapeHtml(a.type)}" onclick="closeModal('modalVoirIncidentBoard');editMaterielIncident(null, {ambulance: this.dataset.veh, type: 'Incident matériel', equipement_concerne: this.dataset.equip, materiel_asset_id: '${a.id}'})">🚨 Signaler une panne</button>
        ${a.archive ? '' : (reparationOuverte
          ? `<button type="button" class="btn btn-outline" onclick="closeModal('modalVoirIncidentBoard');editMaterielIncident('${reparationOuverte.id}')">🔧 Voir la réparation</button>`
          : `<button type="button" class="btn btn-outline" onclick="closeModal('modalVoirIncidentBoard');envoyerEnReparation('${a.id}')">🔧 Envoyer en réparation</button>`)}
-       <button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');editMaterielAsset('${a.id}')">✏️ Modifier la fiche</button>`
-    : (isCollaborateur && a.vehicule_actuel
+       <button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');editMaterielAsset('${a.id}')">✏️ Modifier la fiche</button>`)
+    : (isCollaborateur && a.vehicule_actuel && !panne
       ? `<button type="button" class="btn btn-danger" data-veh="${escapeHtml(a.vehicule_actuel)}" data-equip="${escapeHtml(a.type)}" onclick="closeModal('modalVoirIncidentBoard');openDeclarationMaterielModal(this.dataset.veh, 'Incident matériel', this.dataset.equip, '${a.id}')">🚨 Signaler une panne sur cet appareil</button>`
       : '');
   openModal('modalVoirIncidentBoard');
@@ -7272,6 +7292,48 @@ function openMaterielAssetView(assetId){
 // a déjà un appareil du même type, reassignMaterielAsset refuse et alerte ; on
 // réaffiche alors la fiche pour remettre le menu sur la valeur réelle (annule
 // visuellement le changement refusé).
+// Un seul badge d'état pour un appareil (30.11.2026) : plus de « En service » + « Panne
+// en cours » affichés ensemble.
+function materielEtatUniqueHtml(a, panne){
+  if(a.archive) return '<span class="badge badge-grey">🗄️ Hors service</span>';
+  if(panne && a.vehicule_actuel && panne.ambulance === a.vehicule_actuel){
+    if(panne.gravite === 'Bloquant') return `<span class="badge badge-red">🔴 En panne dans ${escapeHtml(a.vehicule_actuel)} — bloque l'ambulance</span>`;
+    if(panne.gravite === 'Relèves uniquement' || panne.gravite === 'Impactant') return `<span class="badge badge-orange">🟠 En panne dans ${escapeHtml(a.vehicule_actuel)} — ambulance avec restriction</span>`;
+    return `<span class="badge badge-orange">⚠️ Défaut signalé — reste utilisable (${escapeHtml(a.vehicule_actuel)})</span>`;
+  }
+  const s = materielAssetStatus(a);
+  if(s === 'en_reparation' && panne && MI_REPAIR_PIPELINE_STATUTS.includes(panne.statut))
+    return `<span class="badge badge-orange">🔧 En réparation${panne.prestataire ? ' chez ' + escapeHtml(panne.prestataire) : ''}${panne.date_retour_prevue ? ' — retour prévu ' + fmtDate(panne.date_retour_prevue) : ''}</span>`;
+  if(s === 'en_reparation') return '<span class="badge badge-orange">🔧 En panne — à réparer (retiré du service)</span>';
+  if(s === 'en_service') return `<span class="badge badge-green">✅ En service${a.vehicule_actuel ? ' — ' + escapeHtml(a.vehicule_actuel) : (a.emplacement_centrale ? ' — centrale ' + escapeHtml(a.emplacement_centrale) : '')}</span>`;
+  return '<span class="badge badge-blue">📦 En réserve — disponible</span>';
+}
+// Encadré « Panne en cours » en haut de la fiche de l'appareil, avec les actions.
+function materielEncadrePanneHtml(a, m){
+  const gestion = isGestion||isDirection||isDirectionOp;
+  const rempl = m.replacement_asset_id ? (state.materiel_assets||[]).find(x=>x.id===m.replacement_asset_id) : null;
+  const dansAmb = a.vehicule_actuel && a.vehicule_actuel === m.ambulance;
+  const btn = (txt, js, cls) => `<button type="button" class="btn ${cls||'btn-outline'} btn-sm" onclick="closeModal('modalVoirIncidentBoard');${js}">${txt}</button>`;
+  const actions = gestion
+    ? [m.statut === 'Nouveau' ? btn('✅ Prendre en charge', `ackMaterielIncident('${m.id}')`, 'btn-primary') : '',
+       dansAmb ? btn('🔄 Remplacer par un appareil de réserve', `editMaterielIncident('${m.id}')`) : '',
+       !MI_REPAIR_PIPELINE_STATUTS.includes(m.statut) ? btn('🔧 Envoyer en réparation', `envoyerEnReparation('${a.id}')`) : '',
+       btn('✔️ Réglé sur place', `openResolveMaterielModal('${m.id}')`),
+       btn('📂 Voir le dossier', `editMaterielIncident('${m.id}')`)].join('')
+    : (isCollaborateur ? [btn('💬 Ajouter une remarque', `openDeclarationMaterielModal('${escapeHtml(a.vehicule_actuel||m.ambulance||'')}', 'Incident matériel', '${escapeHtml(a.type)}', '${a.id}')`),
+       dansAmb ? btn('✔️ Réglé sur place', `openResolveMaterielModal('${m.id}')`) : ''].join('') : '');
+  return `<div class="fm-bloc" style="background:#fff7ed;border:1.5px solid #fdba74;border-radius:10px;padding:10px 12px;">
+    <div class="fm-bloc-titre" style="color:#9a3412;">⚠️ Panne en cours</div>
+    <div style="font-size:14px;margin-bottom:6px;"><b>${escapeHtml(m.description||m.type||'')}</b></div>
+    <div style="font-size:13px;color:#7c2d12;line-height:1.6;">
+      ${m.gravite ? `<span class="badge ${materielGraviteBadgeClass(m.gravite)}">${escapeHtml(m.gravite)}</span> ` : ''}<span class="badge ${materielStatutBadgeClass(m.statut)}">${escapeHtml(materielStatutLibelle(m.statut))}</span><br>
+      Signalée le ${fmtDate(m.date_creation)}${m.declarant_nom ? ' par ' + escapeHtml(m.declarant_nom) : ''}${m.ambulance ? ' sur ' + escapeHtml(m.ambulance) : ''}${m.cadre_garde_accord ? ' — accord : ' + escapeHtml(m.cadre_garde_accord) : ''}<br>
+      ${rempl ? `🔁 Remplacé par ${escapeHtml(rempl.nom)}` + (rempl.vehicule_actuel ? ' (' + escapeHtml(rempl.vehicule_actuel) + ')' : '') + '<br>' : ''}
+      ${m.ambulance && !dansAmb ? `✅ ${escapeHtml(m.ambulance)} n'est plus bloquée par cette panne<br>` : ''}
+    </div>
+    ${actions ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${actions}</div>` : ''}
+  </div>`;
+}
 // Ouvre une fiche de réparation pré-remplie, reliée à l'appareil, statut « En réparation »
 // (26.11.2026). À l'enregistrement, l'appareil quitte son ambulance ou sa centrale ; il
 // revient en réserve quand la réparation est marquée « Résolu ».
@@ -7543,7 +7605,7 @@ function logHistoriqueMateriel(m, type, auteur, texte){
     type, auteur: auteur || '', texte: texte || '',
   });
 }
-const MI_HIST_TYPE_LABEL = {declaration:'📋 Signalé', resolution:'✅ Résolu', statut:'🔄 Statut'};
+const MI_HIST_TYPE_LABEL = {declaration:'📋 Signalé', resolution:'✅ Résolu', statut:'🔄 Statut', remarque:'💬 Remarque', remplacement:'🔁 Remplacé sur place'};
 // Couleur de badge par statut, partagée entre l'onglet Matériel médical et l'onglet
 // Travaux matériel (mêmes fiches, deux vues) pour éviter qu'un même statut n'apparaisse
 // dans une couleur différente selon l'onglet consulté.
@@ -7921,22 +7983,173 @@ function openDeclarationMaterielModal(presetVeh, presetType, presetEquip, preset
   document.getElementById('fMiDescription').value = '';
   resetPersonnelSelect('fMiNom','fMiNomAutre','');
   document.getElementById('fMiEmail').value = '';
+  // Arbre de décision : ouverture depuis un appareil précis → on part directement de
+  // cet appareil ; sinon de la première question.
+  miArbreDepart(presetAssetId || null, presetType && presetType !== 'Incident matériel' ? 'manque' : null);
   openModal('modalDeclarationMateriel');
+}
+/* ---------- Arbre de décision des pannes de matériel (30.11.2026) ----------
+   Même principe que la Procédure accident : une question à la fois, la gravité est
+   DÉDUITE des réponses (le collaborateur ne la choisit plus). Les réponses remplissent
+   les champs techniques cachés (#miTechnique) ; le résultat affiche la gravité, l'effet
+   sur l'ambulance, l'accord du cadre si nécessaire et les consignes.
+   « La panne suit l'appareil » : si un appareil de réserve est installé, l'ambulance
+   reste disponible (échange fait à l'envoi : appareil en panne retiré, réserve posée). */
+let miArbre = {};
+const MI_ARBRE_RESULTATS = {
+  mineur:   {gravite:'Mineur', couleur:'verte', effet:'Ambulance disponible', cadre:false},
+  impactant:{gravite:'Impactant', couleur:'orange', effet:'Ambulance en orange — disponible avec restriction', cadre:false},
+  releve:   {gravite:'Relèves uniquement', couleur:'orange', effet:'Ambulance en orange — relèves uniquement', cadre:true},
+  bloquant: {gravite:'Bloquant', couleur:'rouge', effet:'Ambulance indisponible', cadre:true},
+  remplace: {gravite:'Bloquant', couleur:'verte', effet:'Ambulance disponible (appareil remplacé)', cadre:false},
+};
+function miArbreDepart(assetId, branche){
+  miArbre = {r:{}};
+  if(branche === 'manque') miArbre.r.probleme = 'manque';
+  if(assetId){
+    const a = (state.materiel_assets||[]).find(x=>x.id===assetId);
+    if(a){ miArbre.r.probleme = 'appareil'; miArbre.r.appareil = a.id; }
+  }
+  miArbreAfficher();
+}
+function miArbreRepondre(cle, valeur){
+  // Changer une réponse efface les suivantes (comme accRepondre).
+  const ordre = ['probleme','appareil','autreTxt','manqueQuoi','indispensable','stock','utilisable','reserve','sans'];
+  const i = ordre.indexOf(cle);
+  ordre.slice(i).forEach(k=>delete miArbre.r[k]);
+  miArbre.r[cle] = valeur;
+  miArbreAfficher();
+}
+// Calcule la question suivante, ou le résultat.
+function miArbreEtapes(){
+  const r = miArbre.r, amb = document.getElementById('fMiAmb').value;
+  const etapes = [];
+  const q = (cle, texte, options, aide) => { etapes.push({cle, texte, options, aide}); return r[cle] === undefined; };
+  if(q('probleme', 'Quel est le problème ?', [['appareil','Un appareil ne fonctionne pas ou mal'],['manque','Il manque du matériel ou un médicament']])) return {etapes};
+  if(r.probleme === 'manque'){
+    if(q('manqueQuoi', 'Que manque-t-il ?', [['Manque médicament','Un médicament'],['Manque matériel','Du matériel (consommable, accessoire…)']])) return {etapes};
+    if(q('indispensable', 'Est-ce indispensable pour partir en intervention ?', [['non','Non'],['oui','Oui']])) return {etapes};
+    if(r.indispensable === 'non') return {etapes, res:'mineur'};
+    if(q('stock', 'Pouvez-vous le prendre au stock de la centrale ?', [['oui','Oui, c\'est fait'],['non','Non, pas de stock']])) return {etapes};
+    if(r.stock === 'oui') return {etapes, res:'mineur', stock:true};
+  } else {
+    const installes = amb ? (state.materiel_assets||[]).filter(a=>!a.archive && a.vehicule_actuel===amb)
+      .sort((a,b)=>(materielTypeSortIndex(a.type)-materielTypeSortIndex(b.type)) || (a.nom||'').localeCompare(b.nom||'', 'fr', {numeric:true})) : [];
+    const opts = installes.map(a=>[a.id, a.nom + (a.type && !(a.nom||'').includes(a.type) ? ' (' + a.type + ')' : ''), a.type]).concat([['autre','Autre matériel (non listé)']]);
+    if(q('appareil', amb ? 'Quel appareil ?' : 'Quel appareil ? (aucune ambulance choisie : choisissez-la en haut pour voir ses appareils)', opts)) return {etapes};
+    const asset = r.appareil !== 'autre' ? (state.materiel_assets||[]).find(a=>a.id===r.appareil) : null;
+    if(asset){
+      // Une seule panne ouverte par appareil : on complète celle qui existe.
+      const ouverte = (state.materiel_incidents||[]).find(m=>!m.archive && m.statut!=='Résolu' && m.materiel_asset_id===asset.id);
+      if(ouverte) return {etapes, deja:ouverte, asset};
+    } else if(r.appareil === 'autre'){
+      etapes.push({cle:'autreTxt', texte:'Précisez le matériel', saisie:true});
+      if(!r.autreTxt) return {etapes};
+    }
+    if(q('utilisable', 'Peut-il encore servir en intervention ?', [['oui','Oui, normalement (défaut mineur)'],['partiel','Oui, mais une fonction manque'],['non','Non, il est hors d\'usage']])) return {etapes, asset};
+    if(r.utilisable === 'oui') return {etapes, res:'mineur', asset};
+    if(r.utilisable === 'non' && asset && CRITICAL_EQUIPEMENT.includes(asset.type) && amb){
+      const dispo = materielReserveAvailable(asset.type);
+      if(dispo.length){
+        if(q('reserve', 'Un appareil de réserve est-il disponible ?', dispo.map(d=>[d.id, 'Oui, j\'installe ' + d.nom + (materielNumerosTexte(d) ? ' (n° ' + materielNumerosTexte(d) + ')' : '')]).concat([['aucun','Non, aucun n\'est disponible sur place']]),
+          'Appareils enregistrés en réserve. Prenez-le, installez-le dans l\'ambulance, puis choisissez-le ici.')) return {etapes, asset};
+        if(r.reserve !== 'aucun') return {etapes, res:'remplace', asset, reserve:(state.materiel_assets||[]).find(a=>a.id===r.reserve)};
+      }
+    }
+  }
+  if(q('sans', r.probleme === 'manque' ? 'L\'ambulance peut-elle partir sans ?' : (r.utilisable === 'partiel' ? 'L\'ambulance peut-elle partir ainsi ?' : 'L\'ambulance peut-elle partir sans cet appareil ?'),
+    [['oui','Oui, sans restriction'],['releve','Seulement pour les relèves'],['non','Non']])) return {etapes};
+  return {etapes, res: r.sans === 'oui' ? 'impactant' : (r.sans === 'releve' ? 'releve' : 'bloquant'), asset: r.appareil && r.appareil !== 'autre' ? (state.materiel_assets||[]).find(a=>a.id===r.appareil) : null};
+}
+function miArbreConsignes(calc){
+  const res = calc.res, asset = calc.asset;
+  const l = [];
+  if(res === 'remplace'){
+    l.push('Installez ' + calc.reserve.nom + ' dans l\'ambulance (c\'est lui qui sera enregistré à sa place).');
+    l.push('Étiquetez ' + asset.nom + ' « EN PANNE » et déposez-le au local matériel de la centrale.');
+    l.push('L\'ambulance reste disponible ; ' + asset.nom + ' attend sa réparation.');
+    return l;
+  }
+  if(MI_ARBRE_RESULTATS[res].cadre) l.push('Appelez un cadre de garde : son accord est obligatoire. Indiquez son nom ci-dessous.');
+  if(res === 'bloquant') l.push('L\'ambulance devient indisponible jusqu\'à la solution. Le responsable de flotte est alerté.');
+  if(res === 'releve') l.push('L\'ambulance ne sert plus que pour les relèves.');
+  if(res === 'impactant') l.push('Prévenez l\'équipe suivante au changement de garde.');
+  if(calc.stock) l.push('Notez dans la description ce que vous avez pris au stock : le responsable de flotte le recommande.');
+  if(miArbre.r.utilisable === 'non' && asset) l.push('Étiquetez ' + asset.nom + ' « EN PANNE ».');
+  if(res === 'mineur' && !calc.stock) l.push('Le responsable de flotte organise la suite.');
+  return l;
+}
+function miArbreAfficher(){
+  const zq = document.getElementById('miArbre'), zr = document.getElementById('miResultat');
+  if(!zq) return;
+  const calc = miArbreEtapes();
+  miArbre.calc = calc;
+  zq.innerHTML = calc.etapes.map(e=>{
+    if(e.saisie) return `<div class="acc-q"><p>${escapeHtml(e.texte)}</p><input type="text" id="miArbreAutre" value="${escapeHtml(miArbre.r.autreTxt||'')}" placeholder="Ex. : lampe frontale, glucomètre…" style="width:100%;max-width:420px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;"> <button type="button" onclick="const v=document.getElementById('miArbreAutre').value.trim(); if(v) miArbreRepondre('autreTxt', v);">Continuer</button></div>`;
+    const choix = miArbre.r[e.cle];
+    return `<div class="acc-q"><p>${escapeHtml(e.texte)}</p>${e.aide ? `<div style="font-size:12.5px;color:#475569;margin:-4px 0 8px;">${escapeHtml(e.aide)}</div>` : ''}${e.options.map(o=>`<button type="button" class="${choix===o[0]?'on':''}" data-cle="${e.cle}" data-val="${escapeHtml(o[0])}"><span class="mi-arbre-app">${o[2] ? materielTypeIcon(o[2], 20) : ''}${escapeHtml(o[1])}</span></button>`).join('')}</div>`;
+  }).join('');
+  zq.querySelectorAll('button[data-cle]').forEach(b=>b.onclick = () => miArbreRepondre(b.dataset.cle, b.dataset.val));
+  const suite = document.getElementById('miSuite'), btn = document.getElementById('btnSendDeclarationMateriel');
+  const cadreWrap = document.getElementById('fMiAccordCadreWrap');
+  // Panne déjà ouverte sur cet appareil → ajout d'une remarque au dossier existant.
+  if(calc.deja){
+    const m = calc.deja;
+    zr.innerHTML = `<div class="acc-carte orange"><h3>⚠️ Panne déjà signalée pour ${escapeHtml(calc.asset.nom)}</h3><div style="font-size:14px;">Le ${fmtDate(m.date_creation)}${m.declarant_nom ? ' par ' + escapeHtml(m.declarant_nom) : ''} — ${escapeHtml(m.description||'')} <b>(${escapeHtml(materielStatutLibelle(m.statut))}${m.gravite ? ', ' + escapeHtml(m.gravite) : ''})</b>.<br>Inutile d'en créer une deuxième : ajoutez votre remarque au dossier existant.</div></div>`;
+    suite.classList.remove('hidden'); cadreWrap.classList.add('hidden');
+    document.getElementById('fMiDescriptionLabel').textContent = 'Votre remarque';
+    btn.classList.remove('hidden'); btn.textContent = 'Ajouter la remarque';
+    return;
+  }
+  document.getElementById('fMiDescriptionLabel').textContent = 'Description';
+  if(!calc.res){ zr.innerHTML = ''; suite.classList.add('hidden'); btn.classList.add('hidden'); return; }
+  const R = MI_ARBRE_RESULTATS[calc.res];
+  // Champs techniques remplis d'après les réponses (lus par l'enregistrement).
+  const r = miArbre.r;
+  document.getElementById('fMiType').value = r.probleme === 'manque' ? r.manqueQuoi : 'Incident matériel';
+  const equip = calc.asset ? calc.asset.type : (r.appareil === 'autre' ? 'Autre / non applicable' : 'Autre / non applicable');
+  document.getElementById('fMiEquipement').innerHTML = materielEquipementOptions(CRITICAL_EQUIPEMENT.includes(equip) ? equip : 'Autre / non applicable');
+  document.getElementById('fMiEquipementAutre').value = r.appareil === 'autre' ? (r.autreTxt||'') : (calc.asset && !CRITICAL_EQUIPEMENT.includes(calc.asset.type) ? calc.asset.type : '');
+  if(document.getElementById('fMiEquipementAutre').value) document.getElementById('fMiEquipement').value = 'Autre / non applicable';
+  document.getElementById('fMiGravite').innerHTML = materielGraviteOptions();
+  document.getElementById('fMiGravite').value = R.gravite;
+  document.getElementById('fMiPriorite').value = (R.gravite === 'Bloquant' && calc.res !== 'remplace') || R.gravite === 'Relèves uniquement' ? 'URGENT' : 'NON URGENT';
+  cadreWrap.classList.toggle('hidden', !R.cadre);
+  zr.innerHTML = `<div class="acc-carte ${R.couleur}"><div class="mi-pastilles"><span>Gravité : ${escapeHtml(calc.res === 'remplace' ? 'Bloquant — appareil remplacé' : R.gravite)}</span><span>${escapeHtml(R.effet)}</span>${R.cadre ? '<span>📞 Accord d\'un cadre obligatoire</span>' : ''}</div><h3>À faire</h3>${miArbreConsignes(calc).map(t=>`<label><input type="checkbox" onchange="this.parentNode.classList.toggle('fait', this.checked)"> <span>${escapeHtml(t)}</span></label>`).join('')}</div>`;
+  suite.classList.remove('hidden');
+  btn.classList.remove('hidden'); btn.textContent = calc.res === 'remplace' ? 'Envoyer et enregistrer l\'échange' : 'Envoyer le signalement';
 }
 document.getElementById('btnAddMaterielIncident2').onclick = () => openDeclarationMaterielModal();
 document.getElementById('btnSendDeclarationMateriel').onclick = async () => {
   const description = document.getElementById('fMiDescription').value.trim();
   const nom = personnelSelectValue('fMiNom','fMiNomAutre');
+  const calc = miArbre.calc || {};
+  if(!calc.res && !calc.deja){ alert('Répondez d\'abord aux questions.'); return; }
   if(!description || !nom){
-    alert('Merci de renseigner au minimum la description et votre nom.');
+    alert(calc.deja ? 'Merci d\'écrire votre remarque et d\'indiquer votre nom.' : 'Merci de renseigner au minimum la description et votre nom.');
+    return;
+  }
+  // Panne déjà ouverte sur cet appareil : remarque ajoutée au dossier existant (champ
+  // « historique », modifiable par les collaborateurs — contrôle des champs).
+  if(calc.deja){
+    const m = (state.materiel_incidents||[]).find(x=>x.id===calc.deja.id);
+    if(!m) return;
+    logHistoriqueMateriel(m, 'remarque', nom, description);
+    await pushState();
+    closeModal('modalDeclarationMateriel');
+    renderAll();
+    merciCollaborateur();
+    showToast('Remarque ajoutée au dossier de la panne.');
     return;
   }
   const gravite = document.getElementById('fMiGravite').value;
   const accordCadre = document.getElementById('fMiAccordCadre').value;
+  const remplace = calc.res === 'remplace';
   // Même règle que pour l'immobilisation d'un véhicule (voir CADRES_GARDE_NOMS) : un
   // incident matériel Bloquant doit d'abord être validé par téléphone par l'un des 5
-  // cadres, et ce nom est tracé sur la fiche.
-  if(materielGraviteExigeAccord(gravite) && !accordCadre){
+  // cadres, et ce nom est tracé sur la fiche. Pas d'accord à demander si l'appareil est
+  // remplacé sur place (l'ambulance reste disponible).
+  if(!remplace && materielGraviteExigeAccord(gravite) && !accordCadre){
     alert('Gravité "' + gravite + '" : merci d\'indiquer quel cadre a donné son accord par téléphone avant de valider le signalement.');
     return;
   }
@@ -7950,7 +8163,7 @@ document.getElementById('btnSendDeclarationMateriel').onclick = async () => {
     priorite: document.getElementById('fMiPriorite').value,
     equipement_concerne: materielEquipementValue('fMiEquipement','fMiEquipementAutre'),
     gravite,
-    cadre_garde_accord: materielGraviteExigeAccord(gravite) ? accordCadre : '',
+    cadre_garde_accord: !remplace && materielGraviteExigeAccord(gravite) ? accordCadre : '',
     lieu: document.getElementById('fMiLieu').value.trim(),
     description,
     commentaire: '',
@@ -7965,8 +8178,21 @@ document.getElementById('btnSendDeclarationMateriel').onclick = async () => {
   // Rattache automatiquement au bon appareil (voir findMaterielAssetFor) — permet à
   // openMaterielAssetView de suivre l'historique de pannes par appareil, même après
   // une réaffectation ultérieure.
-  rec.materiel_asset_id = selectedMiAsset('') || findMaterielAssetFor(rec.ambulance, rec.equipement_concerne);
+  rec.materiel_asset_id = calc.asset ? calc.asset.id : (miArbre.r.appareil === 'autre' ? null : (selectedMiAsset('') || findMaterielAssetFor(rec.ambulance, rec.equipement_concerne)));
   logHistoriqueMateriel(rec, 'declaration', nom, description);
+  // Échange sur place (arbre de décision, 30.11.2026) : l'appareil en panne quitte
+  // l'ambulance et l'appareil de réserve y est installé → l'ambulance reste disponible
+  // (la panne suit l'appareil — materielPanneSurAmbulance).
+  if(remplace && calc.asset && calc.reserve){
+    const panne = (state.materiel_assets||[]).find(a=>a.id===calc.asset.id);
+    const reserve = (state.materiel_assets||[]).find(a=>a.id===calc.reserve.id);
+    if(panne && reserve && panne.vehicule_actuel === rec.ambulance && !reserve.vehicule_actuel){
+      panne.vehicule_actuel = '';
+      reserve.vehicule_actuel = rec.ambulance;
+      rec.replacement_asset_id = reserve.id;
+      logHistoriqueMateriel(rec, 'remplacement', nom, reserve.nom + ' installé à la place de ' + panne.nom + ' sur ' + rec.ambulance);
+    }
+  }
   const echecsPhotos = await envoyerPhotosEnAttente(miSelectedFiles, rec, uploadMaterielPhoto);
   miSelectedFiles = [];
   if(echecsPhotos) showToast(echecsPhotos + ' photo(s) n\'ont pas pu être envoyées (connexion ?). Le signalement est enregistré.');
@@ -13194,7 +13420,7 @@ const AIDE_FICHES = [
   {titre:'Changer la centrale d\'une ambulance', q:['deplacer une ambulance','changer de centrale','mettre au garage'], mots:'centrale deplacer changer perreard grangettes pdn bi garage', r:'Touchez l\'ambulance, puis choisissez la nouvelle centrale dans le menu « Centrale » de sa fiche.', vue:'board', guide:'flotte'},
   {titre:'Signaler une panne véhicule', q:['signaler une panne','probleme moteur','voyant allume','le vehicule ne demarre pas'], mots:'panne probleme vehicule moteur frein voyant demarre casse signaler mecanique', r:'Mode collaborateur → onglet <b>Signalements véhicules</b> → « Panne / problème véhicule ». Indiquez si le véhicule peut rouler ; pour « Relèves uniquement » ou « Immobilisé », appelez d\'abord un cadre et indiquez son nom.', vue:'suivi', guide:'signaler'},
   {titre:'Modifier mon signalement', q:['modifier mon signalement','corriger une erreur dans mon signalement'], mots:'modifier corriger signalement erreur changer', r:'Tant que le responsable de flotte ne l\'a pas pris en compte, votre signalement reste modifiable depuis l\'onglet Signalements véhicules. Ensuite, contactez-le.', vue:'suivi', guide:'signaler'},
-  {titre:'Signaler un incident matériel', q:['scope en panne','aspiration ne marche pas','il manque du materiel','manque medicament'], mots:'materiel medical incident manque medicament scope brancard aspiration chaise extincteur panne', r:'Mode collaborateur → onglet <b>Contrôles & matériel</b> → « Signaler un incident / manque ». Choisissez l\'équipement et la gravité (Bloquant, Relèves uniquement, Impactant, Mineur). Les deux premières demandent l\'accord d\'un cadre.', vue:'materiel', guide:'signaler'},
+  {titre:'Signaler un incident matériel', q:['scope en panne','aspiration ne marche pas','il manque du materiel','manque medicament'], mots:'materiel medical incident manque medicament scope brancard aspiration chaise extincteur panne', r:'Onglet <b>Contrôles & matériel</b> → « Signaler un incident / manque » (ou l\'icône de l\'appareil sur l\'État de la flotte). Choisissez l\'ambulance puis <b>répondez aux questions</b> : le logiciel en déduit la gravité et affiche les consignes. Appareil hors d\'usage et un appareil de <b>réserve</b> disponible : installez-le dans l\'ambulance et choisissez-le — l\'échange est enregistré et l\'ambulance reste disponible. Sinon, pour « Bloquant » ou « Relèves uniquement », appelez d\'abord un cadre et indiquez son nom. Appareil déjà signalé : ajoutez simplement une remarque au dossier existant.', vue:'materiel', guide:'signaler'},
   {titre:'Panne d\'une radio ou d\'un téléphone', q:['la radio 2 ne marche plus','telephone casse','tablette en panne'], mots:'radio polycom telephone tablette appareil precis panne casse ne marche plus', r:'Sur l\'État de la flotte, touchez l\'ambulance, « Afficher » sur la ligne Matériel embarqué, puis l\'icône de l\'appareil (le chiffre indique 1 ou 2) → « Signaler une panne sur cet appareil » (en mode collaborateur). L\'appareil est déjà sélectionné. Sinon : onglet Contrôles & matériel, puis « Quel appareil ? ».', vue:'board', guide:'signaler'},
   {titre:'Déclarer un sinistre', q:['j ai eu un accident','declarer un accident','constat amiable','bris de glace'], mots:'sinistre accident collision constat amiable bris glace vol vandalisme assurance tiers', r:'Mode collaborateur → <b>Signalements véhicules</b> → « Déclarer un sinistre ». Ambulance, date, circonstances, tiers, photos ou constat, votre nom et e-mail. Si le véhicule est immobilisé ou limité aux relèves, l\'accord d\'un cadre est obligatoire.', vue:'suivi', guide:'signaler'},
   {titre:'Signaler un impact carrosserie', q:['rayure','impact carrosserie','choc sans accident'], mots:'carrosserie impact rayure bosse choc photo', r:'Onglet <b>Carrosserie</b> → « Signaler un impact » : photo et emplacement. Pour un accident avec un tiers, utilisez « Déclarer un sinistre ».', vue:'carrosserie', guide:'signaler'},
@@ -13545,7 +13771,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261130-145623';
+const VERSION_LOGICIEL = '20261130-154437';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
