@@ -77,7 +77,7 @@ main{padding:20px 22px 60px;max-width:1400px;margin:0 auto;}
 /* Tableau de bord redessiné : bandeaux d'alerte en cartes visuelles, cartes KPI
    regroupées et plus riches (icône + valeur), sections en 2 colonnes pour réduire le
    défilement. Les valeurs et calculs restent inchangés — seule la présentation change. */
-.dash-alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:14px;}
+.dash-alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin-bottom:14px;}
 .alert-card{background:#fee2e2;border:1px solid #fecaca;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;}
 .alert-card .ac-icon{font-size:22px;line-height:1;}
 .alert-card .ac-text{flex:1;}
@@ -157,7 +157,7 @@ main{padding:20px 22px 60px;max-width:1400px;margin:0 auto;}
 .kpi-lite .kl-val .alert{color:var(--red);}
 .kpi-lite .kl-val .warn{color:var(--orange);}
 .kpi-lite .kl-val .sep{font-size:14px;color:var(--grey);font-weight:400;margin:0 2px;}
-.dash-2col{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;margin-bottom:0;}
+.dash-2col{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(540px,100%),1fr));gap:16px;margin-bottom:0;}
 .dash-2col .section{margin-bottom:0;}
 .dash-2col-wrap{margin-bottom:18px;}
 .cost-repartition{display:flex;align-items:center;gap:16px;}
@@ -177,7 +177,7 @@ table tr:hover td{background:#fafbfc;}
 .badge-grey{background:#e5e7eb;color:#374151;}
 .badge-blue{background:#dbeafe;color:#1e40af;}
 .badge-indigo{background:#e0e7ff;color:#3730a3;}
-.veh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;}
+.veh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px;}
 /* Fiches matériel : barre de filtres par type (masque visuel pour n'afficher qu'un
    type à la fois) + en-têtes de regroupement quand aucun filtre n'est actif (voir
    renderMaTypeFilters / renderMaGrid). */
@@ -218,6 +218,10 @@ table tr:hover td{background:#fafbfc;}
 .acc-carte label.fait{text-decoration:line-through;opacity:.6;}
 .acc-notes{font-size:12.5px;color:var(--grey);margin:4px 0 0;}
 .acc-label{display:flex;flex-direction:column;gap:4px;max-width:320px;font-weight:600;margin-bottom:10px;}
+/* Champs restés au style brut du navigateur (revue d'affichage du 26.11.2026). */
+#fPropNom, #fPropNomAutre, #fPropOnglet, #fCadresGarde, #caViewerVue, .ma-affecter select{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:inherit;font-weight:400;background:#fff;max-width:100%;}
+.ma-affecter{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:12.5px;font-weight:600;}
+.acc-label select{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:inherit;font-weight:400;background:#fff;}
 .acc-table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px;}
 .acc-table td{padding:6px 8px;border-bottom:1px solid #e2e8f0;vertical-align:top;}
 .acc-table td:first-child{width:38%;font-weight:600;color:#334155;}
@@ -302,7 +306,7 @@ table tr:hover td{background:#fafbfc;}
   #printArea th,#printArea td{border:1px solid #ccc;padding:4px 6px;text-align:left;}
   #printArea h3{font-size:13px;margin:16px 0 6px;color:#0f172a;}
 }
-.board-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start;}
+.board-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;align-items:start;}
 .board-col{background:#eef0f4;border-radius:14px;padding:12px;}
 .board-col h3{margin:0 0 10px;font-size:14px;color:var(--navy);display:flex;justify-content:space-between;align-items:center;padding:0 2px;}
 .board-col h3 .count{background:var(--navy);color:#fff;border-radius:20px;padding:1px 9px;font-size:11.5px;}
@@ -443,6 +447,15 @@ body.board-fullscreen main{padding:14px;max-width:none;}
 .bc-suivi-checks input[type=checkbox]{margin:0;width:14px;height:14px;flex:0 0 auto;}
 .bc-perime-form input[type=number]{flex:0 1 108px;min-width:80px;padding:4px 5px;border:1px solid var(--border);border-radius:6px;font-size:11px;background:#fff;margin:0;box-sizing:border-box;}
 .bc-suivi-lastnote{font-size:10.5px;color:var(--grey);margin:-3px 0 5px;}
+/* Affichage téléphone (26.11.2026) : barres de disponibilité du tableau de bord sans
+   largeur fixe ; tableaux de l'aide et du carnet défilables au lieu de déborder. */
+.dash-dispo-veh{width:80px;flex:0 0 auto;}
+.dash-dispo-val{width:190px;flex:0 0 auto;}
+@media (max-width:600px){
+  .dash-dispo-veh{width:62px;}
+  .dash-dispo-val{width:auto;max-width:48%;}
+}
+.aide-sec, .carnet-sub{overflow-x:auto;}
 .bc-liquide-attente{display:flex;flex-direction:column;gap:4px;margin:0 0 6px;}
 .bc-liquide-item{display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:#fff7ed;border:1px solid #fdba74;border-left:4px solid var(--orange);border-radius:6px;padding:4px 8px;font-size:11.5px;color:#9a3412;}
 .bc-liquide-item .bc-liquide-fait{margin-left:auto;font-size:11px;padding:2px 8px;border:1px solid #16a34a;background:#f0fdf4;color:#166534;border-radius:5px;cursor:pointer;}
@@ -825,7 +838,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
       </tr></thead>
       <tbody id="miBody"></tbody>
     </table>
-    <div class="empty hidden" id="miEmpty">Aucun incident matériel ni manque signalé.</div>
+    <div class="empty hidden" id="miEmpty">Aucune panne ni aucun manque pour ce filtre (par défaut : ceux en cours).</div>
   </div>
 </section>
 
@@ -1053,6 +1066,11 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 <section class="view" id="view-reglages">
   <div class="section">
     <h2>🔌 Partage en temps réel (Supabase)</h2>
+    <div class="lock-note" style="margin-bottom:10px;">✅ Déjà configuré et sécurisé (comptes, droits par rôle, espaces de fichiers privés). Ne modifiez rien ici sans le responsable informatique.</div>
+    <!-- Revue d'affichage du 26.11.2026 : l'ancienne procédure d'installation (table
+         unique ouverte, espaces de fichiers publics) est périmée depuis le verrouillage
+         du 20.10 et le découpage du 26.10 — repliée et signalée comme telle. -->
+    <details style="margin-bottom:10px;"><summary style="cursor:pointer;font-size:12.5px;color:var(--grey);">Ancienne procédure d'installation (périmée — ne pas utiliser)</summary>
     <div class="config-box">
       Pour que vos collègues et la direction voient les mêmes données que vous, en temps réel, cet outil se connecte
       à une base de données gratuite (Supabase). <b>Cette étape n'est à faire qu'une seule fois.</b>
@@ -1064,6 +1082,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
       version). Copiez l'<b>URL du projet</b> (en haut de cette page) et la clé, puis collez-les ci-dessous.
       <div class="lock-note" style="margin-top:8px;margin-bottom:0;">💡 Selon la date de création de votre projet, la clé peut s'appeler <b>"anon" / "public"</b> (ancienne appellation) ou <b>"Publishable key"</b> — commençant par <code style="display:inline;padding:1px 6px;">sb_publishable_...</code> ou par <code style="display:inline;padding:1px 6px;">eyJ...</code> (les deux fonctionnent, ne prenez jamais la clé "secret" / "service_role").</div>
     </div>
+    </details>
     <div class="field-row">
       <input type="text" id="cfgUrl" placeholder="URL du projet Supabase (https://xxxx.supabase.co)">
       <input type="text" id="cfgKey" placeholder="Clé publishable / anon-public (jamais la clé secret)">
@@ -1073,6 +1092,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <div class="lock-note" id="connMsg"></div>
   </div>
 
+  <details class="section"><summary style="cursor:pointer;font-weight:700;color:var(--navy);">🗄️ Stockage des fichiers (factures, sinistres, carrosserie) — déjà en place et privé ; ancienne procédure périmée, ne pas utiliser</summary>
   <div class="section">
     <h2>📄 Stockage des factures PDF</h2>
     <div class="config-box">
@@ -1114,6 +1134,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     </div>
     <div class="lock-note">Tant que cette étape n'est pas faite, les photos ajoutées ne sont pas conservées au-delà de votre navigateur.</div>
   </div>
+  </details>
 
   <div class="section">
     <h2>🔄 Relire les factures déjà importées</h2>
@@ -4669,11 +4690,11 @@ function renderDashboard(){
     const cls = r.taux>=95?'var(--green)':(r.taux>=85?'var(--orange)':'var(--red)');
     return `
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-      <div style="width:80px;font-size:12.5px;">${escapeHtml(r.veh)}</div>
-      <div style="flex:1;background:#f1f2f4;border-radius:6px;overflow:hidden;height:18px;">
+      <div class="dash-dispo-veh" style="font-size:12.5px;">${escapeHtml(r.veh)}</div>
+      <div style="flex:1;min-width:40px;background:#f1f2f4;border-radius:6px;overflow:hidden;height:18px;">
         <div style="width:${r.taux}%;background:${cls};height:100%;"></div>
       </div>
-      <div style="width:190px;text-align:right;font-size:12.5px;"><b style="color:${cls};">${r.taux.toFixed(1)}%</b> <span style="color:var(--grey);">(${r.jours} j. immob.)</span>${r.hasStale?' <span title="Dossier « En cours » ouvert depuis plus de 30 jours sans date de fin — vérifiez s\'il doit être clôturé dans l\'onglet Travaux." style="cursor:help;">⚠️</span>':''}</div>
+      <div class="dash-dispo-val" style="text-align:right;font-size:12.5px;"><b style="color:${cls};">${r.taux.toFixed(1)}%</b> <span style="color:var(--grey);">(${r.jours} j. immob.)</span>${r.hasStale?' <span title="Dossier « En cours » ouvert depuis plus de 30 jours sans date de fin — vérifiez s\'il doit être clôturé dans l\'onglet Travaux." style="cursor:help;">⚠️</span>':''}</div>
     </div>`;
   }).join('') : '<div class="empty">Aucun véhicule enregistré.</div>';
 
@@ -4901,8 +4922,10 @@ function vehiculeIndispoInfo(vehNom){
   // aspiration, chaise) et qualifié "Bloquant" immobilise le véhicule exactement
   // comme un sinistre non roulant, dès l'ouverture de la fiche et jusqu'à sa
   // résolution — voir materielGraviteDefault / CRITICAL_EQUIPEMENT.
+  // 30.11.2026 : la panne suit l'APPAREIL — elle ne bloque l'ambulance que tant que
+  // l'appareil en panne y est encore installé (materielPanneSurAmbulance).
   const incidentBloquant = (state.materiel_incidents||[])
-    .filter(m=>m.ambulance===vehNom && m.statut!=='Résolu' && !m.archive && m.gravite==='Bloquant')
+    .filter(m=>materielPanneSurAmbulance(m, vehNom) && m.gravite==='Bloquant')
     .sort((a,b)=>(a.date_creation||'').localeCompare(b.date_creation||''))[0];
   if(incidentBloquant) return {indispo:true, motif:`Panne bloquante : ${incidentBloquant.equipement_concerne || incidentBloquant.description || 'équipement'}`, depuis:incidentBloquant.date_creation};
   // On se base sur la date (date_debut), pas sur l'état saisi à la main : un dossier
@@ -4971,14 +4994,41 @@ function vehiculeSinistresReleve(vehNom){
   const signalements = (state.travaux||[]).filter(t=>t.ambulance===vehNom && t.roulant==='releve' && t.dossier==='En cours' && t.etat!=='Intervention terminée')
     .map(t=>({origine:'signalement', date:t.date_debut, cadre:t.cadre_garde_accord||''}));
   // Et pour les signalements matériel de gravité "Relèves uniquement" non résolus.
-  const materiel = (state.materiel_incidents||[]).filter(m=>m.ambulance===vehNom && m.statut!=='Résolu' && !m.archive && m.gravite==='Relèves uniquement')
+  const materiel = (state.materiel_incidents||[]).filter(m=>materielPanneSurAmbulance(m, vehNom) && m.gravite==='Relèves uniquement')
     .map(m=>({origine:'matériel' + (m.equipement_concerne && !/^Autre/.test(m.equipement_concerne) ? ' (' + m.equipement_concerne + ')' : ''), date:(m.date_creation||'').slice(0,10), cadre:m.cadre_garde_accord||''}));
   return sinistres.concat(signalements, materiel);
 }
 function vehiculeAlertesImpactantes(vehNom){
   return (state.materiel_incidents||[])
-    .filter(m=>m.ambulance===vehNom && m.statut!=='Résolu' && !m.archive && m.gravite==='Impactant')
+    .filter(m=>materielPanneSurAmbulance(m, vehNom) && m.gravite==='Impactant')
     .sort((a,b)=>(a.date_creation||'').localeCompare(b.date_creation||''));
+}
+// Panne « qui pèse » encore sur l'ambulance (30.11.2026, demande du propriétaire : la
+// panne est liée à l'appareil, pas à l'ambulance). Panne ouverte de cette ambulance ET :
+//  - reliée à un appareil précis encore installé sur cette ambulance ; ou
+//  - sans appareil précis (manque de médicaments, matériel non suivi) — comme avant.
+// Dès que l'appareil est retiré ou remplacé, l'ambulance n'est plus bloquée ; la panne
+// reste ouverte sur l'appareil (indisponible) jusqu'à « Terminé ».
+function materielPanneSurAmbulance(m, vehNom){
+  if(!m || m.ambulance!==vehNom || m.statut==='Résolu' || m.archive) return false;
+  if(!m.materiel_asset_id) return true;
+  const a = (state.materiel_assets||[]).find(x=>x.id===m.materiel_asset_id);
+  if(!a || a.archive) return true;
+  return a.vehicule_actuel === vehNom;
+}
+// Appareil retiré pour panne et pas (encore) remplacé : l'ambulance roule avec un
+// appareil en moins → orange « Disponible avec restriction » (choix du propriétaire).
+// Renvoie les types manquants à cause d'une panne ouverte de cette ambulance.
+function materielManquantsApresPanne(vehNom){
+  const types = new Set();
+  (state.materiel_incidents||[]).forEach(m=>{
+    if(!m || m.ambulance!==vehNom || m.statut==='Résolu' || m.archive || !m.materiel_asset_id) return;
+    const a = (state.materiel_assets||[]).find(x=>x.id===m.materiel_asset_id);
+    if(!a || a.archive || a.vehicule_actuel===vehNom) return;
+    const installes = (state.materiel_assets||[]).filter(x=>!x.archive && x.type===a.type && x.vehicule_actuel===vehNom).length;
+    if(installes < materielAttendus(vehNom, a.type)) types.add(a.type);
+  });
+  return [...types];
 }
 // Interventions Travaux ouvertes pour lesquelles on a coché "Alerte sur l'État de la
 // flotte" (t.alerte_board, demande du 01.10) : le véhicule reste disponible ET vert,
@@ -5008,7 +5058,9 @@ function boardIncidentsFor(vehNom){
   // les boutons "+ Signaler" pour rien. Le type reste choisi dans le formulaire lui-même
   // (fMiType/fMiType2), il continue de piloter la gravité par défaut et les filtres des
   // autres onglets — seul l'affichage sur le board est simplifié.
-  const miOpen = (state.materiel_incidents||[]).filter(m=>m.ambulance===vehNom && m.statut!=='Résolu' && !m.archive);
+  // 30.11.2026 : seulement les pannes qui concernent encore cette ambulance (appareil
+  // en panne toujours installé, ou panne sans appareil précis).
+  const miOpen = (state.materiel_incidents||[]).filter(m=>materielPanneSurAmbulance(m, vehNom));
   return {
     vehicule: open,
     materiel: miOpen,
@@ -5296,6 +5348,7 @@ function boardCentraleCard(v){
       })()}
     </div>
     ${releves.length ? `<div class="bc-impactant-note">${releves.map(r=>`<div class="bc-impactant-item">🔁 Relèves uniquement — ${r.origine} du ${fmtDate(r.date)}${r.cadre ? ' (accord : '+escapeHtml(r.cadre)+')' : ''}</div>`).join('')}</div>` : ''}
+    ${!indispo.indispo && materielManquantsApresPanne(v.nom).length ? `<div class="bc-impactant-note">${materielManquantsApresPanne(v.nom).map(t=>`<div class="bc-impactant-item">⚠️ Manque : ${escapeHtml(t)} — appareil parti en panne, pas encore remplacé (installer un appareil de réserve)</div>`).join('')}</div>` : ''}
     ${indispo.indispo ? `<div class="bc-indispo-note">${escapeHtml(indispo.motif)} — depuis le ${fmtDate(indispo.depuis)}</div>` : ''}
     ${(!indispo.indispo && indispo.upcoming) ? `<div class="bc-upcoming-note">📅 Indisponible à partir du ${fmtDate(indispo.date)} (${indispo.jours===0?"aujourd'hui":(indispo.jours===1?'demain':'dans '+indispo.jours+' j')}) — ${escapeHtml(indispo.motif)}</div>` : ''}
     ${impactants.length ? `<div class="bc-impactant-note">${impactants.map(m=>`<div class="bc-impactant-item" onclick="openBoardIncidentView('materiel','${m.id}')" title="Cliquer pour voir le détail">⚠️ ${escapeHtml(m.equipement_concerne||'Équipement')} — impactant, non bloquant</div>`).join('')}</div>` : ''}
@@ -5812,14 +5865,16 @@ function boardTactileStatusInfo(vehNom){
     echeanceBand = {urgent: indispo.jours<=1, label: '⚠️ Attention' + (dateTxt ? ' – ' + dateTxt : '')};
   }
   impactants.forEach(m => reasons.push('⚠️ ' + (m.equipement_concerne||'Équipement') + ' dégradé'));
+  const manquants = materielManquantsApresPanne(vehNom);
+  manquants.forEach(t => reasons.push('⚠️ Manque : ' + t + ' (appareil parti en panne, pas encore remplacé)'));
   const alertesTravaux = vehiculeAlertesTravaux(vehNom);
   alertesTravaux.forEach(t => reasons.push('🔧 ' + (t.etat||'Travaux') + ' — ' + (t.travaux||'')));
   // L'alerte Travaux (alertesTravaux) ne change PAS la couleur du pictogramme : juste
   // une bande, comme les péremptions (demande du 01.10, le véhicule reste vert).
-  const st = (releves.length || impactants.length || (echeanceBand && echeanceBand.urgent)) ? 'bientot' : 'dispo';
+  const st = (releves.length || impactants.length || manquants.length || (echeanceBand && echeanceBand.urgent)) ? 'bientot' : 'dispo';
   if(peremptionReason) reasons.push(peremptionReason);
   const travauxBand = alertesTravaux.length ? '🔧 ' + alertesTravaux[0].etat + (alertesTravaux.length>1 ? ' (+' + (alertesTravaux.length-1) + ')' : '') : null;
-  return {status:st, reasons, peremptionBand, echeanceBand, impactant: impactants.length>0, travauxBand, releve: releves.length>0};
+  return {status:st, reasons, peremptionBand, echeanceBand, impactant: impactants.length>0, manquants, travauxBand, releve: releves.length>0};
 }
 function boardTactileStatus(vehNom){
   return boardTactileStatusInfo(vehNom).status;
@@ -5935,7 +5990,8 @@ function renderBoardTactile(){
           //   déjà répercuté sur `st` par boardTactileStatusInfo).
           // - peremptionBand : jamais de fond teinté, juste la bande (voir plus haut).
           const bandReleve = info.releve ? '<span class="bc-tactile-band band-orange">🔁 Relèves uniquement</span>' : '';
-          const bandImpactant = info.impactant ? '<span class="bc-tactile-band band-orange">⚠️ Équipement dégradé</span>' : '';
+          const bandImpactant = info.impactant ? '<span class="bc-tactile-band band-orange">⚠️ Équipement dégradé</span>'
+            : ((info.manquants||[]).length ? `<span class="bc-tactile-band band-orange">⚠️ Manque : ${escapeHtml(info.manquants[0])}</span>` : '');
           const bandTravaux = info.travauxBand ? `<span class="bc-tactile-band band-orange">${escapeHtml(info.travauxBand)}</span>` : '';
           const bandEcheance = info.echeanceBand ? `<span class="bc-tactile-band band-orange">${escapeHtml(info.echeanceBand.label)}</span>` : '';
           const bandPerime = info.peremptionBand ? `<span class="bc-tactile-band band-${info.peremptionBand}">⚠️ ${info.peremptionBand==='red' ? 'Péremption dépassée' : 'Péremption proche'}</span>` : '';
@@ -6362,13 +6418,15 @@ function materielAssetStatus(asset){
   if(!asset.vehicule_actuel && !asset.emplacement_centrale){
     // asset.en_reparation (2026-11-10) : appareil mis « En réparation » directement depuis sa
     // fiche, sans signalement de panne — reste en réparation jusqu'à sa réaffectation.
-    const enReparation = !!asset.en_reparation || (state.materiel_incidents||[]).some(m=>!m.archive && m.materiel_asset_id===asset.id && MI_REPAIR_PIPELINE_STATUTS.includes(m.statut));
+    // 30.11.2026 : toute panne ouverte (pas seulement devis / réparation) rend l'appareil
+    // retiré indisponible — il ne doit jamais être proposé comme appareil de réserve.
+    const enReparation = !!asset.en_reparation || (state.materiel_incidents||[]).some(m=>!m.archive && m.materiel_asset_id===asset.id && m.statut!=='Résolu');
     return enReparation ? 'en_reparation' : 'en_reserve';
   }
   return 'en_service';
 }
 function materielAssetStatusLabel(status){
-  return {en_service:'✅ En service', en_reserve:'📦 En réserve', en_reparation:'🔧 En réparation', hors_service:'🗄️ Hors service'}[status] || status;
+  return {en_service:'✅ En service', en_reserve:'📦 En réserve', en_reparation:'🔧 En panne / réparation', hors_service:'🗄️ Hors service'}[status] || status;
 }
 function materielAssetStatusBadgeClass(status){
   return {en_service:'badge-green', en_reserve:'badge-blue', en_reparation:'badge-orange', hors_service:'badge-grey'}[status] || 'badge-grey';
@@ -7062,7 +7120,8 @@ function maAttachmentLabel(a, greyWhenEmpty){
   if(a.vehicule_actuel) return escapeHtml(a.vehicule_actuel);
   if(a.emplacement_centrale) return `🏢 ${escapeHtml(a.emplacement_centrale)} (bâtiment)`;
   if(!a.archive && materielAssetStatus(a)==='en_reparation') return greyWhenEmpty ? '<b style="color:#92400e;">🔧 En réparation</b>' : '🔧 En réparation';
-  return greyWhenEmpty ? '<span style="color:var(--grey);">Non affecté</span>' : 'Non affecté';
+  if(a.archive) return greyWhenEmpty ? '<span style="color:var(--grey);">Non affecté</span>' : 'Non affecté';
+  return greyWhenEmpty ? '<span style="color:#1d4ed8;">📦 Réserve</span>' : '📦 Réserve';
 }
 function maCardHtml(a){
   const status = echeanceCompute(a.type, a.date_dernier, a.date_prochain);
@@ -7075,7 +7134,7 @@ function maCardHtml(a){
   if(enRep){
     const inc = materielAssetOpenIncident(a);
     const depuis = a.reparation_depuis || (inc && inc.date_creation) || '';
-    ruban = `<div class="ma-ruban-reparation">🔧 EN RÉPARATION${depuis ? ' depuis le ' + fmtDate(depuis) : ''}${inc && inc.statut ? ' · ' + escapeHtml(materielStatutLibelle(inc.statut)) : ''}${inc && inc.date_retour_prevue ? ' · retour prévu ' + fmtDate(inc.date_retour_prevue) : ''}</div>`;
+    ruban = `<div class="ma-ruban-reparation">🔧 ${inc && !MI_REPAIR_PIPELINE_STATUTS.includes(inc.statut) ? 'EN PANNE (à réparer)' : 'EN RÉPARATION'}${depuis ? ' depuis le ' + fmtDate(depuis) : ''}${inc && inc.statut ? ' · ' + escapeHtml(materielStatutLibelle(inc.statut)) : ''}${inc && inc.date_retour_prevue ? ' · retour prévu ' + fmtDate(inc.date_retour_prevue) : ''}</div>`;
   }
   return `
   <div class="veh-card${enRep?' ma-en-reparation':''}" onclick="openMaterielAssetView('${a.id}')" style="cursor:pointer;${a.archive?'opacity:.6;':''}">
@@ -7089,7 +7148,7 @@ function maCardHtml(a){
       ${a.commentaire ? `<div>${escapeHtml(a.commentaire)}</div>` : ''}
     </div>
     ${opStatus==='en_reserve' && (isGestion||isDirection||isDirectionOp) ? `
-    <label style="margin-top:8px;" onclick="event.stopPropagation();">📦 Affecter à
+    <label class="ma-affecter" onclick="event.stopPropagation();">📦 Affecter à
       <select onclick="event.stopPropagation();" onchange="reassignMaterielAsset('${a.id}', this.value)">
         <option value="">— Choisir une ambulance —</option>
         ${[...new Set((state.vehicules||[]).filter(v=>!v.archive).map(v=>v.nom))].sort().map(nom=>`<option>${escapeHtml(nom)}</option>`).join('')}
@@ -7664,7 +7723,10 @@ function materielIncidentAppareilHtml(m){
   const asset = m.materiel_asset_id ? (state.materiel_assets||[]).find(x=>x.id===m.materiel_asset_id) : null;
   const rempl = m.replacement_asset_id ? (state.materiel_assets||[]).find(x=>x.id===m.replacement_asset_id) : null;
   return (asset ? `<div style="font-size:11.5px;"><a href="#" onclick="event.preventDefault();openMaterielAssetView('${asset.id}')" title="Ouvrir la fiche de l'appareil">🏷️ ${escapeHtml(asset.nom)}</a></div>` : '')
-    + (rempl ? `<div style="font-size:11.5px;color:#166534;">🔄 remplacé par ${escapeHtml(rempl.nom)}</div>` : '');
+    + (rempl ? `<div style="font-size:11.5px;color:#166534;">🔄 remplacé par ${escapeHtml(rempl.nom)}</div>` : '')
+    // 30.11.2026 : l'appareil en panne n'est plus dans l'ambulance → elle n'est plus bloquée.
+    + (asset && m.ambulance && m.statut!=='Résolu' && !m.archive && asset.vehicule_actuel!==m.ambulance
+        ? `<div style="font-size:11.5px;color:#166534;">✅ ${escapeHtml(m.ambulance)} n'est plus bloquée par cette panne${materielManquantsApresPanne(m.ambulance).includes(asset.type) ? ` <span style="color:#c2410c;">(manque : ${escapeHtml(asset.type)} → orange)</span>` : ''}</div>` : '');
 }
 function renderMaterielTravaux(){
   updateMaterielNavBadges();
@@ -13142,7 +13204,7 @@ const AIDE_FICHES = [
   {titre:'Quand la restriction se lève-t-elle ?', q:['le vehicule reste rouge','comment remettre disponible','fin d immobilisation'], mots:'lever restriction remettre disponible fin cloturer resolu termine reste rouge', r:'Automatiquement quand le dossier est traité : sinistre clôturé, incident matériel « Résolu », intervention « terminée » (ou date de fin dépassée). Pour un sinistre, passer « Oui, roulant » lève aussi l\'immobilisation.', guide:'cadre'},
   {titre:'Alertes pour la gestion', q:['ou voir les nouveaux signalements','barre rouge','alerte sonore'], mots:'alerte barre rouge nouveau signalement attente prise charge son sonore tableau bord', r:'En gestion et direction, une barre rouge sous les onglets récapitule sur toutes les pages les sinistres et signalements à prendre en compte ; un clic mène à l\'onglet. Une alerte sonore signale chaque nouveauté.', vue:'dashboard', guide:'gestion'},
   {titre:'Prendre en charge un signalement', q:['confirmer la prise en charge','repondre au declarant','demander un complement'], mots:'prise charge confirmer accuser reception declarant email complement repondre', r:'Ouvrez la fiche, puis « Confirmer la prise en charge » (un e-mail est préparé si le déclarant a laissé le sien). Pour un sinistre, « Demander un complément » envoie une question.', guide:'gestion'},
-  {titre:'Remplacer un appareil en panne', q:['remplacer une radio','installer un appareil de reserve','creer et installer'], mots:'remplacer remplacement installer creer nouveau panne', r:'Fiche de l\'incident (gestion) → vérifiez « Quel appareil ? » → « Remplacer par un appareil de réserve » ou « Créer et installer ». L\'appareil en panne passe « En réparation » et revient en réserve à la résolution.', vue:'materiel-travaux', guide:'gestion'},
+  {titre:'Remplacer un appareil en panne', q:['remplacer une radio','installer un appareil de reserve','creer et installer'], mots:'remplacer remplacement installer creer nouveau panne', r:'Fiche de l\'incident (gestion) → vérifiez « Quel appareil ? » → « Remplacer par un appareil de réserve » ou « Créer et installer ». L\'appareil en panne passe « En réparation » et revient en réserve à la résolution. La panne suit l\'<b>appareil</b>, pas l\'ambulance : dès que l\'appareil en panne n\'est plus dans l\'ambulance, elle n\'est plus bloquée. Remplacé → l\'ambulance redevient disponible (verte) ; seulement retiré, sans remplaçant → orange « Manque : … » jusqu\'à l\'installation d\'un autre appareil. L\'appareil en panne reste indisponible (jamais proposé en réserve) jusqu\'à « Terminé ».', vue:'materiel-travaux', guide:'gestion'},
   {titre:'Réserve et réparation', q:['ou sont les appareils de reserve','materiel en reparation'], mots:'reserve stock disponible reparation retour appareil liste trouver secours', r:'Onglet <b>Parc matériel</b> : le bouton « 📦 Réserve » montre les appareils disponibles (avec « Affecter à… » pour les installer sur une ambulance), « 🔧 En réparation » ceux qui sont partis. Pour envoyer un appareil en réparation : sa fiche → <b>« 🔧 Envoyer en réparation »</b> → indiquez le motif et le prestataire, puis Enregistrer. L\'appareil quitte son ambulance ou sa centrale ; la réparation se suit dans l\'onglet <b>Pannes &amp; réparations</b> (filtre « Devis / en réparation »), avec coût et facture. Quand vous la passez à « Résolu », l\'appareil revient tout seul en réserve.', vue:'materiel-fiches', guide:'gestion'},
   {titre:'Pannes et réparations du matériel', q:['ou suivre les pannes de materiel','travaux materiel','suivi des reparations materiel','cout d une reparation materiel'], mots:'panne pannes reparation reparations manque suivi prestataire cout facture travaux materiel devis resolu', r:'Onglet <b>Pannes &amp; réparations</b> (gestion et direction) : une ligne par panne ou manque, comme « Signalements véhicules ». Par défaut, seuls les dossiers en cours ; le menu permet de voir « À traiter », « Devis / en réparation », « Retour prévu dépassé », « Terminés » ou tout. ✏️ ouvre la fiche, rangée comme celle d\'une intervention véhicule : Appareil, Suivi (état, dossier En cours / Clôturé), Planning (déclaré le, parti en réparation le, <b>retour prévu le</b> — affiché dans « Prochains rendez-vous » du tableau de bord, en orange et dans la barre « À prendre en compte » s\'il est dépassé), Remplacement, Prestataire, Description, Coût et facturation. « Terminé » clôture le dossier et remet l\'appareil en réserve (pas de clôture automatique à la date prévue). Pour relier une facture importée : onglet <b>Factures</b> → la facture → « Fiche liée » → rubrique « Matériel médical » ; le coût de la réparation devient le total de ses factures.', vue:'materiel-travaux', guide:'gestion'},
   {titre:'Changer un appareil de place (échange)', q:['changer l affectation d un extincteur','deplacer un appareil','echanger deux appareils','mettre un extincteur dans une autre ambulance'], mots:'affectation affecter deplacer echanger echange extincteur centrale ambulance place prise remplacer', r:'Ouvrez la fiche de l\'appareil : menu « Réaffecter à un autre véhicule », ou ✏️ Modifier la fiche → « Véhicule actuel » ou « Ou centrale » (choisir l\'un vide l\'autre). Une ambulance n\'a qu\'un appareil de chaque type (2 radios, 2 téléphones) et une centrale un seul extincteur : si la place est déjà prise, le logiciel propose un <b>échange</b> — l\'appareil qui l\'occupait prend l\'ancienne place de celui que vous déplacez (ambulance, centrale ou réserve). Le glisser-déposer sur l\'État de la flotte propose aussi l\'échange.', vue:'materiel-fiches', guide:'gestion'},
@@ -13483,7 +13545,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261126-130536';
+const VERSION_LOGICIEL = '20261130-145623';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
