@@ -1,3 +1,3 @@
-Préparé le 30.11.2026 15:44
-Dernier enregistrement : 96a89d1 30.11.2026 15:44 Enregistrement automatique 2026-11-30 15:44 : backups/_journal_sauvegarde.log, backups/app_state_2026-10-19_102105.json, backups/app_state_2026-11-30_153644.json
-Code : 20261130-154437
+Préparé le 30.11.2026 15:54
+Dernier enregistrement : 272c134 30.11.2026 15:54 Mat├®riel : une seule couleur par appareil (pastille et ┬½ ! ┬╗ coh├®rents)
+Code : 20261130-155439

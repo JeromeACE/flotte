@@ -5256,6 +5256,19 @@ function basculerMaterielCarte(btn){
     if(icons) icons.classList.toggle('hidden', !ouvert);
   });
 }
+// Couleur UNIQUE d'un appareil (30.11.2026, retour du propriétaire : jamais une pastille
+// verte avec un « ! » sur le même appareil). Une panne ouverte l'emporte sur le contrôle :
+// Bloquant → rouge ; autre gravité → orange ; sinon la couleur de l'échéance du contrôle.
+// Le plus grave des deux est retenu (un contrôle en retard reste rouge).
+function materielCouleurUnique(asset, status, openInc){
+  const rang = {red:3, orange:2, green:1, grey:0};
+  let niveau = status ? status.level : 'grey';
+  if(openInc){
+    const nPanne = openInc.gravite === 'Bloquant' ? 'red' : 'orange';
+    if((rang[nPanne]||0) > (rang[niveau]||0)) niveau = nPanne;
+  }
+  return {niveau, css: niveau==='red' ? 'var(--red)' : (niveau==='orange' ? 'var(--orange)' : (niveau==='green' ? 'var(--green)' : '#9ca3af'))};
+}
 function boardMaterielIconsHtml(vehNom){
   const canDrag = isGestion||isDirection||isDirectionOp;
   return CRITICAL_EQUIPEMENT.map(type=>{
@@ -5266,8 +5279,10 @@ function boardMaterielIconsHtml(vehNom){
     const html = assets.map((asset, i)=>{
       const status = echeanceCompute(type, asset.date_dernier, asset.date_prochain);
       const openInc = materielAssetOpenIncident(asset);
-      const dotColor = status.level==='red' ? 'var(--red)' : (status.level==='orange' ? 'var(--orange)' : (status.level==='green' ? 'var(--green)' : '#9ca3af'));
-      const alertBadge = openInc ? `<span class="bc-materiel-alert" style="background:${openInc.gravite==='Bloquant' ? 'var(--red)' : 'var(--orange)'};" title="⚠️ Panne en cours">!</span>` : '';
+      // Une seule couleur pour la pastille et le « ! » (materielCouleurUnique).
+      const coul = materielCouleurUnique(asset, status, openInc);
+      const dotColor = coul.css;
+      const alertBadge = openInc ? `<span class="bc-materiel-alert" style="background:${dotColor};" title="⚠️ Panne en cours">!</span>` : '';
       const numBadge = numerote ? `<span class="bc-materiel-num">${i+1}</span>` : '';
       // draggable en gestion et direction — voir onMaterielIconDragStart / onBoardCardDrop,
       // et reassignMaterielAsset qui vérifie aussi les droits côté fonction (double garde).
@@ -5297,8 +5312,9 @@ function boardCentraleExtincteurIconHtml(centrale){
     return `<button type="button" class="bc-materiel-icon bc-materiel-icon-sm non-affecte" title="Aucun extincteur de local enregistré pour la centrale ${escapeHtml(centrale)}" onclick="event.stopPropagation();alert('Aucun extincteur de local n\\'est enregistré pour la centrale ${escapeHtml(centrale)}. Un responsable de flotte peut en créer un depuis l\\'onglet Parc matériel (champ \\'Ou centrale\\').')">${materielTypeIcon(type, 20)}</button>`;
   }
   const status = echeanceCompute(type, asset.date_dernier, asset.date_prochain);
-  const dotColor = status.level==='red' ? 'var(--red)' : (status.level==='orange' ? 'var(--orange)' : (status.level==='green' ? 'var(--green)' : '#9ca3af'));
-  return `<button type="button" class="bc-materiel-icon bc-materiel-icon-sm" title="Extincteur du local — ${escapeHtml(centrale)} — ${escapeHtml(asset.nom)} (${escapeHtml(status.label)})" onclick="event.stopPropagation();openMaterielAssetView('${asset.id}')">${materielTypeIcon(type, 20)}<span class="bc-materiel-dot" style="background:${dotColor};"></span></button>`;
+  const openInc = materielAssetOpenIncident(asset);
+  const dotColor = materielCouleurUnique(asset, status, openInc).css;
+  return `<button type="button" class="bc-materiel-icon bc-materiel-icon-sm" title="Extincteur du local — ${escapeHtml(centrale)} — ${escapeHtml(asset.nom)} (${escapeHtml(status.label)})${openInc ? ' — ⚠️ panne en cours' : ''}" onclick="event.stopPropagation();openMaterielAssetView('${asset.id}')">${materielTypeIcon(type, 20)}<span class="bc-materiel-dot" style="background:${dotColor};"></span>${openInc ? `<span class="bc-materiel-alert" style="background:${dotColor};" title="⚠️ Panne en cours">!</span>` : ''}</button>`;
 }
 function boardCentraleCard(v){
   const indispo = vehiculeIndispoInfo(v.nom);
@@ -6523,7 +6539,7 @@ function materielEmbarqueLignesHtml(vehNom){
       // seule date (prochaine révision) ; numéro et détails dans l'infobulle et la fiche.
       const num = materielNumerosTexte(a);
       let niveau, etat;
-      if(panne){ niveau = panne.gravite==='Bloquant' ? 'red' : 'orange'; etat = 'Panne en cours'; }
+      if(panne){ niveau = materielCouleurUnique(a, s, panne).niveau; etat = 'Panne en cours'; }
       else if(s.sansControle){ niveau = 'green'; etat = 'En service'; }
       else if(s.level==='grey'){ niveau = 'grey'; etat = 'date à saisir'; }
       else { niveau = s.level; etat = (s.level==='red' ? 'En retard · ' : 'Révision ') + (s.prochain ? fmtDate(s.prochain) : ''); }
@@ -7153,8 +7169,8 @@ function maCardHtml(a){
     ruban = `<div class="ma-ruban-reparation">🔧 ${inc && !MI_REPAIR_PIPELINE_STATUTS.includes(inc.statut) ? 'EN PANNE (à réparer)' : 'EN RÉPARATION'}${depuis ? ' depuis le ' + fmtDate(depuis) : ''}${inc && inc.statut ? ' · ' + escapeHtml(materielStatutLibelle(inc.statut)) : ''}${inc && inc.date_retour_prevue ? ' · retour prévu ' + fmtDate(inc.date_retour_prevue) : ''}</div>`;
   }
   return `
-  <div class="veh-card${enRep?' ma-en-reparation':''}" onclick="openMaterielAssetView('${a.id}')" style="cursor:pointer;${a.archive?'opacity:.6;':''}">
-    ${ruban}<h3><span class="ma-type-icon${enRep?' ma-icone-rep':''}">${materielTypeIcon(a.type, 24)}</span> ${escapeHtml(a.nom)} <span class="badge ${materielAssetStatusBadgeClass(opStatus)}">${materielAssetStatusLabel(opStatus)}</span> <button class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="event.stopPropagation();editMaterielAsset('${a.id}')">✏️</button></h3>
+  <div class="veh-card${enRep || materielAssetOpenIncident(a) ? ' ma-en-reparation' : ''}" onclick="openMaterielAssetView('${a.id}')" style="cursor:pointer;${a.archive?'opacity:.6;':''}">
+    ${ruban}<h3><span class="ma-type-icon${enRep?' ma-icone-rep':''}">${materielTypeIcon(a.type, 24)}</span> ${escapeHtml(a.nom)} ${materielEtatUniqueHtml(a, materielAssetOpenIncident(a))} <button class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="event.stopPropagation();editMaterielAsset('${a.id}')">✏️</button></h3>
     <div class="meta">
       <div><b>Type :</b> ${escapeHtml(a.type)}</div>
       <div><b>Rattaché à :</b> ${maAttachmentLabel(a, true)}</div>
@@ -13771,7 +13787,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261130-154437';
+const VERSION_LOGICIEL = '20261130-155439';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
