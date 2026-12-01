@@ -12378,8 +12378,25 @@ function renderFaConfianceBanner(f){
     return;
   }
   banner.classList.remove('hidden');
+  // 01.12.2026 : bouton « J'ai vérifié ces informations » — avant, un champ ne passait à
+  // « vérifié » que si sa valeur était modifiée (et le véhicule jamais).
+  const aConfirmer = Object.keys(CONFIANCE_CHAMP_LABEL).some(k=>conf[k] && conf[k]!=='haute' && !manuels[k]);
   banner.innerHTML = (f.ocr_used ? '📷 Facture lue par reconnaissance optique (OCR) — texte reconnu automatiquement, plus sujet à erreur.<br>' : '')
-    + (parts.length ? '🔍 Fiabilité de la détection — ' + parts.join(' · ') : '');
+    + (parts.length ? '🔍 Fiabilité de la détection — ' + parts.join(' · ') : '')
+    + (aConfirmer && canEditFactures() ? `<div style="margin-top:8px;"><button type="button" class="btn btn-outline btn-sm" onclick="verifierFactureChamps('${f.id}')">✅ J'ai vérifié ces informations</button> <span style="font-size:12px;color:#4b5563;">Après contrôle sur le PDF : la mention « à vérifier » disparaît définitivement (rien d'autre n'est modifié).</span></div>` : '');
+}
+async function verifierFactureChamps(id){
+  if(!canEditFactures()) return;
+  const f = (state.factures||[]).find(x=>x.id===id);
+  if(!f) return;
+  const conf = f.confiance || {};
+  const manuels = {...(f.champs_manuels||{})};
+  Object.keys(CONFIANCE_CHAMP_LABEL).forEach(k=>{ if(conf[k]) manuels[k] = true; });
+  f.champs_manuels = manuels;
+  await pushState();
+  renderFaConfianceBanner(f);
+  renderAll();
+  showToast('Informations de la facture confirmées.');
 }
 // Bannière d'alerte doublon, avec bouton pour l'écarter sans supprimer la facture.
 function renderFaDoublonBanner(f){
@@ -12538,7 +12555,7 @@ document.getElementById('btnSaveFacture').onclick = async () => {
   // qui était affiché, pour que "Redétecter toutes les factures" (Réglages) ne
   // vienne jamais écraser une correction manuelle déjà faite.
   const champsManuels = {...(before.champs_manuels||{})};
-  ['date_facture','numero_facture','prestataire','montant'].forEach(k=>{
+  ['date_facture','numero_facture','prestataire','montant','vehicule_nom'].forEach(k=>{
     if(String(before[k]??'') !== String(newVals[k]??'')) champsManuels[k] = true;
   });
   state.factures[idx] = {...before, ...newVals, champs_manuels: champsManuels};
@@ -13871,7 +13888,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261130-170539';
+const VERSION_LOGICIEL = '20261201-154335';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));

@@ -1,3 +1,3 @@
-Préparé le 30.11.2026 17:05
-Dernier enregistrement : 599ffd1 30.11.2026 16:56 Enregistrement automatique 2026-11-30 16:56 : backups/_journal_sauvegarde.log, backups/app_state_2026-10-19_102151.json, backups/app_state_2026-11-30_165459.json
-Code : 20261130-170539
+Préparé le 01.12.2026 15:43
+Dernier enregistrement : 6433709 01.12.2026 15:41 Factures : bouton ┬½ J'ai v├®rifi├® ces informations ┬╗ pour lever d├®finitivement ┬½ ├á v├®rifier ┬╗
+Code : 20261201-154335
