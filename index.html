@@ -396,7 +396,15 @@ body.board-fullscreen .board-ecran{display:flex;position:fixed;inset:0;z-index:4
 .be-barre .be-msg{flex:1 1 220px;min-width:0;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:8px;padding:3px 10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .be-barre .be-leg{display:flex;gap:12px;margin-left:auto;font-size:12.5px;color:var(--grey);}
 .be-barre .be-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;}
-.be-grille{flex:1;min-height:0;display:grid;gap:10px;padding:10px;grid-template-columns:repeat(var(--be-cols,4),minmax(0,1fr));grid-template-rows:repeat(var(--be-rows,2),minmax(0,1fr));}
+/* Plein écran : une zone teintée par centrale (choix B du propriétaire, 02.12.2026),
+   largeur proportionnelle à son nombre de colonnes de cartes (calculé par beAjusterGrille). */
+.be-grille{flex:1;min-height:0;display:flex;gap:10px;padding:10px;}
+.be-zone{display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;background:var(--zl,#f3f4f6);border:2px solid var(--zc,#9aa0ae);border-radius:14px;padding:6px 8px 8px;flex:1 1 0;}
+.be-zone.drag-over{box-shadow:0 0 0 4px var(--zc,#9aa0ae);}
+.be-zone-titre{flex:none;display:flex;align-items:baseline;gap:8px;margin:0 0 6px 4px;color:var(--zd,#374151);font-weight:800;font-size:clamp(14px,1.3vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.be-zone-titre small{font-weight:500;font-size:12.5px;opacity:.85;}
+.be-zone-cartes{flex:1;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(var(--zcols,1),minmax(0,1fr));grid-template-rows:repeat(var(--be-rows,2),minmax(0,1fr));}
+.be-zone-vide{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--zd,#374151);opacity:.7;font-size:12.5px;border:2px dashed var(--zc,#9aa0ae);border-radius:10px;padding:8px;}
 .be-carte{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border-radius:12px;border:1px solid var(--border);overflow:hidden;display:flex;flex-direction:column;min-height:0;box-shadow:0 1px 3px rgba(15,23,42,.06);}
 .be-carte:hover{box-shadow:0 0 0 3px var(--navy);}
 .be-carte .be-tete{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 12px;color:#fff;font-weight:700;font-size:clamp(12px,1.1vw,16px);}
@@ -426,7 +434,12 @@ body.board-fullscreen .board-ecran{display:flex;position:fixed;inset:0;z-index:4
 .be-grille.be-mini .be-info > .be-lieu:first-child{display:none;}
 .be-grille.be-mini .be-al ~ .be-al, .be-grille.be-mini .be-al ~ .be-lieu{display:none;}
 .be-grille.be-mini .be-ok{display:none;}
-.be-grille.be-defile{grid-template-rows:none;grid-auto-rows:110px;overflow:auto;}
+.be-grille.be-defile{flex-direction:column;overflow:auto;}
+.be-grille.be-defile .be-zone{flex:none !important;}
+.be-grille.be-defile .be-zone-cartes{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));grid-template-rows:none;grid-auto-rows:110px;}
+.be-grille.be-defile .be-carte{touch-action:pan-y;}
+.be-carte{touch-action:none;user-select:none;-webkit-user-select:none;}
+.be-carte.dragging{opacity:.35;}
 /* Tablette rattachée à une ambulance (02.12.2026) : sa fiche en premier. */
 .mt-barre{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;}
 .mt-barre .mt-titre{font-weight:700;color:var(--navy);font-size:15px;display:flex;align-items:center;gap:8px;}
@@ -440,7 +453,10 @@ body.ma-tablette-fiche #boardColumns{display:none !important;}
 .be-detail-bg.open{display:flex;position:fixed;inset:0;z-index:48;background:rgba(15,23,42,.45);justify-content:center;align-items:flex-start;padding:24px 16px;overflow:auto;}
 .be-detail-panel{background:var(--bg,#f3f4f6);border-radius:14px;width:100%;max-width:480px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.3);}
 .be-detail-panel .be-fermer{display:flex;justify-content:flex-end;margin-bottom:6px;}
-@media (max-width:860px){ body.board-fullscreen .be-grille{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(220px,auto);overflow:auto;} }
+@media (max-width:860px){ body.board-fullscreen .be-grille{flex-direction:column;overflow:auto;} body.board-fullscreen .be-zone{flex:none !important;} body.board-fullscreen .be-zone-cartes{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(220px,auto);} body.board-fullscreen .be-carte{touch-action:pan-y;} }
+/* Vue tactile : rappel discret de la couleur de la centrale (choix A, 02.12.2026). */
+.board-tactile-col[data-zc]{border-left:9px solid var(--zc);}
+.board-tactile-col h3 .bt-centrale{background:var(--zl);color:var(--zd);border-radius:7px;padding:2px 10px;font-weight:800;}
 .board-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--grey);margin-bottom:14px;}
 .board-legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;}
 .board-tactile-split{display:flex;gap:18px;align-items:flex-start;}
@@ -6003,21 +6019,28 @@ function renderBoardEcran(){
   if(!document.body.classList.contains('board-fullscreen')){ if(beDetailVeh && !saisieFicheEnCours()) renderBeDetail(); return; }
   const grille = document.getElementById('beGrille');
   if(!grille) return;
-  const liste = boardVehicleGroups().flatMap(g=>g.list.map(v=>({v, centrale:g.centrale})));
-  grille.innerHTML = liste.length ? liste.map(({v, centrale})=>{
+  // Une zone par centrale (toujours affichée, même vide, pour pouvoir y déposer une
+  // ambulance) ; la zone « Garage » seulement si une ambulance s'y trouve.
+  const groupes = boardVehicleGroups().filter(g=>g.centrale!=='Garage' || g.list.length);
+  const carte = (v)=>{
     const info = boardTactileStatusInfo(v.nom);
     const raisons = [...info.reasons];
     if(liquidesAAjouter(v).length) raisons.push('💧 Liquide à ajouter');
     const r = boardMaterielResume(v.nom);
     const alertes = raisons.slice(0,2).map(t=>`<span class="be-al" title="${escapeHtml(t)}">${escapeHtml(t)}</span>`).join('')
       + (raisons.length>2 ? `<span class="be-lieu">+ ${raisons.length-2} autre${raisons.length>3?'s':''}</span>` : '');
-    return `<button type="button" class="be-carte st-${info.status}" onclick="ouvrirBeDetail(this.dataset.veh)" data-veh="${escapeHtml(v.nom)}" title="${escapeHtml(raisons.join(' · '))}">
+    return `<button type="button" class="be-carte st-${info.status}" onclick="if(!beGlisseRecent()) ouvrirBeDetail(this.dataset.veh)" data-veh="${escapeHtml(v.nom)}" title="${escapeHtml(raisons.join(' · '))}">
       <span class="be-tete"><b>${escapeHtml(v.nom)}</b><span>${BE_LIBELLE[info.status]||''}</span></span>
       <span class="be-img">${ambulanceDessinSvg(v.nom)}</span>
-      <span class="be-info"><span class="be-lieu"><span>🏢 ${escapeHtml(centrale)}</span><span class="bc-mr-etat">${r.html}</span></span>
+      <span class="be-info"><span class="be-lieu"><span></span><span class="bc-mr-etat">${r.html}</span></span>
       ${alertes || '<span class="be-ok">Aucune alerte</span>'}</span>
     </button>`;
-  }).join('') : '<div class="board-empty-col">Aucune ambulance</div>';
+  };
+  grille.innerHTML = groupes.map(g=>`<div class="be-zone" data-centrale="${escapeHtml(g.centrale==='Garage' ? '' : g.centrale)}" data-n="${g.list.length}" style="${centraleStyleVars(g.centrale)}">
+      <div class="be-zone-titre">🏢 ${escapeHtml(g.centrale)}<small>${g.list.length} ambulance${g.list.length>1?'s':''}</small></div>
+      <div class="be-zone-cartes">${g.list.length ? g.list.map(carte).join('') : '<div class="be-zone-vide">Aucune ambulance</div>'}</div>
+    </div>`).join('');
+  wireBeGlisser();
   beAjusterGrille();
   const maintenant = new Date();
   document.getElementById('beHeure').textContent = maintenant.toLocaleDateString('fr-CH',{weekday:'long', day:'numeric', month:'long'}) + ' · ' + maintenant.toLocaleTimeString('fr-CH',{hour:'2-digit', minute:'2-digit'});
@@ -6053,21 +6076,111 @@ function beDisposition(n, W, H, gap){
   }
   return best;
 }
+// Zones par centrale (02.12.2026) : on choisit le nombre de RANGÉES de cartes commun à
+// toutes les zones ; chaque zone prend ceil(ambulances / rangées) colonnes et une
+// largeur proportionnelle, pour que toutes les cartes aient la même taille. Même score
+// que beDisposition (proportions de la carte idéale, peu de places vides). Une zone vide
+// garde une petite largeur fixe (cible du glisser-déposer).
+const BE_ZONE_VIDE_L = 130, BE_ZONE_BORD_L = 20, BE_ZONE_BORD_H = 48, BE_GAP_ZONE = 10, BE_GAP_CARTE = 8;
+function beDispositionZones(nb, W, H){
+  const pleines = nb.filter(n=>n>0), n = pleines.reduce((a,b)=>a+b,0) || 1;
+  const vides = nb.length - pleines.length;
+  const maxR = Math.max(1, ...pleines);
+  let best = null;
+  for(let R=1; R<=maxR; R++){
+    const cols = pleines.map(k=>Math.ceil(k/R));
+    const C = cols.reduce((a,b)=>a+b,0) || 1;
+    const libre = W - BE_GAP_ZONE*(nb.length-1) - vides*BE_ZONE_VIDE_L - pleines.length*BE_ZONE_BORD_L - cols.reduce((a,c)=>a+(c-1)*BE_GAP_CARTE,0);
+    const cw = libre / C, ch = (H - BE_ZONE_BORD_H - BE_GAP_CARTE*(R-1)) / R;
+    if(cw < 120 || ch <= 0) continue;
+    const score = Math.abs(Math.log((cw/ch)/1.35)) + 0.4*((C*R - n)/n);
+    if(!best || score < best.score) best = {rows:R, cw, ch, score};
+  }
+  return best;
+}
 function beAjusterGrille(){
   const grille = document.getElementById('beGrille');
   if(!grille || !document.body.classList.contains('board-fullscreen')) return;
-  // Téléphone / petite tablette : 2 colonnes qui défilent (règle CSS ≤ 860 px).
+  const zones = [...grille.querySelectorAll('.be-zone')];
+  zones.forEach(z=>{ z.style.flex = ''; });
+  // Téléphone / petite tablette : zones l'une sous l'autre, 2 colonnes (règle CSS ≤ 860 px).
   if(window.innerWidth <= 860){ grille.classList.remove('be-defile','be-compact','be-mini'); return; }
-  const n = Math.max(grille.querySelectorAll('.be-carte').length, 1);
-  const gap = 10;
+  const nb = zones.map(z=>Number(z.dataset.n)||0);
   const W = grille.clientWidth - 20, H = grille.clientHeight - 20;
-  const d = beDisposition(n, W, H, gap);
-  const defile = d.ch < 110;
-  grille.style.setProperty('--be-cols', d.cols);
-  grille.style.setProperty('--be-rows', d.rows);
+  const d = beDispositionZones(nb, W, H);
+  const defile = !d || d.ch < 110;
   grille.classList.toggle('be-defile', defile);
   grille.classList.toggle('be-compact', !defile && d.ch >= 150 && d.ch < 230);
   grille.classList.toggle('be-mini', defile || d.ch < 150);
+  if(defile) return;
+  grille.style.setProperty('--be-rows', d.rows);
+  zones.forEach((z,i)=>{
+    const k = nb[i];
+    if(!k){ z.style.flex = `0 0 ${BE_ZONE_VIDE_L}px`; z.style.setProperty('--zcols', 1); return; }
+    const cols = Math.ceil(k/d.rows);
+    z.style.setProperty('--zcols', cols);
+    z.style.flex = `${cols} 1 ${BE_ZONE_BORD_L + (cols-1)*BE_GAP_CARTE}px`;
+  });
+}
+// Glisser-déposer d'une ambulance d'une centrale à l'autre en plein écran (demande du
+// propriétaire, 02.12.2026) : même geste et même enregistrement que la vue tactile
+// (champ « centrale », autorisé aux collaborateurs et bornes par la base). Un simple
+// appui ouvre la fiche ; après un glissement, le clic qui suit est ignoré.
+let beGlisseFin = 0;
+function beGlisseRecent(){ return Date.now() - beGlisseFin < 500; }
+function wireBeGlisser(){
+  document.querySelectorAll('#beGrille .be-carte').forEach(btn=>{
+    let g = null;
+    btn.addEventListener('pointerdown', (e)=>{
+      if(e.button!==0 && e.pointerType==='mouse') return;
+      const st = ['st-dispo','st-bientot','st-indispo'].find(c=>btn.classList.contains(c)) || 'st-dispo';
+      g = {vehNom: btn.dataset.veh, x:e.clientX, y:e.clientY, actif:false, fantome:null, id:e.pointerId, st};
+    });
+    btn.addEventListener('pointermove', (e)=>{
+      if(!g || g.id!==e.pointerId) return;
+      if(!g.actif && Math.hypot(e.clientX-g.x, e.clientY-g.y) > 12){
+        g.actif = true;
+        try{ btn.setPointerCapture(e.pointerId); }catch(err){}
+        btn.classList.add('dragging');
+        const f = document.createElement('div');
+        f.className = 'bc-tactile-veh bc-tactile-ghost ' + g.st;
+        f.innerHTML = `<span class="bc-tactile-icon">${ambulanceDessinSvg(g.vehNom)}</span><span class="bc-tactile-nom">${escapeHtml(g.vehNom)}</span>`;
+        document.body.appendChild(f);
+        g.fantome = f;
+      }
+      if(g.actif){
+        g.fantome.style.left = e.clientX+'px';
+        g.fantome.style.top = e.clientY+'px';
+        document.querySelectorAll('.be-zone.drag-over').forEach(z=>z.classList.remove('drag-over'));
+        const sous = document.elementFromPoint(e.clientX, e.clientY);
+        const z = sous ? sous.closest('.be-zone') : null;
+        if(z) z.classList.add('drag-over');
+      }
+    });
+    const fin = async (e)=>{
+      if(!g || g.id!==e.pointerId) return;
+      const etait = g.actif, vehNom = g.vehNom;
+      if(g.fantome) g.fantome.remove();
+      g = null;
+      btn.classList.remove('dragging');
+      document.querySelectorAll('.be-zone.drag-over').forEach(z=>z.classList.remove('drag-over'));
+      if(!etait) return;
+      beGlisseFin = Date.now();
+      if(e.type==='pointercancel') return;
+      const sous = document.elementFromPoint(e.clientX, e.clientY);
+      const z = sous ? sous.closest('.be-zone') : null;
+      if(!z) return;
+      const v = state.vehicules.find(x=>x.nom===vehNom);
+      const nouvelle = z.dataset.centrale || null;
+      if(v && (v.centrale||null) !== nouvelle){
+        v.centrale = nouvelle;
+        await pushState();
+        renderAll();
+      }
+    };
+    btn.addEventListener('pointerup', fin);
+    btn.addEventListener('pointercancel', fin);
+  });
 }
 let beResizeMinuteur = null;
 window.addEventListener('resize', ()=>{ clearTimeout(beResizeMinuteur); beResizeMinuteur = setTimeout(beAjusterGrille, 150); });
@@ -6229,11 +6342,23 @@ function boardTactileStatus(vehNom){
 // convention déjà utilisée sur son planning (gris Perréard/J1, jaune Grangettes/J3,
 // orange PDN, bleu BI), avec le nom affiché sur l'enseigne au-dessus de la porte pour
 // reconnaître la base d'un coup d'œil même de loin.
+// Couleur de chaque centrale (02.12.2026, choix du propriétaire) — la même partout :
+// bâtiment de la vue tactile, liseré, zones du plein écran. Jamais vert / orange / rouge,
+// réservés à l'état de l'ambulance. c = trait, l = fond clair, d = texte.
+const CENTRALE_COULEURS = {
+  'Perréard':   {c:'#2563eb', l:'#e6f0fd', d:'#1e40af'},
+  'Grangettes': {c:'#7c3aed', l:'#efeafd', d:'#5b21b6'},
+  'PDN':        {c:'#0d9488', l:'#e2f5f2', d:'#115e59'},
+  'BI':         {c:'#475569', l:'#eef1f5', d:'#1e293b'},
+  'Garage':     {c:'#6b7280', l:'#f3f4f6', d:'#374151'},
+};
+function centraleCouleur(nom){ return CENTRALE_COULEURS[nom] || {c:'#9aa0ae', l:'#f3f4f6', d:'#374151'}; }
+function centraleStyleVars(nom){ const k = centraleCouleur(nom); return `--zc:${k.c};--zl:${k.l};--zd:${k.d}`; }
 const BOARD_STATION_COLORS = {
-  'Perréard': '#9aa0ae',
-  'Grangettes': '#eab308',
-  'PDN': '#e08e0b',
-  'BI': '#2f6fed',
+  'Perréard': CENTRALE_COULEURS['Perréard'].c,
+  'Grangettes': CENTRALE_COULEURS['Grangettes'].c,
+  'PDN': CENTRALE_COULEURS['PDN'].c,
+  'BI': CENTRALE_COULEURS['BI'].c,
   'Garage': '#5b6472',
 };
 function boardStationIllu(nom){
@@ -6314,13 +6439,13 @@ function renderBoardTactile(){
       return diff !== 0 ? diff : (a.nom||'').localeCompare(b.nom||'');
     });
     return `
-    <div class="board-tactile-col" data-centrale="${escapeHtml(g.centrale==='Garage' ? '' : g.centrale)}">
+    <div class="board-tactile-col" data-centrale="${escapeHtml(g.centrale==='Garage' ? '' : g.centrale)}"${g.centrale!=='Garage' ? ` data-zc="1" style="${centraleStyleVars(g.centrale)}"` : ''}>
       <div class="board-tactile-illu-wrap">
         <div class="board-tactile-illu">${boardStationIllu(g.centrale)}</div>
         ${g.centrale==='Garage' && listTriee.length ? `<select class="board-garage-prest-select" title="Où se trouve chaque véhicule" aria-label="Véhicules actuellement au garage" onchange="if(this.value) openBoardTactileDetail(this.value)">${boardGarageVehiculeOptions(listTriee)}</select>` : ''}
       </div>
       <div class="board-tactile-body">
-        <h3>${escapeHtml(g.centrale)} <span class="count">${g.list.length} ambulance${g.list.length>1?'s':''}</span></h3>
+        <h3>${g.centrale==='Garage' ? escapeHtml(g.centrale) : `<span class="bt-centrale">${escapeHtml(g.centrale)}</span>`} <span class="count">${g.list.length} ambulance${g.list.length>1?'s':''}</span></h3>
         ${listTriee.length ? `<div class="board-tactile-items">${listTriee.map(v=>{
           const info = boardTactileStatusInfo(v.nom);
           const st = info.status;
@@ -13884,7 +14009,7 @@ const AIDE_FICHES = [
   {titre:'Journal des modifications', q:['qui a modifie','qui a supprime','historique des modifications','voir les changements'], mots:'journal historique modification modifie supprime qui trace changement avant apres audit', r:'<b>Réglages</b> → « Journal des modifications » (compte de gestion uniquement) : chaque enregistrement est noté par le serveur — date, personne, partie du logiciel, fiche, et pour une modification l\'ancienne valeur (en rouge) et la nouvelle (en vert). Filtres par période, personne, partie et ambulance. Le journal ne peut être ni modifié ni effacé depuis le logiciel. Au-dessus du journal, « 🛡️ Contrôle des champs » liste les modifications d\'un collaborateur ou d\'une borne qui touchaient un champ qui ne les concerne pas (ex. immatriculation, coût) : notées seulement pendant la période d\'observation, refusées ensuite.', vue:'reglages', guide:'profils'},
   {titre:'Installer une borne en centrale', q:['installer la borne','verrouiller l ecran en centrale','deverrouiller la borne','code borne'], mots:'installer verrouiller deverrouiller borne code ecran centrale poste', r:'Mode gestion → <b>Réglages</b> → « Borne en centrale » : définissez le code borne, puis, <b>sur le poste de la centrale</b>, « Verrouiller ce poste en borne ». Le poste reste en affichage borne (gestion et direction masquées), même après redémarrage ; le mode collaborateur revient seul en borne après 3 minutes sans activité. Pour déverrouiller : bouton « 🔒 Borne », puis le code borne ou le code gestion.', vue:'reglages', guide:'ouvrir'},
   {titre:'Tablette d\'une ambulance', q:['tablette ambulance','ma tablette','voir toute la flotte'], mots:'tablette ambulance fiche flotte retour', r:'Une tablette rattachée à une ambulance (compte « tablette-ace705… », créé dans Réglages → Comptes utilisateurs → Accès techniques) ouvre directement la fiche de SON ambulance dans l\'État de la flotte. « 🚑 Voir toute la flotte » montre toutes les ambulances ; toucher une ambulance ouvre sa fiche par-dessus. Le même choix vaut pour les autres onglets : Carrosserie, Contrôles & matériel et Signalements véhicules (en mode collaborateur) ne montrent que son ambulance (toutes en mode « toute la flotte »), les formulaires de signalement la choisissent d\'office, et la Procédure accident la choisit pour le constat. « ↩ Retour » revient à la fiche de l\'ambulance, et la tablette y revient toute seule après 3 minutes sans utilisation.', vue:'board', guide:'ouvrir'},
-  {titre:'Plein écran sur la borne', q:['plein ecran','affichage borne'], mots:'plein ecran borne affichage centrale tactile', r:'Bouton « Plein écran » en haut de l\'État de la flotte : toutes les ambulances sur une seule page, une carte chacune (état en clair, centrale, alerte principale, matériel). Les cartes s\'adaptent toutes seules au nombre d\'ambulances et à la taille de l\'écran : plus il y en a, plus elles sont petites et simplifiées ; s\'il y en a vraiment trop pour l\'écran, la page défile. Toucher une carte ouvre sa fiche détaillée par-dessus ; « ✕ Fermer », un clic à côté ou Échap la referment. « ✕ Quitter le plein écran » revient à la vue habituelle. La borne se met à jour toute seule et se recharge chaque nuit.', vue:'board', guide:'ouvrir'},
+  {titre:'Plein écran sur la borne', q:['plein ecran','affichage borne'], mots:'plein ecran borne affichage centrale tactile', r:'Bouton « Plein écran » en haut de l\'État de la flotte : toutes les ambulances sur une seule page, rangées par centrale dans une zone de couleur (Perréard bleu, Grangettes violet, PDN vert d\'eau, BI ardoise), une carte chacune (état en clair, alerte principale, matériel). Pour changer une ambulance de centrale, la faire glisser du doigt (ou à la souris) dans la zone d\'une autre centrale : c\'est enregistré tout de suite, comme dans la vue tactile. Les cartes s\'adaptent toutes seules au nombre d\'ambulances et à la taille de l\'écran : plus il y en a, plus elles sont petites et simplifiées ; s\'il y en a vraiment trop pour l\'écran, la page défile. Toucher une carte ouvre sa fiche détaillée par-dessus ; « ✕ Fermer », un clic à côté ou Échap la referment. « ✕ Quitter le plein écran » revient à la vue habituelle. La borne se met à jour toute seule et se recharge chaque nuit.', vue:'board', guide:'ouvrir'},
   {titre:'Contact', q:['qui contacter','j ai une question','signaler un bug','demande d amelioration'], mots:'contact question bug erreur amelioration responsable aide joindre', r:'Le responsable de flotte, <b>Jérôme Dujoux</b>, pour toute question, erreur ou demande d\'amélioration.', guide:'depannage'},
 ];
 const AIDE_STOP = new Set('le la les l un une des du de d et ou a au aux en dans sur pour par avec sans ce cet cette ces mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs je j tu il elle on nous vous ils elles me m te t se s y est sont etre ai as a avons avez ont fait faire faut peut peux puis comment quoi que qu quel quelle quels quelles qui quand pourquoi ou est-ce ne pas plus tres bien si alors donc ca cela c il-y-a y-a'.split(' '));
@@ -14199,7 +14324,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261202-151910';
+const VERSION_LOGICIEL = '20261202-160304';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
