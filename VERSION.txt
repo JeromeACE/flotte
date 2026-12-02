@@ -1,3 +1,3 @@
-Préparé le 02.12.2026 13:10
-Dernier enregistrement : de5145d 02.12.2026 13:07 S├®curit├® : protection contre l'injection de code (identifiants et valeurs dans les boutons), base refusant les identifiants pi├®g├®s, contr├┤le des champs en blocage
-Code : 20261202-131025
+Préparé le 02.12.2026 13:24
+Dernier enregistrement : d5d5eac 02.12.2026 13:22 S├®curit├® : lecteur PDF prot├®g├® contre les PDF pi├®g├®s, liens des documents contr├┤l├®s (logiciel et base)
+Code : 20261202-132449

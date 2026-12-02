@@ -2570,6 +2570,13 @@ function jsq(s){ return escapeHtml((s==null?'':String(s)).replace(/\\/g,'\\\\').
 // pour elles ; une valeur piégée est neutralisée. La base refuse aussi ces valeurs
 // (securite/11_identifiants_surs.sql).
 const ID_SUR = /^[A-Za-z0-9_.:-]*$/;
+// Sécurité (2e audit du 02.12.2026) : adresse d'un document ou d'une photo. Seules les
+// adresses web (https/http) et les copies locales (blob:) sont acceptées ; un lien
+// « javascript: » ou « data: » enregistré dans une fiche exécuterait du code au clic.
+function urlSure(u){
+  const s = (u == null ? '' : String(u)).trim();
+  return /^(https?:|blob:)/i.test(s) ? s : '';
+}
 function assainirFiche(o, profondeur){
   profondeur = profondeur || 0;
   if(profondeur > 12 || o == null || typeof o !== 'object') return o;
@@ -2578,6 +2585,7 @@ function assainirFiche(o, profondeur){
     const v = o[k];
     if((k === 'id' || /(_id|Id)$/.test(k)) && typeof v === 'string' && !ID_SUR.test(v)) o[k] = v.replace(/[^A-Za-z0-9_.:-]/g, '_');
     else if((k === 'x' || k === 'y' || k === 'size') && v != null && typeof v !== 'number'){ const n = parseFloat(v); o[k] = isFinite(n) ? n : 0; }
+    else if((k === 'file_url' || k === 'url' || k === 'photo_url') && typeof v === 'string' && v && !urlSure(v)) o[k] = '';
     else if(v && typeof v === 'object') assainirFiche(v, profondeur+1);
   });
   return o;
@@ -2609,7 +2617,7 @@ async function pdfEnLocal(url){
 // navigateur intégré) et la zone restait grise. 30 pages au plus ; le PDF complet reste
 // disponible par « Ouvrir dans un nouvel onglet ».
 async function dessinerPdf(conteneur, octets){
-  const pdf = await pdfjsLib.getDocument({data: octets.slice(0)}).promise;
+  const pdf = await pdfjsLib.getDocument({data: octets.slice(0), isEvalSupported: false}).promise;
   conteneur.innerHTML = '';
   const largeur = Math.max(320, conteneur.clientWidth - 4);
   for(let n = 1; n <= Math.min(pdf.numPages, 30); n++){
@@ -2626,6 +2634,7 @@ async function dessinerPdf(conteneur, octets){
   if(pdf.numPages > 30) conteneur.insertAdjacentHTML('beforeend', `<div class="empty">… ${pdf.numPages - 30} page(s) de plus : « Ouvrir dans un nouvel onglet ».</div>`);
 }
 function openDocPreview(url, filename){
+  url = urlSure(url);
   document.getElementById('docPreviewTitle').textContent = filename || 'Document';
   const body = document.getElementById('docPreviewBody');
   const isImg = /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(filename||'');
@@ -4476,7 +4485,7 @@ function renderAccidentDocs(){
 function accChoisirDoc(k){ accDocActif = k; renderAccidentDocs(); }
 async function accImagesDepuisFichier(file){
   if(/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)){
-    const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+    const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer(), isEvalSupported: false}).promise;
     const blobs = [];
     for(let n = 1; n <= Math.min(pdf.numPages, 6); n++){
       const page = await pdf.getPage(n);
@@ -5273,8 +5282,8 @@ function openBoardIncidentView(kind, id){
       ${m.lieu ? `<div><b>Lieu :</b> ${escapeHtml(m.lieu)}</div>` : ''}
       ${(m.documents||[]).length ? `<div><b>Photo(s)/document(s) :</b><br>${m.documents.map(d=>`
         <div class="doc-row" style="margin-top:3px;">
-          ${d.file_url ? `<a href="${escapeHtml(d.file_url)}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
-          ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(d.file_url)}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
+          ${d.file_url ? `<a href="${escapeHtml(urlSure(d.file_url))}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
+          ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(urlSure(d.file_url))}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
         </div>`).join('')}</div>` : ''}
       ${formatHistoriqueMateriel(m) ? `<div style="white-space:pre-line;"><b>Historique :</b><br>${formatHistoriqueMateriel(m)}</div>` : ''}
     </div>`;
@@ -7065,8 +7074,8 @@ function openTravailDetail(id){
       ${t.commentaires ? `<div class="full"><b>Commentaires</b><br>${escapeHtml(t.commentaires)}</div>` : ''}
       <div class="full"><b>Documents joints</b><br>${docs.length ? docs.map(d=>`
         <div class="doc-row" style="margin-top:3px;">
-          ${d.file_url ? `<a href="${escapeHtml(d.file_url)}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
-          ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(d.file_url)}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu">👁️</button>` : ''}
+          ${d.file_url ? `<a href="${escapeHtml(urlSure(d.file_url))}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
+          ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(urlSure(d.file_url))}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu">👁️</button>` : ''}
         </div>`).join('') : '<span style="color:var(--grey);">Aucun document joint.</span>'}</div>
     </div>`;
   body.querySelectorAll('.doc-preview-btn').forEach(btn=>{
@@ -8808,8 +8817,8 @@ function renderMi2Documents(m){
   const docs = (m && m.documents) || [];
   el.innerHTML = docs.length ? docs.map(d=>`
     <div class="doc-row" style="margin-bottom:4px;">
-      ${d.file_url ? `<a href="${escapeHtml(d.file_url)}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
-      ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(d.file_url)}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
+      ${d.file_url ? `<a href="${escapeHtml(urlSure(d.file_url))}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
+      ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(urlSure(d.file_url))}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
       <button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="removeMiDocument('${jsq(m.id)}','${jsq(d.id)}')" title="Retirer">✕</button>
     </div>`).join('') : '<span style="color:var(--grey);">Aucun document joint.</span>';
   el.querySelectorAll('.doc-preview-btn').forEach(btn=>{
@@ -9112,7 +9121,7 @@ function carroThumbHtml(p){
   // un repère clair plutôt qu'une icône d'image cassée — évite l'impression que
   // "le logiciel ne reconnaît pas la photo" sans explication.
   const img = p.url
-    ? `<img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.vue||'')}" loading="lazy" onerror="this.closest('.carro-thumb').classList.add('carro-thumb-broken');">`
+    ? `<img src="${escapeHtml(urlSure(p.url))}" alt="${escapeHtml(p.vue||'')}" loading="lazy" onerror="this.closest('.carro-thumb').classList.add('carro-thumb-broken');">`
     : '';
   return `<div class="carro-thumb ${p.url?'':'carro-thumb-broken'}" data-photo-id="${p.id}">
     ${img}
@@ -9143,7 +9152,7 @@ function renderCarrosserie(){
     const nbNouveau = vehPhotos.reduce((n,p)=>n+(p.points||[]).filter(pt=>pt.statut==='nouveau').length, 0);
     const withUrl = vehPhotos.filter(p=>p.url);
     const preview = vehPhotos.length ? `<div class="carro-veh-preview">
-        ${withUrl.length ? withUrl.slice(0,3).map(p=>`<div class="carro-veh-thumb"><img src="${escapeHtml(p.url)}" alt="" loading="lazy" onerror="this.style.display='none';"></div>`).join('') : `<div class="carro-veh-thumb" style="display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:11px;">📷 non dispo.</div>`}
+        ${withUrl.length ? withUrl.slice(0,3).map(p=>`<div class="carro-veh-thumb"><img src="${escapeHtml(urlSure(p.url))}" alt="" loading="lazy" onerror="this.style.display='none';"></div>`).join('') : `<div class="carro-veh-thumb" style="display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:11px;">📷 non dispo.</div>`}
         ${withUrl.length>3 ? `<div class="carro-veh-thumb carro-veh-thumb-more">+${withUrl.length-3}</div>` : ''}
       </div>` : `<div class="carro-veh-empty-preview">Aucune photo</div>`;
     return `
@@ -9383,7 +9392,7 @@ function openCarrosserieViewer(photoId){
   msg.style.display = p.url ? 'none' : 'flex';
   img.onload = () => { fitCarroImage(); autoFocusNewImpact(); };
   img.onerror = () => { msg.style.display = 'flex'; };
-  img.src = p.url || '';
+  img.src = urlSure(p.url);
   if(img.complete && img.naturalWidth){ fitCarroImage(); autoFocusNewImpact(); }
   // Filet de sécurité si la photo ne charge pas (stockage non configuré, etc.) :
   // la liste/pastilles/navigation des impacts doivent quand même refléter la photo
@@ -9997,7 +10006,7 @@ function renderSuivi(){
     const telCell = pe && pe.telephone ? escapeHtml(pe.telephone) : '—';
     const contactCell = pe && pe.chef_atelier ? escapeHtml(pe.chef_atelier) : (t.prestataire ? '<span style="color:var(--orange);">à compléter</span>' : '—');
     const fac = (state.factures||[]).find(x=>x.travaux_id===t.id);
-    const facTag = fac ? (fac.file_url ? ` <a href="${escapeHtml(fac.file_url)}" target="_blank" rel="noopener" title="Facture liée">📎</a>` : ' <span title="Facture liée (fichier non conservé)">📎</span>') : '';
+    const facTag = fac ? (fac.file_url ? ` <a href="${escapeHtml(urlSure(fac.file_url))}" target="_blank" rel="noopener" title="Facture liée">📎</a>` : ' <span title="Facture liée (fichier non conservé)">📎</span>') : '';
     const isNewTicket = t.ticket && t.ticket_statut==='nouveau';
     const trStyle = isNewTicket ? 'style="background:#fef2f2;border-left:4px solid var(--red);"' : (t.ticket ? 'style="border-left:4px solid var(--orange);"' : '');
     const ticketTag = isNewTicket
@@ -10177,8 +10186,8 @@ function editTravail(id, presets){
       ${!t.immobilise && t.roulant==='releve' ? `<div style="margin-top:4px;">🔁 <b>Relèves uniquement</b>${t.cadre_garde_accord ? ` — accord donné par <b>${escapeHtml(t.cadre_garde_accord)}</b>` : ''}</div>` : ''}
       ${docs.length ? `<div style="margin-top:8px;"><b>Photo(s) jointe(s) :</b><br>${docs.map(d=>`
         <div class="doc-row" style="margin-top:3px;">
-          ${d.file_url ? `<a href="${escapeHtml(d.file_url)}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
-          ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(d.file_url)}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
+          ${d.file_url ? `<a href="${escapeHtml(urlSure(d.file_url))}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
+          ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(urlSure(d.file_url))}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
           ${(isGestion||isDirection||isDirectionOp) ? `<button type="button" class="icon-btn" onclick="removeTkDocument('${jsq(t.id)}','${jsq(d.id)}')" title="Retirer">✕</button>` : ''}
         </div>`).join('')}</div>` : ''}
       ${t.ticket_statut==='nouveau' && (isGestion||isDirection||isDirectionOp) ? `<div style="margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" onclick="ackTicket('${jsq(t.id)}')">✅ Marquer pris en compte${t.declarant_email?' et notifier par email':''}</button></div>` : ''}
@@ -10479,8 +10488,8 @@ function renderTr2Documents(t){
   const docs = (t && t.documents) || [];
   el.innerHTML = docs.length ? docs.map(d=>`
     <div class="doc-row" style="margin-bottom:4px;">
-      ${d.file_url ? `<a href="${escapeHtml(d.file_url)}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
-      ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(d.file_url)}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
+      ${d.file_url ? `<a href="${escapeHtml(urlSure(d.file_url))}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
+      ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(urlSure(d.file_url))}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
       <button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="removeTrDocument('${jsq(t.id)}','${jsq(d.id)}')" title="Retirer">✕</button>
     </div>`).join('') : '<span style="color:var(--grey);">Aucun document joint.</span>';
   el.querySelectorAll('.doc-preview-btn').forEach(btn=>{
@@ -11478,7 +11487,7 @@ function renderSinistres(){
   document.getElementById('siEmpty').classList.toggle('hidden', all.length>0);
   document.getElementById('siBody').innerHTML = pageItems.map(s=>{
     const fac = (state.factures||[]).find(x=>x.sinistre_id===s.id);
-    const facTag = fac ? (fac.file_url ? ` <a href="${escapeHtml(fac.file_url)}" target="_blank" rel="noopener" title="Facture liée">📎</a>` : ' <span title="Facture liée (fichier non conservé)">📎</span>') : '';
+    const facTag = fac ? (fac.file_url ? ` <a href="${escapeHtml(urlSure(fac.file_url))}" target="_blank" rel="noopener" title="Facture liée">📎</a>` : ' <span title="Facture liée (fichier non conservé)">📎</span>') : '';
     // Une déclaration envoyée par un collaborateur ressort visuellement tant qu'elle
     // n'a pas été prise en compte par le responsable de flotte (même logique que les signalements).
     const isNewDecl = s.declare_par_collaborateur && s.sinistre_statut==='nouveau';
@@ -11527,8 +11536,8 @@ function renderSiDocuments(s){
     const isImg = isCarroTransferableDoc(d);
     return `
     <div class="doc-row" style="margin-bottom:4px;">
-      ${d.file_url ? `<a href="${escapeHtml(d.file_url)}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
-      ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(d.file_url)}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
+      ${d.file_url ? `<a href="${escapeHtml(urlSure(d.file_url))}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
+      ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(urlSure(d.file_url))}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
       ${isImg && (isGestion||isDirection||isDirectionOp) ? (d.carro_transferred
         ? `<span class="badge badge-grey" title="Déjà importée dans Carrosserie">✅ Carrosserie</span>`
         : `<label style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:#4b5563;flex:0 0 auto;white-space:nowrap;cursor:pointer;" title="Cocher si cette photo montre notre véhicule (à importer dans l'onglet Carrosserie)">
@@ -12090,7 +12099,7 @@ function loadTesseract(){
 // contient presque aucun texte sélectionnable, elle est rendue en image et
 // passée à l'OCR (Tesseract, français) en repli.
 async function extractTextFromPdf(arrayBuffer, onProgress){
-  const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+  const pdf = await pdfjsLib.getDocument({data: arrayBuffer, isEvalSupported: false}).promise;
   let fullText = '';
   let usedOcr = false;
   for(let i=1; i<=pdf.numPages; i++){
@@ -12641,7 +12650,7 @@ function renderFactures(){
       <td>${t ? escapeHtml(t.travaux) : (mi ? '🧰 '+escapeHtml(mi.description||mi.type||'') : '<span style="color:var(--grey);">—</span>')}</td>
       <td>${s ? 'N° '+escapeHtml(s.n_sinistre||'—') : '<span style="color:var(--grey);">—</span>'}</td>
       <td>${factureStatutBadge(f)}${factureFournituresBadge(f)}${factureConfianceBadge(f)}</td>
-      <td>${f.file_url ? `<a href="${escapeHtml(f.file_url)}" target="_blank" rel="noopener">📄 Voir</a>` : '<span style="color:var(--grey);">—</span>'}</td>
+      <td>${f.file_url ? `<a href="${escapeHtml(urlSure(f.file_url))}" target="_blank" rel="noopener">📄 Voir</a>` : '<span style="color:var(--grey);">—</span>'}</td>
       <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editFacture('${jsq(f.id)}')" title="${canEditFactures()?'Modifier':'Consulter (lecture seule)'}">${canEditFactures()?'✏️':'👁️'}</button></td>
     </tr>`;
   }).join('');
@@ -12714,7 +12723,7 @@ function renderFaDoublonBanner(f){
     : '';
   banner.innerHTML = `⚠️ Doublon possible${otherTxt}`
     + ` <button type="button" class="btn btn-outline btn-sm" id="btnFaDoublonIgnorer" style="margin-left:6px;">Ce n'est pas un doublon</button>`
-    + (other && other.file_url ? ` <a href="${escapeHtml(other.file_url)}" target="_blank" rel="noopener">📄 Voir l'autre facture</a>` : '');
+    + (other && other.file_url ? ` <a href="${escapeHtml(urlSure(other.file_url))}" target="_blank" rel="noopener">📄 Voir l'autre facture</a>` : '');
   document.getElementById('btnFaDoublonIgnorer').onclick = async () => {
     f.doublon_possible = false;
     f.doublon_de = null;
@@ -12781,7 +12790,7 @@ function editFacture(id){
   document.getElementById('fFaTravaux').value = f.travaux_id || (f.materiel_incident_id ? 'mi:' + f.materiel_incident_id : '');
   document.getElementById('fFaSinistre').value = f.sinistre_id || '';
   document.getElementById('faFileLink').innerHTML = f.file_url
-    ? `<a href="${escapeHtml(f.file_url)}" target="_blank" rel="noopener">📄 ${escapeHtml(f.filename||'Ouvrir le PDF')}</a>`
+    ? `<a href="${escapeHtml(urlSure(f.file_url))}" target="_blank" rel="noopener">📄 ${escapeHtml(f.filename||'Ouvrir le PDF')}</a>`
     : '<span style="color:var(--grey);">Fichier non conservé (Storage Supabase non configuré au moment de l\'import — voir Réglages)</span>';
   document.getElementById('fFaTexteExtrait').value = f.texte_extrait || '';
   renderFaConfianceBanner(f);
@@ -14190,7 +14199,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261202-131025';
+const VERSION_LOGICIEL = '20261202-132449';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
