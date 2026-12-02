@@ -1,3 +1,3 @@
-Préparé le 02.12.2026 09:56
-Dernier enregistrement : 3d074ab 02.12.2026 09:54 Tablette d'une ambulance : Carrosserie, Contr├┤les & mat├®riel, Signalements et formulaires limit├®s ├á son ambulance (sauf ┬½ toute la flotte ┬╗)
-Code : 20261202-095633
+Préparé le 02.12.2026 13:10
+Dernier enregistrement : de5145d 02.12.2026 13:07 S├®curit├® : protection contre l'injection de code (identifiants et valeurs dans les boutons), base refusant les identifiants pi├®g├®s, contr├┤le des champs en blocage
+Code : 20261202-131025

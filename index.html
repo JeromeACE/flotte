@@ -2558,6 +2558,30 @@ async function sha256(str){
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 function escapeHtml(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// Sécurité (audit du 02.12.2026) : valeur placée dans une chaîne JavaScript entre
+// apostrophes À L'INTÉRIEUR d'un attribut HTML (onclick="f('…')"). escapeHtml seul ne
+// suffit pas : le navigateur redécode &#39; en ' avant d'exécuter le code, ce qui
+// permettait de sortir de la chaîne. On protège d'abord pour JavaScript, puis pour HTML.
+function jsq(s){ return escapeHtml((s==null?'':String(s)).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/[\r\n\u2028\u2029]+/g,' ')); }
+// Sécurité : nettoyage des fiches reçues du serveur. Les identifiants (id, …_id, …Id) ne
+// peuvent contenir que lettres, chiffres, _ . : - et les coordonnées d'un point d'impact
+// (x, y, size) doivent être des nombres — ils sont insérés tels quels dans la page.
+// Les vraies données respectent déjà ce format (vérifié le 02.12.2026) : rien ne change
+// pour elles ; une valeur piégée est neutralisée. La base refuse aussi ces valeurs
+// (securite/11_identifiants_surs.sql).
+const ID_SUR = /^[A-Za-z0-9_.:-]*$/;
+function assainirFiche(o, profondeur){
+  profondeur = profondeur || 0;
+  if(profondeur > 12 || o == null || typeof o !== 'object') return o;
+  if(Array.isArray(o)){ o.forEach(x=>assainirFiche(x, profondeur+1)); return o; }
+  Object.keys(o).forEach(k=>{
+    const v = o[k];
+    if((k === 'id' || /(_id|Id)$/.test(k)) && typeof v === 'string' && !ID_SUR.test(v)) o[k] = v.replace(/[^A-Za-z0-9_.:-]/g, '_');
+    else if((k === 'x' || k === 'y' || k === 'size') && v != null && typeof v !== 'number'){ const n = parseFloat(v); o[k] = isFinite(n) ? n : 0; }
+    else if(v && typeof v === 'object') assainirFiche(v, profondeur+1);
+  });
+  return o;
+}
 // Aperçu intégré d'un document joint (photo ou PDF) sans quitter la fiche en cours :
 // une image s'affiche directement, un PDF se charge dans un cadre (la plupart des
 // navigateurs l'affichent nativement) ; les autres types renvoient vers "Ouvrir dans
@@ -2984,7 +3008,7 @@ function oublierVersion(table, id){ if(versionsServeur[table]) delete versionsSe
 function clesReglages(obj){ return Object.keys(obj||{}).filter(k=>k!=='updated_at' && !TABLES_FICHES.includes(k)); }
 function completerEtat(etat){
   const s = etat || {};
-  TABLES_FICHES.forEach(t=>{ if(!Array.isArray(s[t])) s[t] = []; });
+  TABLES_FICHES.forEach(t=>{ if(!Array.isArray(s[t])) s[t] = []; else assainirFiche(s[t]); });
   if(!('direction_signers' in s)) s.direction_signers = null;
   s.updated_at = s.updated_at || new Date().toISOString();
   return s;
@@ -3035,7 +3059,7 @@ function appliquerLigneDistante(table, row){
     if(baseState) baseState[id] = deepClone(row.valeur);
     return;
   }
-  const remote = Object.assign({}, row.data, {id: row.id});
+  const remote = assainirFiche(Object.assign({}, row.data, {id: row.id}));
   const b = trouverFiche(baseState, table, id), l = trouverFiche(state, table, id);
   let nouveau = remote;
   if(l && !sameJson(b, l)) nouveau = mergeItem(b || {}, l, remote);
@@ -3196,6 +3220,7 @@ async function lireFiche(table, id){
     ? await supa.from('reglages').select('cle,valeur,version').eq('cle', id).maybeSingle()
     : await supa.from(table).select('id,data,version').eq('id', id).maybeSingle();
   if(r.error) throw r.error;
+  if(r.data && r.data.data) assainirFiche(r.data.data);
   return r.data || null;
 }
 // Exécute une opération. ctx.refus / ctx.fusions comptent ce qui a été refusé ou fusionné.
@@ -3646,7 +3671,7 @@ document.getElementById('btnPinDirSubmit').onclick = async () => {
 // ressaisir à chaque action. Boutons construits via data-nom + addEventListener (pas
 // d'interpolation directe dans onclick) car ces noms sont désormais du texte libre géré
 // depuis Réglages, potentiellement porteur d'apostrophes ou autres caractères qui
-// casseraient un attribut onclick="...('${nom}')" construit par simple concaténation.
+// casseraient un attribut onclick="...('${jsq(nom)}')" construit par simple concaténation.
 function openDirSignerModal(tierKey){
   const names = directionSignerNames(tierKey);
   const container = document.getElementById('dirSignerButtons');
@@ -3982,7 +4007,7 @@ async function renderComptes(){
       <td>${email ? escapeHtml(email) : '<span style="color:var(--grey);">— (à compléter dans la liste du personnel)</span>'}</td>
       <td>${badgeAcces(p)}</td>
       <td>${p
-        ? `<button type="button" class="btn btn-outline btn-sm" onclick="ouvrirCompte('${escapeHtml(p.id)}')">Modifier</button>`
+        ? `<button type="button" class="btn btn-outline btn-sm" onclick="ouvrirCompte('${jsq(p.id)}')">Modifier</button>`
         : (email ? `<button type="button" class="btn btn-primary btn-sm" data-nom="${escapeHtml(nom)}" data-email="${escapeHtml(email)}" onclick="ouvrirCompte(null, this.dataset.nom, this.dataset.email)">Créer l'accès</button>` : '')}</td>
     </tr>`;
   const techniques = accesTechniques();
@@ -3993,7 +4018,7 @@ async function renderComptes(){
       <td>${escapeHtml(t.email)}</td>
       <td>${p ? badgeAcces(p) : `<span class="meq-par">à créer · ${escapeHtml(ROLES_LIBELLES[t.role])}</span>`}</td>
       <td>${p
-        ? `<button type="button" class="btn btn-outline btn-sm" onclick="ouvrirCompte('${escapeHtml(p.id)}')">Modifier</button>`
+        ? `<button type="button" class="btn btn-outline btn-sm" onclick="ouvrirCompte('${jsq(p.id)}')">Modifier</button>`
         : `<button type="button" class="btn btn-primary btn-sm" data-nom="${escapeHtml(t.nom)}" data-email="${escapeHtml(t.email)}" data-role="${t.role}" onclick="ouvrirCompte(null, this.dataset.nom, this.dataset.email, this.dataset.role)">Créer l'accès</button>`}</td>
     </tr>`; };
   const nbAcces = comptesProfils.filter(p=>p.actif).length;
@@ -4435,7 +4460,7 @@ function renderAccidentDocs(){
     : '<div class="empty">Document pas encore installé.</div>';
   if(isGestion) h += `<div class="acc-gestion">Gestion : ${doc ? `installé le ${escapeHtml(fmtDate((doc.date||'').slice(0,10)))}${doc.fichier ? ` (${escapeHtml(doc.fichier)})` : ''}. ` : ''}
     <label class="btn btn-outline" style="display:inline-block;cursor:pointer;">📤 ${doc ? 'Remplacer' : 'Installer'} le document (PDF ou image)
-      <input type="file" accept="application/pdf,image/*" class="hidden" onchange="accInstallerDoc('${accDocActif}', this)"></label>
+      <input type="file" accept="application/pdf,image/*" class="hidden" onchange="accInstallerDoc('${jsq(accDocActif)}', this)"></label>
     <span id="accDocEtat"></span></div>`;
   z.innerHTML = h;
   if(!supa) return;
@@ -4853,7 +4878,7 @@ function renderVehicules(){
   list.sort((a,b)=> (!!a.archive - !!b.archive) || (a.nom||'').localeCompare(b.nom||''));
   document.getElementById('vehGrid').innerHTML = list.map(v=>`
     <div class="veh-card" ${v.archive?'style="opacity:.6;"':''}>
-      <h3>${escapeHtml(v.nom)} ${v.archive?'<span class="badge badge-grey">Archivé</span>':''} <button class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="editVehicule('${v.id}')">✏️</button></h3>
+      <h3>${escapeHtml(v.nom)} ${v.archive?'<span class="badge badge-grey">Archivé</span>':''} <button class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="editVehicule('${jsq(v.id)}')">✏️</button></h3>
       <div class="meta">
         <div><b>Type :</b> ${escapeHtml(v.type||'—')}</div>
         <div><b>Genre :</b> ${escapeHtml(v.genre||'—')}</div>
@@ -4866,7 +4891,7 @@ function renderVehicules(){
       </div>
       ${(v.echeances||[]).map(e=>{
         const s = echeanceComputeVeh(e.type, e.date_dernier, e.date_prochain, v.nom);
-        const btnConvocation = e.type==='Contrôle périodique Bureau des Autos' ? `<button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" style="margin-left:4px;" title="Importer une convocation reçue du Bureau des Autos : ouvre directement une fiche Travaux pré-remplie avec le document joint, à compléter (date du RDV)" onclick="event.stopPropagation();triggerConvocationImport('${v.id}')">📩</button>` : '';
+        const btnConvocation = e.type==='Contrôle périodique Bureau des Autos' ? `<button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" style="margin-left:4px;" title="Importer une convocation reçue du Bureau des Autos : ouvre directement une fiche Travaux pré-remplie avec le document joint, à compléter (date du RDV)" onclick="event.stopPropagation();triggerConvocationImport('${jsq(v.id)}')">📩</button>` : '';
         return `<div class="ech-row"><span>${escapeHtml(e.type)}</span><span class="dates">${fmtDate(s.prochain)} <span class="badge badge-${s.level}" style="margin-left:6px;">${s.level==='grey'?'—':(s.level==='red'?'Retard':(s.level==='orange'?'Bientôt':(s.level==='blue'?'RDV programmé':'OK')))}</span>${btnConvocation}</span></div>`;
       }).join('')}
     </div>
@@ -5191,7 +5216,7 @@ function boardIncidentBlock(list, label, emoji, vehNom, kind){
   const items = list.length ? `<ul>${list.map(t=>{
     const nouveau = kind==='vehicule' ? t.ticket_statut==='nouveau' : (t.declare_par_collaborateur && t.statut==='Nouveau');
     const txt = kind==='vehicule' ? t.travaux : t.description;
-    return `<li class="bc-incident-item" onclick="openBoardIncidentView('${kind}','${t.id}')" title="Cliquer pour voir le détail">${escapeHtml(txt||'')}${nouveau?' <span style="color:var(--red);">(nouveau)</span>':''}</li>`;
+    return `<li class="bc-incident-item" onclick="openBoardIncidentView('${kind}','${jsq(t.id)}')" title="Cliquer pour voir le détail">${escapeHtml(txt||'')}${nouveau?' <span style="color:var(--red);">(nouveau)</span>':''}</li>`;
   }).join('')}</ul>` : '';
   return `<details>
     <summary>${emoji} ${label} <span class="badge ${list.length?'badge-orange':'badge-grey'}">${list.length}</span></summary>
@@ -5228,8 +5253,8 @@ function openBoardIncidentView(kind, id){
       // formulaire pour le corriger, pas le signalement panne véhicule (qui n'a plus
       // de champ photo depuis la refonte).
       actionHtml = t.ticket_type==='Impact carrosserie constaté'
-        ? `<button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');openDeclarationImpactModal(undefined,'${t.id}')">✏️ Modifier mon signalement</button>`
-        : `<button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');openTicketModal(undefined,undefined,'${t.id}')">✏️ Modifier mon signalement</button>`;
+        ? `<button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');openDeclarationImpactModal(undefined,'${jsq(t.id)}')">✏️ Modifier mon signalement</button>`
+        : `<button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');openTicketModal(undefined,undefined,'${jsq(t.id)}')">✏️ Modifier mon signalement</button>`;
     }
   } else {
     const m = (state.materiel_incidents||[]).find(x=>x.id===id);
@@ -5254,7 +5279,7 @@ function openBoardIncidentView(kind, id){
       ${formatHistoriqueMateriel(m) ? `<div style="white-space:pre-line;"><b>Historique :</b><br>${formatHistoriqueMateriel(m)}</div>` : ''}
     </div>`;
     if(m.statut!=='Résolu'){
-      actionHtml = `<button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');openResolveMaterielModal('${m.id}')">✅ Résoudre</button>`;
+      actionHtml = `<button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');openResolveMaterielModal('${jsq(m.id)}')">✅ Résoudre</button>`;
     }
   }
   document.getElementById('viewIncidentBoardBody').innerHTML = html;
@@ -5389,9 +5414,9 @@ function boardMaterielIconsHtml(vehNom){
       // draggable en gestion et direction — voir onMaterielIconDragStart / onBoardCardDrop,
       // et reassignMaterielAsset qui vérifie aussi les droits côté fonction (double garde).
       const fixe = MATERIEL_FIXE_VEHICULE.includes(type);
-      const dragAttr = canDrag && !fixe ? `draggable="true" ondragstart="onMaterielIconDragStart(event,'${asset.id}')"` : '';
+      const dragAttr = canDrag && !fixe ? `draggable="true" ondragstart="onMaterielIconDragStart(event,'${jsq(asset.id)}')"` : '';
       const numero = materielNumerosTexte(asset) ? ` — n° ${escapeHtml(materielNumerosTexte(asset))}` : '';
-      return `<button type="button" class="bc-materiel-icon" ${dragAttr} title="${escapeHtml(type)}${numerote ? ' '+(i+1) : ''} — ${escapeHtml(asset.nom)}${numero} (${escapeHtml(status.label)})${openInc ? ' — ⚠️ panne en cours' : ''}${canDrag && !fixe ? ' — glisser vers une autre ambulance pour réaffecter' : (fixe ? ' — fixé dans l’ambulance' : '')}" onclick="openMaterielAssetView('${asset.id}')">${materielTypeIcon(type, 34)}<span class="bc-materiel-dot" style="background:${dotColor};"></span>${alertBadge}${numBadge}</button>`;
+      return `<button type="button" class="bc-materiel-icon" ${dragAttr} title="${escapeHtml(type)}${numerote ? ' '+(i+1) : ''} — ${escapeHtml(asset.nom)}${numero} (${escapeHtml(status.label)})${openInc ? ' — ⚠️ panne en cours' : ''}${canDrag && !fixe ? ' — glisser vers une autre ambulance pour réaffecter' : (fixe ? ' — fixé dans l’ambulance' : '')}" onclick="openMaterielAssetView('${jsq(asset.id)}')">${materielTypeIcon(type, 34)}<span class="bc-materiel-dot" style="background:${dotColor};"></span>${alertBadge}${numBadge}</button>`;
     });
     for(let i = assets.length; i < attendus; i++){
       const numBadge = numerote ? `<span class="bc-materiel-num">${i+1}</span>` : '';
@@ -5416,7 +5441,7 @@ function boardCentraleExtincteurIconHtml(centrale){
   const status = echeanceCompute(type, asset.date_dernier, asset.date_prochain);
   const openInc = materielAssetOpenIncident(asset);
   const dotColor = materielCouleurUnique(asset, status, openInc).css;
-  return `<button type="button" class="bc-materiel-icon bc-materiel-icon-sm" title="Extincteur du local — ${escapeHtml(centrale)} — ${escapeHtml(asset.nom)} (${escapeHtml(status.label)})${openInc ? ' — ⚠️ panne en cours' : ''}" onclick="event.stopPropagation();openMaterielAssetView('${asset.id}')">${materielTypeIcon(type, 20)}<span class="bc-materiel-dot" style="background:${dotColor};"></span>${openInc ? `<span class="bc-materiel-alert" style="background:${dotColor};" title="⚠️ Panne en cours">!</span>` : ''}</button>`;
+  return `<button type="button" class="bc-materiel-icon bc-materiel-icon-sm" title="Extincteur du local — ${escapeHtml(centrale)} — ${escapeHtml(asset.nom)} (${escapeHtml(status.label)})${openInc ? ' — ⚠️ panne en cours' : ''}" onclick="event.stopPropagation();openMaterielAssetView('${jsq(asset.id)}')">${materielTypeIcon(type, 20)}<span class="bc-materiel-dot" style="background:${dotColor};"></span>${openInc ? `<span class="bc-materiel-alert" style="background:${dotColor};" title="⚠️ Panne en cours">!</span>` : ''}</button>`;
 }
 function boardCentraleCard(v){
   const indispo = vehiculeIndispoInfo(v.nom);
@@ -5467,7 +5492,7 @@ function boardCentraleCard(v){
       </div>
     </div>`;
   };
-  const dropAttrs = (isGestion||isDirection||isDirectionOp) ? `ondragover="onBoardCardDragOver(event)" ondrop="onBoardCardDrop(event,'${escapeHtml(v.nom)}')"` : '';
+  const dropAttrs = (isGestion||isDirection||isDirectionOp) ? `ondragover="onBoardCardDragOver(event)" ondrop="onBoardCardDrop(event,'${jsq(v.nom)}')"` : '';
   return `
   <div class="board-card ${indispo.indispo?'indispo':''}" ${dropAttrs}>
     <div class="bc-head">
@@ -5485,8 +5510,8 @@ function boardCentraleCard(v){
     ${!indispo.indispo && materielManquantsApresPanne(v.nom).length ? `<div class="bc-impactant-note">${materielManquantsApresPanne(v.nom).map(t=>`<div class="bc-impactant-item">⚠️ Manque : ${escapeHtml(t)} — appareil parti en panne, pas encore remplacé (installer un appareil de réserve)</div>`).join('')}</div>` : ''}
     ${indispo.indispo ? `<div class="bc-indispo-note">${escapeHtml(indispo.motif)} — depuis le ${fmtDate(indispo.depuis)}</div>` : ''}
     ${(!indispo.indispo && indispo.upcoming) ? `<div class="bc-upcoming-note">📅 Indisponible à partir du ${fmtDate(indispo.date)} (${indispo.jours===0?"aujourd'hui":(indispo.jours===1?'demain':'dans '+indispo.jours+' j')}) — ${escapeHtml(indispo.motif)}</div>` : ''}
-    ${impactants.length ? `<div class="bc-impactant-note">${impactants.map(m=>`<div class="bc-impactant-item" onclick="openBoardIncidentView('materiel','${m.id}')" title="Cliquer pour voir le détail">⚠️ ${escapeHtml(m.equipement_concerne||'Équipement')} — impactant, non bloquant</div>`).join('')}</div>` : ''}
-    ${alertesTravaux.length ? `<div class="bc-impactant-note">${alertesTravaux.map(t=>`<div class="bc-impactant-item" onclick="openBoardIncidentView('vehicule','${t.id}')" title="Cliquer pour voir le détail">🔧 ${escapeHtml(t.etat||'Travaux')} — ${escapeHtml(t.travaux||'')}${t.prestataire ? ' ('+escapeHtml(t.prestataire)+')' : ''}</div>`).join('')}</div>` : ''}
+    ${impactants.length ? `<div class="bc-impactant-note">${impactants.map(m=>`<div class="bc-impactant-item" onclick="openBoardIncidentView('materiel','${jsq(m.id)}')" title="Cliquer pour voir le détail">⚠️ ${escapeHtml(m.equipement_concerne||'Équipement')} — impactant, non bloquant</div>`).join('')}</div>` : ''}
+    ${alertesTravaux.length ? `<div class="bc-impactant-note">${alertesTravaux.map(t=>`<div class="bc-impactant-item" onclick="openBoardIncidentView('vehicule','${jsq(t.id)}')" title="Cliquer pour voir le détail">🔧 ${escapeHtml(t.etat||'Travaux')} — ${escapeHtml(t.travaux||'')}${t.prestataire ? ' ('+escapeHtml(t.prestataire)+')' : ''}</div>`).join('')}</div>` : ''}
     <div class="bc-perime ${perime.status.level==='red'?'bc-perime-alert':(perime.status.level==='orange'?'bc-perime-alert-orange':'')}">
       <div class="bc-perime-label">💊 Péremptions — dernière : <b>${perimeDateTxt}</b>${perimeParTxt} <span class="badge badge-${perime.status.level}">${perimeBadgeTxt}</span></div>
       <div class="bc-perime-form">
@@ -5848,7 +5873,7 @@ function renderBoardMessagesList(){
   document.getElementById('boardMessagesList').innerHTML = list.length ? list.map(m=>{
     const active = boardMessageIsActive(m);
     const apercu = (m.texte||'').length>70 ? (m.texte||'').slice(0,70)+'…' : (m.texte||'');
-    return `<div class="ech-row" style="cursor:pointer;" onclick="editBoardMessage('${m.id}')">
+    return `<div class="ech-row" style="cursor:pointer;" onclick="editBoardMessage('${jsq(m.id)}')">
       <span>${escapeHtml(apercu)}<br><span style="color:var(--grey);font-size:11px;">— ${escapeHtml(m.signe_par||'')}</span></span>
       <span class="dates">${m.date_debut?fmtDate(m.date_debut):'—'} → ${m.date_fin?fmtDate(m.date_fin):'∞'} <span class="badge ${active?'badge-green':'badge-grey'}" style="margin-left:6px;">${active?'Actif':'Inactif'}</span></span>
     </div>`;
@@ -5966,7 +5991,7 @@ function ambulanceDessinSvg(nom){
 }
 const BE_LIBELLE = {dispo:'Disponible', bientot:'Avec restriction', indispo:'Indisponible'};
 function renderBoardEcran(){
-  if(!document.body.classList.contains('board-fullscreen')){ if(beDetailVeh) renderBeDetail(); return; }
+  if(!document.body.classList.contains('board-fullscreen')){ if(beDetailVeh && !saisieFicheEnCours()) renderBeDetail(); return; }
   const grille = document.getElementById('beGrille');
   if(!grille) return;
   const liste = boardVehicleGroups().flatMap(g=>g.list.map(v=>({v, centrale:g.centrale})));
@@ -5992,7 +6017,7 @@ function renderBoardEcran(){
   msgEl.classList.toggle('hidden', !msgs.length);
   msgEl.textContent = msgs.length ? '📣 ' + msgs.map(m=>m.texte||'').join(' · ') : '';
   msgEl.title = msgEl.textContent;
-  if(beDetailVeh) renderBeDetail();
+  if(beDetailVeh && !saisieFicheEnCours()) renderBeDetail();
 }
 // Disposition qui s'adapte au nombre d'ambulances ET à la taille de l'écran (demande du
 // propriétaire, 02.12.2026 : « quand on ajoutera des ambulances, le principe reste le
@@ -6055,7 +6080,10 @@ function renderMaTablette(){
   document.body.classList.toggle('ma-tablette-fiche', !!v && !maTabletteFlotte);
   if(!v){ zone.classList.add('hidden'); zone.innerHTML=''; return; }
   zone.classList.remove('hidden');
-  if(maTabletteFlotte){ zone.innerHTML = maTabletteBarreHtml(); return; }
+  if(maTabletteFlotte){ zone.dataset.fiche = ''; zone.innerHTML = maTabletteBarreHtml(); return; }
+  // Saisie en cours dans la fiche (initiales, cases…) : on ne la redessine pas.
+  if(saisieFicheEnCours() && zone.dataset.fiche===v.nom && document.getElementById('mtFiche')) return;
+  zone.dataset.fiche = v.nom;
   zone.innerHTML = maTabletteBarreHtml() + `<div id="mtFiche">${boardCentraleCard(v)}</div>`;
   wireBoardCards(document.getElementById('mtFiche'));
 }
@@ -6074,8 +6102,8 @@ function maTabletteBarreHtml(){
     : `<div class="mt-barre"><span class="mt-titre">${ambulanceDessinSvg(v.nom)} Cette tablette : ${escapeHtml(v.nom)}</span><button type="button" class="btn btn-outline btn-sm" onclick="maTabletteVoirFlotte()">🚑 Voir toute la flotte</button></div>`;
 }
 function maTabletteAppliquer(){ renderAll(); window.scrollTo(0,0); }
-function maTabletteVoirFlotte(){ maTabletteFlotte = true; maTabletteAppliquer(); }
-function maTabletteRetour(){ maTabletteFlotte = false; fermerBeDetail(); maTabletteAppliquer(); }
+function maTabletteVoirFlotte(){ saisieFicheAt = 0; maTabletteFlotte = true; maTabletteAppliquer(); }
+function maTabletteRetour(){ saisieFicheAt = 0; maTabletteFlotte = false; fermerBeDetail(); maTabletteAppliquer(); }
 let mtDerniereActivite = Date.now();
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, ()=>{ mtDerniereActivite = Date.now(); }, true));
 setInterval(()=>{
@@ -6105,8 +6133,22 @@ function fermerBeDetail(){
 }
 // L'heure de la barre avance même sans modification des données.
 setInterval(()=>{ if(document.body.classList.contains('board-fullscreen') && !beDetailVeh) renderBoardEcran(); }, 60000);
+// Saisie en cours dans une fiche d'ambulance (02.12.2026) : quand un autre poste enregistre
+// quelque chose, le logiciel redessinait la fiche ouverte et l'équipier perdait ce qu'il était
+// en train de remplir (initiales, cases, km). Tant qu'un champ d'une fiche a été modifié il y a
+// moins de 2 minutes, la fiche n'est pas redessinée ; un clic sur un bouton de la fiche (« Fait »…)
+// ou le changement de centrale (enregistré aussitôt) lève cette protection.
+let saisieFicheAt = 0;
+function saisieFicheEnCours(){ return Date.now() - saisieFicheAt < 120000; }
+['input','change'].forEach(ev=>document.addEventListener(ev, e=>{
+  const el = e.target;
+  if(!el || !el.closest || !el.closest('.board-card')) return;
+  saisieFicheAt = el.classList.contains('board-centrale') ? 0 : Date.now();
+}, true));
+document.addEventListener('click', e=>{ if(e.target && e.target.closest && e.target.closest('.board-card button')) saisieFicheAt = 0; }, true);
 function renderBoard(){
   renderBoardMessages();
+  if(saisieFicheEnCours() && !document.getElementById('boardColumns').classList.contains('hidden') && document.querySelector('#boardColumns .board-card')) return;
   document.getElementById('boardColumns').innerHTML = boardVehicleGroups().map(g=>`
     <div class="board-col">
       <h3><span>${escapeHtml(g.centrale)}</span><span class="board-col-right">${g.centrale!=='Garage' ? boardCentraleExtincteurIconHtml(g.centrale) : ''}<span class="count">${g.list.length}</span></span></h3>
@@ -6304,7 +6346,9 @@ function renderBoardTactile(){
   wireBoardTactileDrag();
   // Si une fiche était ouverte, on la garde à jour (ex. après une modification
   // ailleurs qui déclenche renderAll) sans forcer l'utilisateur à re-toucher l'icône.
-  if(boardTactileSelected && state.vehicules.some(v=>v.nom===boardTactileSelected && !v.archive)){
+  if(boardTactileSelected && saisieFicheEnCours() && document.querySelector('#boardTactileDetail .board-card')){
+    // saisie en cours dans la fiche ouverte : elle sera mise à jour après
+  } else if(boardTactileSelected && state.vehicules.some(v=>v.nom===boardTactileSelected && !v.archive)){
     renderBoardTactileDetail(boardTactileSelected);
   } else {
     document.getElementById('boardTactileDetail').innerHTML = BOARD_TACTILE_DETAIL_EMPTY;
@@ -6757,12 +6801,12 @@ function renderMeqGrid(){
       <td class="meq-nom">${escapeHtml(v.nom)}</td>
       ${EQUIPEMENT_TYPES.map(t=>cellule(v, t)).join('')}
       <td class="meq-mat"><span class="bc-mr-etat">${r.html}</span></td>
-      <td class="meq-act"><button type="button" class="btn btn-outline btn-sm" onclick="basculerMeq('${v.id}')">${ouvert ? 'Fermer ▴' : 'Détail ▾'}</button></td>
+      <td class="meq-act"><button type="button" class="btn btn-outline btn-sm" onclick="basculerMeq('${jsq(v.id)}')">${ouvert ? 'Fermer ▴' : 'Détail ▾'}</button></td>
     </tr>
     ${ouvert ? `<tr class="meq-detail"><td colspan="${EQUIPEMENT_TYPES.length + 3}">
       <div class="meq-detail-grille">
         <div>
-          <div class="meq-sous-titre">Contrôles ${peutModifier ? `<button class="icon-btn" onclick="editEquipement('${v.id}')" title="Corriger les dates des contrôles">✏️</button>` : ''}</div>
+          <div class="meq-sous-titre">Contrôles ${peutModifier ? `<button class="icon-btn" onclick="editEquipement('${jsq(v.id)}')" title="Corriger les dates des contrôles">✏️</button>` : ''}</div>
           ${controlesVehicule(v).map(e=>{
             const s = echeanceCompute(e.type, e.date_dernier, e.date_prochain);
             return `<div class="ech-row"><span><span class="meq-dot ${s.level}"></span>${escapeHtml(equipementLibelle(e.type))}${e.verifie_par ? ` <span class="meq-par">(${escapeHtml(e.verifie_par)})</span>` : ''}</span><span class="dates">${e.date_dernier ? fmtDate(e.date_dernier) : 'jamais'}${s.prochain ? ` → ${fmtDate(s.prochain)}` : ''}</span></div>`;
@@ -6810,9 +6854,9 @@ function materielEmbarqueLignesHtml(vehNom){
       else if(s.level==='grey'){ niveau = 'grey'; etat = 'date à saisir'; }
       else { niveau = s.level; etat = (s.level==='red' ? 'En retard · ' : 'Révision ') + (s.prochain ? fmtDate(s.prochain) : ''); }
       const titre = `${a.nom||type}${num ? ' — n° '+num : ''}${a.date_dernier ? ' — dernière révision '+fmtDate(a.date_dernier) : ''} — ouvrir la fiche`;
-      return `<div class="ech-row meq-lien" onclick="openMaterielAssetView('${a.id}')" title="${escapeHtml(titre)}"><span>${materielTypeIcon(type, 16)} ${escapeHtml(a.nom||type)}</span><span class="dates"><span class="meq-dot ${niveau}"></span>${escapeHtml(etat)}</span></div>`;
+      return `<div class="ech-row meq-lien" onclick="openMaterielAssetView('${jsq(a.id)}')" title="${escapeHtml(titre)}"><span>${materielTypeIcon(type, 16)} ${escapeHtml(a.nom||type)}</span><span class="dates"><span class="meq-dot ${niveau}"></span>${escapeHtml(etat)}</span></div>`;
     });
-    const vehEsc = escapeHtml(vehNom).replace(/'/g, "\\'"), typeEsc = escapeHtml(type).replace(/'/g, "\\'");
+    const vehEsc = jsq(vehNom), typeEsc = jsq(type);
     for(let i = assets.length; i < materielAttendus(vehNom, type); i++){
       lignes.push(`<div class="ech-row meq-manquant"><span>${materielTypeIcon(type, 16)} ${escapeHtml(type)}</span><span class="dates">aucun appareil affecté${isGestion && !assets.length ? ` <button type="button" class="btn btn-outline btn-sm meq-absent-btn" onclick="marquerMaterielAbsent('${vehEsc}','${typeEsc}',true)" title="Cette ambulance n'a pas ce matériel">Non équipée</button>` : ''}</span></div>`);
     }
@@ -7097,7 +7141,7 @@ function renderCarnet(){
         <td>${escapeHtml(cible)}</td>
         <td>Dernier : ${dernier}</td>
         <td><span class="badge badge-${st.level}">${st.label}</span></td>
-        <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editServiceEntretien('${v.id}','${s.id}')">✏️</button></td>
+        <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editServiceEntretien('${jsq(v.id)}','${jsq(s.id)}')">✏️</button></td>
       </tr>`;
     }).join('') : `<tr><td colspan="5" class="empty-row">Aucun service programmé pour ce véhicule.</td></tr>`;
 
@@ -7106,7 +7150,7 @@ function renderCarnet(){
     const stats = travailHistoryStats(v.nom);
     const travauxRows = travauxHist.length ? travauxHist.map(t=>{
       const typeVal = t.type_intervention || classifyTypeIntervention(t.travaux, t.prestataire);
-      return `<tr class="carnet-hist-row" onclick="openTravailFromCarnet('${t.id}')" title="Cliquer pour voir le détail complet">
+      return `<tr class="carnet-hist-row" onclick="openTravailFromCarnet('${jsq(t.id)}')" title="Cliquer pour voir le détail complet">
         <td>${fmtDate(t.date_debut)}</td>
         <td>${escapeHtml(t.travaux||'')}</td>
         <td><span class="badge ${typeBadgeClass(typeVal)}">${escapeHtml(typeVal)}</span></td>
@@ -7124,7 +7168,7 @@ function renderCarnet(){
         <td>${r.par?escapeHtml(r.par):'—'}</td>
         <td>${(r.liquides_a_ajouter&&r.liquides_a_ajouter.length)?'À ajouter : '+escapeHtml(r.liquides_a_ajouter.join(', ')):((r.liquides_ajoutes&&r.liquides_ajoutes.length)?'Ajouté : '+escapeHtml(r.liquides_ajoutes.join(', ')):(r.source==='gestion'?'<i>relevé km seul</i>':'—'))}</td>
         <td>${r.commentaire?escapeHtml(r.commentaire):'—'}</td>
-        ${isGestion ? `<td><button class="icon-btn" title="Corriger ou supprimer ce relevé" onclick="ouvrirReleveKm('${escapeHtml(v.nom)}','${escapeHtml(r.id||'')}')">✏️</button></td>` : ''}
+        ${isGestion ? `<td><button class="icon-btn" title="Corriger ou supprimer ce relevé" onclick="ouvrirReleveKm('${jsq(v.nom)}','${jsq(r.id||'')}')">✏️</button></td>` : ''}
       </tr>`).join('') : `<tr><td colspan="${isGestion?6:5}" class="empty-row">Aucun relevé enregistré.</td></tr>`;
 
     const kmTxt = v.km!=null ? `${Number(v.km).toLocaleString('fr-CH')} km${v.km_date?' (relevé le '+fmtDate(v.km_date)+')':''}` : 'Kilométrage inconnu';
@@ -7134,13 +7178,13 @@ function renderCarnet(){
       <summary>${escapeHtml(v.nom)} <span class="carnet-km">${escapeHtml(kmTxt)}</span></summary>
       <div class="carnet-body">
         <div class="carnet-sub">
-          <div class="carnet-sub-head">🔧 Services programmés <button class="btn btn-outline btn-sm gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="editServiceEntretien('${v.id}',null)">+ Ajouter un service</button></div>
+          <div class="carnet-sub-head">🔧 Services programmés <button class="btn btn-outline btn-sm gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="editServiceEntretien('${jsq(v.id)}',null)">+ Ajouter un service</button></div>
           <table><thead><tr><th>Service</th><th>Périodicité</th><th>Dernier</th><th>Échéance</th><th class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"></th></tr></thead><tbody>${servicesRows}</tbody></table>
         </div>
         <div class="carnet-sub">
           <div class="carnet-sub-head">
             📜 Historique interventions — ${stats.count} au total, ${stats.coutTotal.toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})} CHF cumulés
-            <button class="btn btn-outline btn-sm" onclick="exportCarnetVehiculePdf('${v.id}')" title="Exporter tout l'historique de ce véhicule (impression / PDF)">🖨️ Exporter (PDF)</button>
+            <button class="btn btn-outline btn-sm" onclick="exportCarnetVehiculePdf('${jsq(v.id)}')" title="Exporter tout l'historique de ce véhicule (impression / PDF)">🖨️ Exporter (PDF)</button>
           </div>
           <div class="carnet-stats">
             <span><b>${stats.count}</b> intervention(s)</span>
@@ -7148,11 +7192,11 @@ function renderCarnet(){
             <span>Coût 12 derniers mois : <b>${stats.cout12m.toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})} CHF</b></span>
           </div>
           <div class="carnet-hist-filters">
-            <select onchange="updateCarnetHistFilter('${v.id}','type',this.value)">
+            <select onchange="updateCarnetHistFilter('${jsq(v.id)}','type',this.value)">
               <option value="">Tous les types</option>
               ${TYPES_INTERVENTION.map(ty=>`<option value="${escapeHtml(ty)}" ${histFilter.type===ty?'selected':''}>${escapeHtml(ty)}</option>`).join('')}
             </select>
-            <input type="text" placeholder="Rechercher dans l'historique..." value="${escapeHtml(histFilter.q)}" oninput="updateCarnetHistFilter('${v.id}','q',this.value)">
+            <input type="text" placeholder="Rechercher dans l'historique..." value="${escapeHtml(histFilter.q)}" oninput="updateCarnetHistFilter('${jsq(v.id)}','q',this.value)">
           </div>
           <div class="carnet-hist-wrap">
             <table><thead><tr><th>Date</th><th>Travaux</th><th>Type</th><th>Prestataire</th><th>Coût</th><th>État</th></tr></thead><tbody>${travauxRows}</tbody></table>
@@ -7160,8 +7204,8 @@ function renderCarnet(){
         </div>
         <div class="carnet-sub">
           <div class="carnet-sub-head">🧴 Suivi des niveaux et relevés km (${carnetRelevesTout.has(v.id) ? niveauxTous.length : Math.min(10, niveauxTous.length)} sur ${niveauxTous.length})
-            ${niveauxTous.length > 10 ? `<button class="btn btn-outline btn-sm" onclick="basculerRelevesTout('${v.id}')">${carnetRelevesTout.has(v.id) ? 'Voir les 10 derniers' : 'Tout afficher'}</button>` : ''}
-            ${isGestion ? `<button class="btn btn-outline btn-sm" onclick="ouvrirReleveKm('${escapeHtml(v.nom)}',null)">+ Ajouter un relevé km</button>` : ''}
+            ${niveauxTous.length > 10 ? `<button class="btn btn-outline btn-sm" onclick="basculerRelevesTout('${jsq(v.id)}')">${carnetRelevesTout.has(v.id) ? 'Voir les 10 derniers' : 'Tout afficher'}</button>` : ''}
+            ${isGestion ? `<button class="btn btn-outline btn-sm" onclick="ouvrirReleveKm('${jsq(v.nom)}',null)">+ Ajouter un relevé km</button>` : ''}
           </div>
           <table><thead><tr><th>Date</th><th>Km</th><th>Par</th><th>Liquides</th><th>Commentaire</th>${isGestion?'<th></th>':''}</tr></thead><tbody>${niveauxRows}</tbody></table>
         </div>
@@ -7435,8 +7479,8 @@ function maCardHtml(a){
     ruban = `<div class="ma-ruban-reparation">🔧 ${inc && !MI_REPAIR_PIPELINE_STATUTS.includes(inc.statut) ? 'EN PANNE (à réparer)' : 'EN RÉPARATION'}${depuis ? ' depuis le ' + fmtDate(depuis) : ''}${inc && inc.statut ? ' · ' + escapeHtml(materielStatutLibelle(inc.statut)) : ''}${inc && inc.date_retour_prevue ? ' · retour prévu ' + fmtDate(inc.date_retour_prevue) : ''}</div>`;
   }
   return `
-  <div class="veh-card${enRep || materielAssetOpenIncident(a) ? ' ma-en-reparation' : ''}" onclick="openMaterielAssetView('${a.id}')" style="cursor:pointer;${a.archive?'opacity:.6;':''}">
-    ${ruban}<h3><span class="ma-type-icon${enRep?' ma-icone-rep':''}">${materielTypeIcon(a.type, 24)}</span> ${escapeHtml(a.nom)} ${materielEtatUniqueHtml(a, materielAssetOpenIncident(a))} <button class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="event.stopPropagation();editMaterielAsset('${a.id}')">✏️</button></h3>
+  <div class="veh-card${enRep || materielAssetOpenIncident(a) ? ' ma-en-reparation' : ''}" onclick="openMaterielAssetView('${jsq(a.id)}')" style="cursor:pointer;${a.archive?'opacity:.6;':''}">
+    ${ruban}<h3><span class="ma-type-icon${enRep?' ma-icone-rep':''}">${materielTypeIcon(a.type, 24)}</span> ${escapeHtml(a.nom)} ${materielEtatUniqueHtml(a, materielAssetOpenIncident(a))} <button class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="event.stopPropagation();editMaterielAsset('${jsq(a.id)}')">✏️</button></h3>
     <div class="meta">
       <div><b>Type :</b> ${escapeHtml(a.type)}</div>
       <div><b>Rattaché à :</b> ${maAttachmentLabel(a, true)}</div>
@@ -7447,7 +7491,7 @@ function maCardHtml(a){
     </div>
     ${opStatus==='en_reserve' && (isGestion||isDirection||isDirectionOp) ? `
     <label class="ma-affecter" onclick="event.stopPropagation();">📦 Affecter à
-      <select onclick="event.stopPropagation();" onchange="reassignMaterielAsset('${a.id}', this.value)">
+      <select onclick="event.stopPropagation();" onchange="reassignMaterielAsset('${jsq(a.id)}', this.value)">
         <option value="">— Choisir une ambulance —</option>
         ${[...new Set((state.vehicules||[]).filter(v=>!v.archive).map(v=>v.nom))].sort().map(nom=>`<option>${escapeHtml(nom)}</option>`).join('')}
       </select>
@@ -7539,7 +7583,7 @@ function openMaterielAssetView(assetId){
     ${(isGestion||isDirection||isDirectionOp) && !MATERIEL_FIXE_VEHICULE.includes(a.type) ? `
     <div class="ma-quick-actions fm-bloc" style="display:flex;flex-direction:column;gap:8px;">
       <label style="margin:0;">Réaffecter à un autre véhicule <span style="font-weight:400;color:var(--grey);">(si la place est prise, un échange est proposé)</span>
-        <select id="vibReassignVeh" onchange="reassignMaterielAssetFromView('${a.id}', this.value)">
+        <select id="vibReassignVeh" onchange="reassignMaterielAssetFromView('${jsq(a.id)}', this.value)">
           ${a.emplacement_centrale ? `<option value="__centrale__" selected disabled>🏢 Centrale ${escapeHtml(a.emplacement_centrale)}</option>` : ''}
           <option value="">— Non affecté (réserve) —</option>
           ${[...new Set((state.vehicules||[]).filter(v=>!v.archive).map(v=>v.nom))].sort().map(nom=>`<option ${a.vehicule_actuel===nom?'selected':''}>${escapeHtml(nom)}</option>`).join('')}
@@ -7558,14 +7602,14 @@ function openMaterielAssetView(assetId){
   // 30.11.2026 : panne ouverte → ses actions sont dans l'encadré « Panne en cours » ;
   // le pied de la fiche ne garde que « Modifier la fiche » (pas de doublon).
   document.getElementById('viewIncidentBoardActions').innerHTML = (isGestion||isDirection||isDirectionOp)
-    ? (panne ? `<button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');editMaterielAsset('${a.id}')">✏️ Modifier la fiche</button>` :
-      `<button type="button" class="btn btn-outline" data-veh="${escapeHtml(a.vehicule_actuel||'')}" data-equip="${escapeHtml(a.type)}" onclick="closeModal('modalVoirIncidentBoard');editMaterielIncident(null, {ambulance: this.dataset.veh, type: 'Incident matériel', equipement_concerne: this.dataset.equip, materiel_asset_id: '${a.id}'})">🚨 Signaler une panne</button>
+    ? (panne ? `<button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');editMaterielAsset('${jsq(a.id)}')">✏️ Modifier la fiche</button>` :
+      `<button type="button" class="btn btn-outline" data-veh="${escapeHtml(a.vehicule_actuel||'')}" data-equip="${escapeHtml(a.type)}" onclick="closeModal('modalVoirIncidentBoard');editMaterielIncident(null, {ambulance: this.dataset.veh, type: 'Incident matériel', equipement_concerne: this.dataset.equip, materiel_asset_id: '${jsq(a.id)}'})">🚨 Signaler une panne</button>
        ${a.archive ? '' : (reparationOuverte
-         ? `<button type="button" class="btn btn-outline" onclick="closeModal('modalVoirIncidentBoard');editMaterielIncident('${reparationOuverte.id}')">🔧 Voir la réparation</button>`
-         : `<button type="button" class="btn btn-outline" onclick="closeModal('modalVoirIncidentBoard');envoyerEnReparation('${a.id}')">🔧 Envoyer en réparation</button>`)}
-       <button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');editMaterielAsset('${a.id}')">✏️ Modifier la fiche</button>`)
+         ? `<button type="button" class="btn btn-outline" onclick="closeModal('modalVoirIncidentBoard');editMaterielIncident('${jsq(reparationOuverte.id)}')">🔧 Voir la réparation</button>`
+         : `<button type="button" class="btn btn-outline" onclick="closeModal('modalVoirIncidentBoard');envoyerEnReparation('${jsq(a.id)}')">🔧 Envoyer en réparation</button>`)}
+       <button type="button" class="btn btn-primary" onclick="closeModal('modalVoirIncidentBoard');editMaterielAsset('${jsq(a.id)}')">✏️ Modifier la fiche</button>`)
     : (isCollaborateur && a.vehicule_actuel && !panne
-      ? `<button type="button" class="btn btn-danger" data-veh="${escapeHtml(a.vehicule_actuel)}" data-equip="${escapeHtml(a.type)}" onclick="closeModal('modalVoirIncidentBoard');openDeclarationMaterielModal(this.dataset.veh, 'Incident matériel', this.dataset.equip, '${a.id}')">🚨 Signaler une panne sur cet appareil</button>`
+      ? `<button type="button" class="btn btn-danger" data-veh="${escapeHtml(a.vehicule_actuel)}" data-equip="${escapeHtml(a.type)}" onclick="closeModal('modalVoirIncidentBoard');openDeclarationMaterielModal(this.dataset.veh, 'Incident matériel', this.dataset.equip, '${jsq(a.id)}')">🚨 Signaler une panne sur cet appareil</button>`
       : '');
   openModal('modalVoirIncidentBoard');
 }
@@ -7597,14 +7641,14 @@ function materielEncadrePanneHtml(a, m){
   const dansAmb = a.vehicule_actuel && a.vehicule_actuel === m.ambulance;
   const btn = (txt, js, cls) => `<button type="button" class="btn ${cls||'btn-outline'} btn-sm" onclick="closeModal('modalVoirIncidentBoard');${js}">${txt}</button>`;
   const actions = gestion
-    ? [m.statut === 'Nouveau' ? btn('✅ Prendre en charge', `ackMaterielIncident('${m.id}')`, 'btn-primary') : '',
-       materielPeutRemplacer(m) ? btn('🔄 Remplacer par un appareil de réserve', `ouvrirRemplacementReserve('${m.id}')`) : '',
-       !MI_REPAIR_PIPELINE_STATUTS.includes(m.statut) ? btn('🔧 Envoyer en réparation', `envoyerEnReparation('${a.id}')`) : '',
-       btn('✔️ Réglé sur place', `openResolveMaterielModal('${m.id}')`),
-       btn('📂 Voir le dossier', `editMaterielIncident('${m.id}')`)].join('')
-    : (isCollaborateur ? [materielPeutRemplacer(m) ? btn('🔄 Remplacer par un appareil de réserve', `ouvrirRemplacementReserve('${m.id}')`, 'btn-primary') : '',
-       btn('💬 Ajouter une remarque', `openDeclarationMaterielModal('${escapeHtml(a.vehicule_actuel||m.ambulance||'')}', 'Incident matériel', '${escapeHtml(a.type)}', '${a.id}')`),
-       dansAmb ? btn('✔️ Réglé sur place', `openResolveMaterielModal('${m.id}')`) : ''].join('') : '');
+    ? [m.statut === 'Nouveau' ? btn('✅ Prendre en charge', `ackMaterielIncident('${jsq(m.id)}')`, 'btn-primary') : '',
+       materielPeutRemplacer(m) ? btn('🔄 Remplacer par un appareil de réserve', `ouvrirRemplacementReserve('${jsq(m.id)}')`) : '',
+       !MI_REPAIR_PIPELINE_STATUTS.includes(m.statut) ? btn('🔧 Envoyer en réparation', `envoyerEnReparation('${jsq(a.id)}')`) : '',
+       btn('✔️ Réglé sur place', `openResolveMaterielModal('${jsq(m.id)}')`),
+       btn('📂 Voir le dossier', `editMaterielIncident('${jsq(m.id)}')`)].join('')
+    : (isCollaborateur ? [materielPeutRemplacer(m) ? btn('🔄 Remplacer par un appareil de réserve', `ouvrirRemplacementReserve('${jsq(m.id)}')`, 'btn-primary') : '',
+       btn('💬 Ajouter une remarque', `openDeclarationMaterielModal('${jsq(a.vehicule_actuel||m.ambulance||'')}', 'Incident matériel', '${jsq(a.type)}', '${jsq(a.id)}')`),
+       dansAmb ? btn('✔️ Réglé sur place', `openResolveMaterielModal('${jsq(m.id)}')`) : ''].join('') : '');
   return `<div class="fm-bloc" style="background:#fff7ed;border:1.5px solid #fdba74;border-radius:10px;padding:10px 12px;">
     <div class="fm-bloc-titre" style="color:#9a3412;">⚠️ Panne en cours</div>
     <div style="font-size:14px;margin-bottom:6px;"><b>${escapeHtml(m.description||m.type||'')}</b></div>
@@ -8028,10 +8072,10 @@ function renderMaterielIncidents(){
       <td><span class="badge ${m.priorite==='URGENT'?'badge-red':'badge-grey'}">${escapeHtml(m.priorite||'')}</span></td>
       <td><span class="badge ${statutClass}">${escapeHtml(materielStatutLibelle(m.statut))}</span></td>
       <td>${hist ? `<span style="font-size:11.5px;color:#374151;white-space:pre-line;">${hist}</span>` : (m.statut!=='Résolu' && !m.archive ? '' : '<span style="color:var(--grey);">—</span>')}
-        ${(m.statut!=='Résolu' && !m.archive) ? `<button class="btn btn-outline btn-sm" onclick="openResolveMaterielModal('${m.id}')">✅ Résoudre</button>` : ''}</td>
+        ${(m.statut!=='Résolu' && !m.archive) ? `<button class="btn btn-outline btn-sm" onclick="openResolveMaterielModal('${jsq(m.id)}')">✅ Résoudre</button>` : ''}</td>
       <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}">
-        <button class="icon-btn" onclick="editMaterielIncident('${m.id}')">✏️</button>
-        <button class="icon-btn" onclick="toggleArchiveMaterielIncident('${m.id}')" title="${m.archive?'Désarchiver':'Archiver (les traces restent conservées)'}">${m.archive?'♻️':'🗄️'}</button>
+        <button class="icon-btn" onclick="editMaterielIncident('${jsq(m.id)}')">✏️</button>
+        <button class="icon-btn" onclick="toggleArchiveMaterielIncident('${jsq(m.id)}')" title="${m.archive?'Désarchiver':'Archiver (les traces restent conservées)'}">${m.archive?'♻️':'🗄️'}</button>
       </td>
     </tr>`;
   }).join('');
@@ -8129,7 +8173,7 @@ function materielStatutCorrespond(statut, filtre){
 function materielIncidentAppareilHtml(m){
   const asset = m.materiel_asset_id ? (state.materiel_assets||[]).find(x=>x.id===m.materiel_asset_id) : null;
   const rempl = materielRemplacantDe(m);
-  return (asset ? `<div style="font-size:11.5px;"><a href="#" onclick="event.preventDefault();openMaterielAssetView('${asset.id}')" title="Ouvrir la fiche de l'appareil">🏷️ ${escapeHtml(asset.nom)}</a></div>` : '')
+  return (asset ? `<div style="font-size:11.5px;"><a href="#" onclick="event.preventDefault();openMaterielAssetView('${jsq(asset.id)}')" title="Ouvrir la fiche de l'appareil">🏷️ ${escapeHtml(asset.nom)}</a></div>` : '')
     + (rempl ? `<div style="font-size:11.5px;color:#166534;">🔄 remplacé par ${escapeHtml(rempl.nom)}</div>` : '')
     // 30.11.2026 : l'appareil en panne n'est plus dans l'ambulance → elle n'est plus bloquée.
     + (asset && m.ambulance && m.statut!=='Résolu' && !m.archive && asset.vehicule_actuel!==m.ambulance
@@ -8152,13 +8196,13 @@ function renderMaterielTravaux(){
       <td><span style="color:var(--grey);">Réserve</span></td>
       <td>${a.reparation_depuis ? fmtDate(a.reparation_depuis) : '—'}</td>
       <td>Incident matériel</td>
-      <td>${escapeHtml(a.type||'')}<div style="font-size:11.5px;"><a href="#" onclick="event.preventDefault();openMaterielAssetView('${a.id}')">🏷️ ${escapeHtml(a.nom)}</a></div></td>
+      <td>${escapeHtml(a.type||'')}<div style="font-size:11.5px;"><a href="#" onclick="event.preventDefault();openMaterielAssetView('${jsq(a.id)}')">🏷️ ${escapeHtml(a.nom)}</a></div></td>
       <td>—</td>
       <td>${a.commentaire ? escapeHtml(a.commentaire) : '<span style="color:var(--grey);">Mis en réparation depuis la fiche (sans détail)</span>'}</td>
       <td>—</td>
       <td><span class="badge badge-orange">En réparation</span></td>
       <td>—</td><td>—</td><td>—</td><td>—</td>
-      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="btn btn-outline btn-sm" onclick="envoyerEnReparation('${a.id}')" title="Créer la fiche de réparation (prestataire, coût…)">Compléter</button></td>
+      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="btn btn-outline btn-sm" onclick="envoyerEnReparation('${jsq(a.id)}')" title="Créer la fiche de réparation (prestataire, coût…)">Compléter</button></td>
     </tr>`).join('');
   document.getElementById('mtBody').innerHTML = lignesAnciens + list.map(m=>{
     const isNewDecl = m.declare_par_collaborateur && m.statut==='Nouveau';
@@ -8185,8 +8229,8 @@ function renderMaterielTravaux(){
       <td>${m.facture_ref ? escapeHtml(m.facture_ref) : '—'}</td>
       <td>${m.statut_paiement ? `<span class="badge ${m.statut_paiement==='Payé'?'badge-green':(m.statut_paiement==='Facturé'?'badge-blue':'badge-orange')}">${escapeHtml(m.statut_paiement)}</span>` : '—'}</td>
       <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}">
-        <button class="icon-btn" onclick="editMaterielIncident('${m.id}')">✏️</button>
-        <button class="icon-btn" onclick="deleteMaterielIncidentDefinitif('${m.id}')" title="Supprimer définitivement">🗑️</button>
+        <button class="icon-btn" onclick="editMaterielIncident('${jsq(m.id)}')">✏️</button>
+        <button class="icon-btn" onclick="deleteMaterielIncidentDefinitif('${jsq(m.id)}')" title="Supprimer définitivement">🗑️</button>
       </td>
     </tr>`;
   }).join('');
@@ -8240,7 +8284,7 @@ function renderMaReparation(){
       <td>—</td>
       <td><span style="color:var(--grey);">—</span></td>
       <td>—</td>
-      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="openMaterielAssetView('${a.id}')" title="Fiche de l'appareil">🏷️</button></td>
+      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="openMaterielAssetView('${jsq(a.id)}')" title="Fiche de l'appareil">🏷️</button></td>
     </tr>`).join('');
   document.getElementById('rpBody').innerHTML = lignesFiches + list.map(m=>{
     const asset = m.materiel_asset_id ? (state.materiel_assets||[]).find(x=>x.id===m.materiel_asset_id) : null;
@@ -8256,7 +8300,7 @@ function renderMaReparation(){
       <td>${m.prestataire ? escapeHtml(m.prestataire) : '—'}</td>
       <td>${m.cout_chf!=null && m.cout_chf!=='' ? parseFloat(m.cout_chf).toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})+' CHF' : '<span style="color:var(--grey);">—</span>'}</td>
       <td>${replacement ? '🔄 '+escapeHtml(replacement.nom) : '—'}</td>
-      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editMaterielIncident('${m.id}')">✏️</button></td>
+      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editMaterielIncident('${jsq(m.id)}')">✏️</button></td>
     </tr>`;
   }).join('');
 }
@@ -8297,7 +8341,7 @@ function renderMaReserve(){
       </div>
       ${showAssign && (isGestion||isDirection||isDirectionOp) ? `
       <label style="margin-top:8px;">Affecter à
-        <select onchange="reassignMaterielAsset('${a.id}', this.value).then(()=>renderAll())">
+        <select onchange="reassignMaterielAsset('${jsq(a.id)}', this.value).then(()=>renderAll())">
           <option value="">— Choisir un véhicule —</option>
           ${vehOptions.map(nom=>`<option>${escapeHtml(nom)}</option>`).join('')}
         </select>
@@ -8441,7 +8485,7 @@ function miArbreAfficher(){
   // Panne déjà ouverte sur cet appareil → ajout d'une remarque au dossier existant.
   if(calc.deja){
     const m = calc.deja;
-    zr.innerHTML = `<div class="acc-carte orange"><h3>⚠️ Panne déjà signalée pour ${escapeHtml(calc.asset.nom)}</h3><div style="font-size:14px;">Le ${fmtDate(m.date_creation)}${m.declarant_nom ? ' par ' + escapeHtml(m.declarant_nom) : ''} — ${escapeHtml(m.description||'')} <b>(${escapeHtml(materielStatutLibelle(m.statut))}${m.gravite ? ', ' + escapeHtml(m.gravite) : ''})</b>.<br>Inutile d'en créer une deuxième : ajoutez votre remarque au dossier existant.</div>${materielPeutRemplacer(m) ? `<div style="margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" onclick="closeModal('modalDeclarationMateriel');ouvrirRemplacementReserve('${m.id}')">🔄 Remplacer maintenant par un appareil de réserve</button></div>` : ''}</div>`;
+    zr.innerHTML = `<div class="acc-carte orange"><h3>⚠️ Panne déjà signalée pour ${escapeHtml(calc.asset.nom)}</h3><div style="font-size:14px;">Le ${fmtDate(m.date_creation)}${m.declarant_nom ? ' par ' + escapeHtml(m.declarant_nom) : ''} — ${escapeHtml(m.description||'')} <b>(${escapeHtml(materielStatutLibelle(m.statut))}${m.gravite ? ', ' + escapeHtml(m.gravite) : ''})</b>.<br>Inutile d'en créer une deuxième : ajoutez votre remarque au dossier existant.</div>${materielPeutRemplacer(m) ? `<div style="margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" onclick="closeModal('modalDeclarationMateriel');ouvrirRemplacementReserve('${jsq(m.id)}')">🔄 Remplacer maintenant par un appareil de réserve</button></div>` : ''}</div>`;
     suite.classList.remove('hidden'); cadreWrap.classList.add('hidden');
     document.getElementById('fMiDescriptionLabel').textContent = 'Votre remarque';
     btn.classList.remove('hidden'); btn.textContent = 'Ajouter la remarque';
@@ -8567,7 +8611,7 @@ function editMaterielIncident(id, presets){
     banner.innerHTML = `
       <b>Signalé par un collaborateur</b><br>
       Déclaré par <b>${escapeHtml(m.declarant_nom||'—')}</b>${m.declarant_email ? ' ('+escapeHtml(m.declarant_email)+')' : ''}
-      ${(isGestion||isDirection||isDirectionOp) && m.statut==='Nouveau' ? `<div style="margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" onclick="ackMaterielIncident('${m.id}')">✅ Confirmer la prise en charge${m.declarant_email?' et notifier par email':''}</button></div>` : ''}
+      ${(isGestion||isDirection||isDirectionOp) && m.statut==='Nouveau' ? `<div style="margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" onclick="ackMaterielIncident('${jsq(m.id)}')">✅ Confirmer la prise en charge${m.declarant_email?' et notifier par email':''}</button></div>` : ''}
     `;
   } else {
     banner.classList.add('hidden');
@@ -8618,7 +8662,7 @@ function editMaterielIncident(id, presets){
   // le coût ci-dessus est alors le total de ces factures.
   const facLiees = id ? (state.factures||[]).filter(f=>f.materiel_incident_id===id) : [];
   document.getElementById('fMiFacturesLiees').innerHTML = facLiees.length
-    ? `<b>📎 Facture${facLiees.length>1?'s':''} liée${facLiees.length>1?'s':''} :</b> ` + facLiees.map(f=>`<a href="#" onclick="event.preventDefault();closeModal('modalMaterielIncident');editFacture('${f.id}')">${escapeHtml(f.numero_facture||'sans n°')} — ${escapeHtml(f.prestataire||'')} — ${f.montant!=null ? Number(f.montant).toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})+' CHF' : '—'}</a>`).join(' · ') + ' <span style="color:var(--grey);">(le coût est le total des factures liées)</span>'
+    ? `<b>📎 Facture${facLiees.length>1?'s':''} liée${facLiees.length>1?'s':''} :</b> ` + facLiees.map(f=>`<a href="#" onclick="event.preventDefault();closeModal('modalMaterielIncident');editFacture('${jsq(f.id)}')">${escapeHtml(f.numero_facture||'sans n°')} — ${escapeHtml(f.prestataire||'')} — ${f.montant!=null ? Number(f.montant).toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})+' CHF' : '—'}</a>`).join(' · ') + ' <span style="color:var(--grey);">(le coût est le total des factures liées)</span>'
     : '<span style="color:var(--grey);">Pour relier une facture importée : onglet Factures → la facture → « Fiche liée » → choisir cette panne (rubrique Matériel médical).</span>';
   document.getElementById('btnSaveMaterielIncident').dataset.editId = id||'';
   document.getElementById('btnDelMaterielIncident').classList.toggle('hidden', !id);
@@ -8766,7 +8810,7 @@ function renderMi2Documents(m){
     <div class="doc-row" style="margin-bottom:4px;">
       ${d.file_url ? `<a href="${escapeHtml(d.file_url)}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
       ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(d.file_url)}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
-      <button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="removeMiDocument('${m.id}','${d.id}')" title="Retirer">✕</button>
+      <button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="removeMiDocument('${jsq(m.id)}','${jsq(d.id)}')" title="Retirer">✕</button>
     </div>`).join('') : '<span style="color:var(--grey);">Aucun document joint.</span>';
   el.querySelectorAll('.doc-preview-btn').forEach(btn=>{
     btn.addEventListener('click', () => openDocPreview(btn.dataset.url, btn.dataset.name));
@@ -9666,9 +9710,9 @@ function showCarroPointCaption(pt){
     <br>${fmtDate(pt.date_constat)}${pt.description ? ' — '+escapeHtml(pt.description) : ''}
     ${sin ? `<br>🔗 Sinistre lié : ${escapeHtml(sin.type||'')} du ${fmtDate(sin.date_evenement)}` : ''}
     ${(isGestion||isDirection||isDirectionOp) ? `<div class="cap-actions">
-      ${pt.statut==='nouveau' ? `<button type="button" class="btn btn-outline btn-sm" onclick="markCarroPointConnu('${pt.id}')">✅ Marquer connu</button>` : ''}
-      <button type="button" class="btn btn-outline btn-sm" onclick="editCarroPoint('${pt.id}')">✏️ Modifier</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="deleteCarroPoint('${pt.id}')">🗑️ Supprimer</button>
+      ${pt.statut==='nouveau' ? `<button type="button" class="btn btn-outline btn-sm" onclick="markCarroPointConnu('${jsq(pt.id)}')">✅ Marquer connu</button>` : ''}
+      <button type="button" class="btn btn-outline btn-sm" onclick="editCarroPoint('${jsq(pt.id)}')">✏️ Modifier</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="deleteCarroPoint('${jsq(pt.id)}')">🗑️ Supprimer</button>
     </div>` : ''}
   `;
   cap.dataset.pointId = pt.id;
@@ -9816,9 +9860,9 @@ function renderCarroPinList(){
         ${sin ? `<br><span style="color:var(--grey);">🔗 Sinistre lié : ${escapeHtml(sin.type||'')} du ${fmtDate(sin.date_evenement)}</span>` : ''}
       </div>
       <div class="carro-pin-actions gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}">
-        ${pt.statut==='nouveau' ? `<button type="button" class="icon-btn" title="Marquer comme connu" onclick="event.stopPropagation();markCarroPointConnu('${pt.id}')">✅</button>` : ''}
-        <button type="button" class="icon-btn" title="Modifier" onclick="event.stopPropagation();editCarroPoint('${pt.id}')">✏️</button>
-        <button type="button" class="icon-btn" title="Supprimer" onclick="event.stopPropagation();deleteCarroPoint('${pt.id}')">🗑️</button>
+        ${pt.statut==='nouveau' ? `<button type="button" class="icon-btn" title="Marquer comme connu" onclick="event.stopPropagation();markCarroPointConnu('${jsq(pt.id)}')">✅</button>` : ''}
+        <button type="button" class="icon-btn" title="Modifier" onclick="event.stopPropagation();editCarroPoint('${jsq(pt.id)}')">✏️</button>
+        <button type="button" class="icon-btn" title="Supprimer" onclick="event.stopPropagation();deleteCarroPoint('${jsq(pt.id)}')">🗑️</button>
       </div>
     </div>`;
   }).join('');
@@ -9967,8 +10011,8 @@ function renderSuivi(){
     // flotte, et uniquement depuis l'appareil utilisé pour le créer (voir myTicketIds).
     const canSelfEdit = isNewTicket && myTicketIds().includes(t.id);
     const actionsCell = (isGestion||isDirection||isDirectionOp)
-      ? `<button class="icon-btn" onclick="editTravail('${t.id}')">✏️</button><button class="icon-btn" onclick="deleteTravail('${t.id}')" title="Supprimer définitivement">🗑️</button>`
-      : (canSelfEdit ? `<button class="icon-btn" title="Modifier mon signalement (erreur de saisie)" onclick="${t.ticket_type==='Impact carrosserie constaté' ? `openDeclarationImpactModal(undefined,'${t.id}')` : `openTicketModal(undefined,undefined,'${t.id}')`}">✏️</button>` : '—');
+      ? `<button class="icon-btn" onclick="editTravail('${jsq(t.id)}')">✏️</button><button class="icon-btn" onclick="deleteTravail('${jsq(t.id)}')" title="Supprimer définitivement">🗑️</button>`
+      : (canSelfEdit ? `<button class="icon-btn" title="Modifier mon signalement (erreur de saisie)" onclick="${t.ticket_type==='Impact carrosserie constaté' ? `openDeclarationImpactModal(undefined,'${jsq(t.id)}')` : `openTicketModal(undefined,undefined,'${jsq(t.id)}')`}">✏️</button>` : '—');
     return `
     <tr ${trStyle}>
       <td>${(t.immobilise && t.etat!=='Intervention terminée')?'<span title="Véhicule immobilisé pendant l\'intervention" style="margin-right:3px;">🔴</span>':''}${escapeHtml(t.ambulance)}</td>
@@ -10117,7 +10161,7 @@ function editTravail(id, presets){
   const sinOrig = t.sinistre_id ? (state.sinistres||[]).find(s=>s.id===t.sinistre_id) : null;
   sinLien.classList.toggle('hidden', !sinOrig);
   sinLien.innerHTML = sinOrig ? `🔗 <b>Intervention liée au sinistre</b> du ${fmtDate(sinOrig.date_evenement)} — ${escapeHtml(sinOrig.ambulance||'')} (${escapeHtml(sinOrig.type||'')}, ${escapeHtml(sinOrig.statut||'')})${sinOrig.n_sinistre ? ' · n° '+escapeHtml(sinOrig.n_sinistre) : ''}
-    ${(isGestion||isDirection||isDirectionOp) ? `<button type="button" class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="closeModal('modalTravail');editSinistre('${sinOrig.id}')">Ouvrir le sinistre</button>` : ''}` : '';
+    ${(isGestion||isDirection||isDirectionOp) ? `<button type="button" class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="closeModal('modalTravail');editSinistre('${jsq(sinOrig.id)}')">Ouvrir le sinistre</button>` : ''}` : '';
   const ambOptions = [...new Set(state.vehicules.map(v=>v.nom))].sort();
   document.getElementById('fTrAmb').innerHTML = ambOptions.map(a=>`<option ${a===t.ambulance?'selected':''}>${escapeHtml(a)}</option>`).join('');
   document.getElementById('modalTravailTitle').textContent = id ? 'Modifier intervention' : 'Nouvelle intervention';
@@ -10135,10 +10179,10 @@ function editTravail(id, presets){
         <div class="doc-row" style="margin-top:3px;">
           ${d.file_url ? `<a href="${escapeHtml(d.file_url)}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
           ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(d.file_url)}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
-          ${(isGestion||isDirection||isDirectionOp) ? `<button type="button" class="icon-btn" onclick="removeTkDocument('${t.id}','${d.id}')" title="Retirer">✕</button>` : ''}
+          ${(isGestion||isDirection||isDirectionOp) ? `<button type="button" class="icon-btn" onclick="removeTkDocument('${jsq(t.id)}','${jsq(d.id)}')" title="Retirer">✕</button>` : ''}
         </div>`).join('')}</div>` : ''}
-      ${t.ticket_statut==='nouveau' && (isGestion||isDirection||isDirectionOp) ? `<div style="margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" onclick="ackTicket('${t.id}')">✅ Marquer pris en compte${t.declarant_email?' et notifier par email':''}</button></div>` : ''}
-      ${t.ticket_statut!=='nouveau' && t.declarant_email && (isGestion||isDirection||isDirectionOp) ? `<div style="margin-top:8px;"><button type="button" class="btn btn-outline btn-sm" onclick="ackTicket('${t.id}')">📧 Renvoyer la notification par email</button></div>` : ''}
+      ${t.ticket_statut==='nouveau' && (isGestion||isDirection||isDirectionOp) ? `<div style="margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" onclick="ackTicket('${jsq(t.id)}')">✅ Marquer pris en compte${t.declarant_email?' et notifier par email':''}</button></div>` : ''}
+      ${t.ticket_statut!=='nouveau' && t.declarant_email && (isGestion||isDirection||isDirectionOp) ? `<div style="margin-top:8px;"><button type="button" class="btn btn-outline btn-sm" onclick="ackTicket('${jsq(t.id)}')">📧 Renvoyer la notification par email</button></div>` : ''}
     `;
     banner.querySelectorAll('.doc-preview-btn').forEach(btn=>{
       btn.addEventListener('click', () => openDocPreview(btn.dataset.url, btn.dataset.name));
@@ -10437,7 +10481,7 @@ function renderTr2Documents(t){
     <div class="doc-row" style="margin-bottom:4px;">
       ${d.file_url ? `<a href="${escapeHtml(d.file_url)}" target="_blank" rel="noopener">📎 ${escapeHtml(d.filename)}</a>` : `<span style="color:var(--grey);">📎 ${escapeHtml(d.filename)} (non conservé)</span>`}
       ${d.file_url ? `<button type="button" class="icon-btn doc-preview-btn" data-url="${escapeHtml(d.file_url)}" data-name="${escapeHtml(d.filename||'')}" title="Aperçu sans quitter la fiche">👁️</button>` : ''}
-      <button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="removeTrDocument('${t.id}','${d.id}')" title="Retirer">✕</button>
+      <button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="removeTrDocument('${jsq(t.id)}','${jsq(d.id)}')" title="Retirer">✕</button>
     </div>`).join('') : '<span style="color:var(--grey);">Aucun document joint.</span>';
   el.querySelectorAll('.doc-preview-btn').forEach(btn=>{
     btn.addEventListener('click', () => openDocPreview(btn.dataset.url, btn.dataset.name));
@@ -11285,7 +11329,7 @@ function renderPrets(){
       <td><span class="badge ${p.etat==='Fin'?'badge-green':(p.etat==='Annulé'?'badge-grey':'badge-orange')}">${escapeHtml(p.etat||'')}</span></td>
       <td>${escapeHtml(p.motif||'—')}</td>
       <td>${escapeHtml(p.pris_en_charge_par||'—')}</td>
-      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editPret('${p.id}')">✏️</button></td>
+      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editPret('${jsq(p.id)}')">✏️</button></td>
     </tr>`).join('');
   document.getElementById('prPagination').innerHTML = `
     <button ${prPage<=1?'disabled':''} onclick="prPage--;renderPrets();">← Précédent</button>
@@ -11394,7 +11438,7 @@ function renderSiInterventions(sinistreId){
     const usage = t.immobilise ? ' · 🔴 immobilisé' : (t.roulant==='releve' ? ' · 🔁 relèves uniquement' : '');
     return `<div class="doc-row" style="margin-bottom:4px;">
       <span>${termine ? '✅' : '📅'} ${quand} — ${escapeHtml(t.travaux||'')}${t.prestataire ? ' · '+escapeHtml(t.prestataire) : ''} <span class="badge ${termine?'badge-green':'badge-orange'}">${escapeHtml(t.etat||'')}</span>${usage}</span>
-      ${(isGestion||isDirection||isDirectionOp) ? `<button type="button" class="icon-btn" title="Ouvrir l'intervention" onclick="closeModal('modalSinistre');editTravail('${t.id}')">✏️</button>` : ''}
+      ${(isGestion||isDirection||isDirectionOp) ? `<button type="button" class="icon-btn" title="Ouvrir l'intervention" onclick="closeModal('modalSinistre');editTravail('${jsq(t.id)}')">✏️</button>` : ''}
     </div>`;
   }).join('') : '<span style="color:var(--grey);">Aucune intervention programmée.</span>';
 }
@@ -11458,7 +11502,7 @@ function renderSinistres(){
       })()}</td>
       <td>${escapeHtml(s.responsabilite||'—')}</td>
       <td>${s.franchise_chf!=null && s.franchise_chf!=='' ? parseFloat(s.franchise_chf).toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})+' CHF' : '<span style="color:var(--grey);">—</span>'}${facTag}</td>
-      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editSinistre('${s.id}')">✏️</button></td>
+      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editSinistre('${jsq(s.id)}')">✏️</button></td>
     </tr>`;
   }).join('');
   document.getElementById('siPagination').innerHTML = `
@@ -11491,7 +11535,7 @@ function renderSiDocuments(s){
              <input type="checkbox" class="doc-carro-check" data-sinistre="${s.id}" data-doc="${d.id}" ${d.carro_import?'checked':''} style="width:14px;height:14px;">
              🚗 Carrosserie
            </label>`) : ''}
-      <button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="removeSiDocument('${s.id}','${d.id}')" title="Retirer">✕</button>
+      <button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="removeSiDocument('${jsq(s.id)}','${jsq(d.id)}')" title="Retirer">✕</button>
     </div>`;
   }).join('') : '<span style="color:var(--grey);">Aucun document joint.</span>';
   el.querySelectorAll('.doc-preview-btn').forEach(btn=>{
@@ -11529,7 +11573,7 @@ function renderSiImpactsListe(s, id){
     <div class="doc-row" style="margin-bottom:4px;">
       <span class="badge ${point.statut==='nouveau'?'badge-red':'badge-grey'}" style="flex:0 0 auto;">${escapeHtml(point.code||'')}</span>
       <span>${escapeHtml(photo.vue||'')} — ${escapeHtml(point.description||'sans description')}</span>
-      <button type="button" class="icon-btn" title="Voir sur la photo" onclick="jumpToCarrosseriePoint('${photo.id}')">📷</button>
+      <button type="button" class="icon-btn" title="Voir sur la photo" onclick="jumpToCarrosseriePoint('${jsq(photo.id)}')">📷</button>
     </div>`).join('') : '<span style="color:var(--grey);">Aucun impact lié pour l\'instant — depuis l\'onglet Carrosserie, sélectionnez « Sinistre lié » sur un impact pour le rattacher ici.</span>';
 }
 function jumpToCarrosseriePoint(photoId){
@@ -11591,9 +11635,9 @@ function editSinistre(id){
       ${s.demande_complement ? '<br>Dernière demande envoyée : « '+escapeHtml(s.demande_complement)+' »' : ''}
       ${(isGestion||isDirection||isDirectionOp) ? `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
         ${s.sinistre_statut==='nouveau'
-          ? `<button type="button" class="btn btn-primary btn-sm" onclick="ackSinistre('${s.id}')">✅ Confirmer la prise en charge${s.declarant_email?' et notifier par email':''}</button>`
-          : `<button type="button" class="btn btn-outline btn-sm" onclick="ackSinistre('${s.id}')">📧 Renvoyer la confirmation</button>`}
-        ${s.declarant_email ? `<button type="button" class="btn btn-outline btn-sm" onclick="demanderComplementSinistre('${s.id}')">✉️ Demander un complément</button>` : ''}
+          ? `<button type="button" class="btn btn-primary btn-sm" onclick="ackSinistre('${jsq(s.id)}')">✅ Confirmer la prise en charge${s.declarant_email?' et notifier par email':''}</button>`
+          : `<button type="button" class="btn btn-outline btn-sm" onclick="ackSinistre('${jsq(s.id)}')">📧 Renvoyer la confirmation</button>`}
+        ${s.declarant_email ? `<button type="button" class="btn btn-outline btn-sm" onclick="demanderComplementSinistre('${jsq(s.id)}')">✉️ Demander un complément</button>` : ''}
       </div>` : ''}
     `;
   } else {
@@ -11801,7 +11845,7 @@ function renderPrestataires(){
       <td>${p.email ? escapeHtml(p.email) : '<span style="color:var(--grey);">—</span>'}</td>
       <td>${p.specialite ? escapeHtml(p.specialite) : '<span style="color:var(--grey);">—</span>'}</td>
       <td>${p.chef_atelier ? escapeHtml(p.chef_atelier) : '<span style="color:var(--orange);">à compléter</span>'}</td>
-      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editPrestataire('${p.id}')">✏️</button></td>
+      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editPrestataire('${jsq(p.id)}')">✏️</button></td>
     </tr>`).join('');
 }
 document.getElementById('peSearch').addEventListener('input', renderPrestataires);
@@ -11904,7 +11948,7 @@ function renderDirectionSigners(tierKey){
   el.innerHTML = list.length ? list.map(s=>`
     <div class="ech-row">
       <span>${escapeHtml(s.nom)}</span>
-      <span><button type="button" class="icon-btn gest-only hidden" onclick="removeDirectionSigner('${tierKey}','${s.id}')" title="Retirer">🗑️</button></span>
+      <span><button type="button" class="icon-btn gest-only hidden" onclick="removeDirectionSigner('${tierKey}','${jsq(s.id)}')" title="Retirer">🗑️</button></span>
     </div>`).join('') : '<div class="empty">Aucun signataire configuré — personne ne pourra s\'identifier pour ce code tant qu\'un nom n\'est pas ajouté.</div>';
 }
 async function addDirectionSigner(tierKey){
@@ -11947,7 +11991,7 @@ function renderPersonnel(){
       <td>${escapeHtml(p.nom||'')}</td>
       <td>${p.sigle ? escapeHtml(p.sigle) : '<span style="color:var(--grey);">—</span>'}</td>
       <td>${p.email ? escapeHtml(p.email) : '<span style="color:var(--grey);">—</span>'}</td>
-      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editPersonnel('${p.id}')">✏️</button></td>
+      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editPersonnel('${jsq(p.id)}')">✏️</button></td>
     </tr>`).join('');
 }
 document.getElementById('perSearch').addEventListener('input', renderPersonnel);
@@ -12598,7 +12642,7 @@ function renderFactures(){
       <td>${s ? 'N° '+escapeHtml(s.n_sinistre||'—') : '<span style="color:var(--grey);">—</span>'}</td>
       <td>${factureStatutBadge(f)}${factureFournituresBadge(f)}${factureConfianceBadge(f)}</td>
       <td>${f.file_url ? `<a href="${escapeHtml(f.file_url)}" target="_blank" rel="noopener">📄 Voir</a>` : '<span style="color:var(--grey);">—</span>'}</td>
-      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editFacture('${f.id}')" title="${canEditFactures()?'Modifier':'Consulter (lecture seule)'}">${canEditFactures()?'✏️':'👁️'}</button></td>
+      <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editFacture('${jsq(f.id)}')" title="${canEditFactures()?'Modifier':'Consulter (lecture seule)'}">${canEditFactures()?'✏️':'👁️'}</button></td>
     </tr>`;
   }).join('');
 }
@@ -12640,7 +12684,7 @@ function renderFaConfianceBanner(f){
   const aConfirmer = Object.keys(CONFIANCE_CHAMP_LABEL).some(k=>conf[k] && conf[k]!=='haute' && !manuels[k]);
   banner.innerHTML = (f.ocr_used ? '📷 Facture lue par reconnaissance optique (OCR) — texte reconnu automatiquement, plus sujet à erreur.<br>' : '')
     + (parts.length ? '🔍 Fiabilité de la détection — ' + parts.join(' · ') : '')
-    + (aConfirmer && canEditFactures() ? `<div style="margin-top:8px;"><button type="button" class="btn btn-outline btn-sm" onclick="verifierFactureChamps('${f.id}')">✅ J'ai vérifié ces informations</button> <span style="font-size:12px;color:#4b5563;">Après contrôle sur le PDF : la mention « à vérifier » disparaît définitivement (rien d'autre n'est modifié).</span></div>` : '');
+    + (aConfirmer && canEditFactures() ? `<div style="margin-top:8px;"><button type="button" class="btn btn-outline btn-sm" onclick="verifierFactureChamps('${jsq(f.id)}')">✅ J'ai vérifié ces informations</button> <span style="font-size:12px;color:#4b5563;">Après contrôle sur le PDF : la mention « à vérifier » disparaît définitivement (rien d'autre n'est modifié).</span></div>` : '');
 }
 async function verifierFactureChamps(id){
   if(!canEditFactures()) return;
@@ -14083,9 +14127,9 @@ function renderPropositions(){
       <div class="prop-meta">${escapeHtml(d)} · <b>${escapeHtml(p.auteur||'')}</b>${p.profil?` (${escapeHtml(p.profil)})`:''} · ${escapeHtml(p.onglet||'')}</div>
       <div class="prop-txt">${escapeHtml(p.texte||'')}</div>
       <div class="prop-actions">
-        <select onchange="propositionModifier('${id}','statut',this.value)">${Object.entries(PROP_STATUTS).map(([k,v])=>`<option value="${k}" ${p.statut===k?'selected':''}>${v}</option>`).join('')}</select>
-        <input placeholder="Réponse / note (facultatif)" value="${escapeHtml(p.reponse||'')}" onchange="propositionModifier('${id}','reponse',this.value.trim())">
-        <button type="button" class="btn btn-outline btn-sm" onclick="propositionSupprimer('${id}')">🗑️ Supprimer</button>
+        <select onchange="propositionModifier('${jsq(id)}','statut',this.value)">${Object.entries(PROP_STATUTS).map(([k,v])=>`<option value="${k}" ${p.statut===k?'selected':''}>${v}</option>`).join('')}</select>
+        <input placeholder="Réponse / note (facultatif)" value="${escapeHtml(p.reponse||'')}" onchange="propositionModifier('${jsq(id)}','reponse',this.value.trim())">
+        <button type="button" class="btn btn-outline btn-sm" onclick="propositionSupprimer('${jsq(id)}')">🗑️ Supprimer</button>
       </div>
     </div>`;
   }).join('') : '<p class="aide-intro">Aucune proposition à traiter pour le moment.</p>';
@@ -14146,7 +14190,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261202-095633';
+const VERSION_LOGICIEL = '20261202-131025';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
