@@ -427,6 +427,15 @@ body.board-fullscreen .board-ecran{display:flex;position:fixed;inset:0;z-index:4
 .be-grille.be-mini .be-al ~ .be-al, .be-grille.be-mini .be-al ~ .be-lieu{display:none;}
 .be-grille.be-mini .be-ok{display:none;}
 .be-grille.be-defile{grid-template-rows:none;grid-auto-rows:110px;overflow:auto;}
+/* Tablette rattachée à une ambulance (02.12.2026) : sa fiche en premier. */
+.mt-barre{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;}
+.mt-barre .mt-titre{font-weight:700;color:var(--navy);font-size:15px;display:flex;align-items:center;gap:8px;}
+.mt-barre .mt-titre svg{width:72px;height:36px;display:block;}
+.mt-barre .btn{margin-left:auto;}
+body.ma-tablette-fiche #view-board > .board-toolbar,
+body.ma-tablette-fiche #view-board > .board-mode-toggle,
+body.ma-tablette-fiche #boardTactileWrap,
+body.ma-tablette-fiche #boardColumns{display:none !important;}
 .be-detail-bg{display:none;}
 .be-detail-bg.open{display:flex;position:fixed;inset:0;z-index:48;background:rgba(15,23,42,.45);justify-content:center;align-items:flex-start;padding:24px 16px;overflow:auto;}
 .be-detail-panel{background:var(--bg,#f3f4f6);border-radius:14px;width:100%;max-width:480px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.3);}
@@ -451,6 +460,8 @@ body.board-fullscreen .board-ecran{display:flex;position:fixed;inset:0;z-index:4
 .bc-tactile-veh.selected{box-shadow:0 0 0 3px var(--navy);}
 .bc-tactile-veh.dragging{opacity:.35;}
 .bc-tactile-veh .bc-tactile-icon{font-size:28px;line-height:1;}
+/* Dessin de l'ambulance ACE (même que le plein écran, 02.12.2026) au lieu de l'emoji 🚑. */
+.bc-tactile-veh .bc-tactile-icon svg{display:block;width:100px;height:50px;}
 .bc-tactile-veh .bc-tactile-nom{font-size:14px;font-weight:800;letter-spacing:.01em;}
 .bc-tactile-veh .bc-tactile-reason{font-size:9.5px;font-weight:700;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .bc-tactile-veh.st-dispo{background:#e9f9ef;color:#0f7a34;border-color:var(--green);}
@@ -820,6 +831,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <button type="button" class="btn btn-outline btn-sm" id="btnBoardFullscreen">⛶ Plein écran</button>
   </div>
   <div id="boardMessageBanner"></div>
+  <div id="boardMaTablette" class="hidden"></div>
   <div class="board-mode-toggle">
     <button type="button" class="board-mode-btn active" id="btnBoardModeTactile">🖐️ Vue tactile</button>
     <button type="button" class="board-mode-btn" id="btnBoardModeTableau">📋 Tableau détaillé</button>
@@ -857,6 +869,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 <!-- CARROSSERIE (photos + annotation des impacts) -->
 <section class="view" id="view-carrosserie">
   <p style="font-size:12.5px;color:#4b5563;margin:0 0 10px;">Un véhicule par carte, comme dans l'onglet Véhicules &amp; échéances. Cliquez sur une carte pour ouvrir la page du véhicule, consulter ses photos et repérer les impacts (rayures, chocs, bris...) ; sur une photo, zoomez pour voir le détail. Seul le responsable de flotte peut ajouter des photos ou des impacts ; les collaborateurs consultent en lecture seule.</p>
+  <div id="caMaTablette"></div>
   <div class="carro-legend" id="caLegend"></div>
   <div class="toolbar">
     <input type="text" id="caSearch" placeholder="Rechercher un véhicule (immat, type...)">
@@ -870,6 +883,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 
 <!-- MATERIEL MEDICAL (brancard/scope/aspiration + incidents/manques — indépendant des Travaux véhicule) -->
 <section class="view" id="view-materiel">
+  <div class="mt-zone"></div>
   <p style="font-size:12.5px;color:#4b5563;margin:0 0 10px;">Pour chaque ambulance : les contrôles (péremptions, suivi hebdomadaire, désinfection complète, désinfection des sacs) et le matériel embarqué (cliquer sur un appareil ouvre sa fiche) ; plus bas, le signalement des pannes et des manques, et ceux qui sont en cours. Les pannes non résolues apparaissent aussi sur « État de la flotte ». Le suivi complet (prise en charge, prestataire, coût, facture) se fait dans l'onglet <b>Pannes &amp; réparations</b> (responsable de flotte et direction).</p>
 
   <h2 style="margin:0 0 10px;color:var(--navy);font-size:15px;">🚑 Par ambulance : contrôles et matériel embarqué</h2>
@@ -914,6 +928,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 
 <!-- SUIVI (accès collaborateurs) -->
 <section class="view" id="view-suivi">
+  <div class="mt-zone"></div>
   <p style="font-size:12.5px;color:#4b5563;margin:0 0 10px;">Pannes, signalements et interventions véhicules — une seule liste, avec les détails de gestion (prestataire, coût...) visibles par le responsable de flotte et la direction. Par défaut, seuls les dossiers en cours sont affichés ; cochez la case pour retrouver aussi l'historique clôturé.</p>
   <div id="svAlertBanner" class="hidden" style="background:#fee2e2;border:1px solid #fecaca;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px;color:#991b1b;font-weight:600;"></div>
   <div class="toolbar">
@@ -4248,6 +4263,7 @@ function renderAll(){
   renderBoard();
   renderBoardTactile();
   renderBoardEcran();
+  renderMaTablette();
   refreshCarrosserieAll();
   renderMeqGrid();
   renderMaterielIncidentsFilters();
@@ -4356,6 +4372,8 @@ function renderAccidentConstat(){
   const avant = sel.value;
   sel.innerHTML = '<option value="">— Choisir l\'ambulance —</option>' + actives.map(v=>`<option value="${escapeHtml(v.id)}">${escapeHtml(v.nom)}</option>`).join('');
   if(actives.some(v=>v.id === avant)) sel.value = avant;
+  // Tablette d'une ambulance : son ambulance est choisie d'office (modifiable).
+  else { const mt = maTabletteVehicule(); if(mt && actives.some(v=>v.id===mt.id)) sel.value = mt.id; }
   const v = actives.find(x=>x.id === sel.value);
   const val = x => x ? escapeHtml(x) : '<i style="color:var(--grey);">à compléter</i>';
   z.innerHTML = `
@@ -5912,6 +5930,7 @@ function toggleBoardFullscreen(){
   } else {
     document.body.classList.add('board-fullscreen');
     renderBoardEcran();
+  renderMaTablette();
     const el = document.documentElement;
     const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
     if(req){ try{ req.call(el).catch(()=>{}); }catch(e){} }
@@ -5947,7 +5966,7 @@ function ambulanceDessinSvg(nom){
 }
 const BE_LIBELLE = {dispo:'Disponible', bientot:'Avec restriction', indispo:'Indisponible'};
 function renderBoardEcran(){
-  if(!document.body.classList.contains('board-fullscreen')) return;
+  if(!document.body.classList.contains('board-fullscreen')){ if(beDetailVeh) renderBeDetail(); return; }
   const grille = document.getElementById('beGrille');
   if(!grille) return;
   const liste = boardVehicleGroups().flatMap(g=>g.list.map(v=>({v, centrale:g.centrale})));
@@ -6018,6 +6037,53 @@ function beAjusterGrille(){
 }
 let beResizeMinuteur = null;
 window.addEventListener('resize', ()=>{ clearTimeout(beResizeMinuteur); beResizeMinuteur = setTimeout(beAjusterGrille, 150); });
+// ── Tablette rattachée à une ambulance (02.12.2026) ─────────────────────────────
+// Le compte « tablette-ace705@… » (créé depuis Réglages → Accès techniques, rôle
+// Borne) est relié à l'ambulance ACE 705 : l'État de la flotte s'ouvre directement sur
+// SA fiche, avec « Voir toute la flotte » ; après 3 min sans toucher l'écran (et sans
+// fenêtre ouverte), retour automatique sur sa fiche. Les autres comptes : inchangé.
+let maTabletteFlotte = false;
+function maTabletteVehicule(){
+  const m = /^tablette-([a-z0-9]+)@/.exec(profilEmail || '');
+  if(!m) return null;
+  return (state.vehicules||[]).find(v=>!v.archive && slugAcces(v.nom).replace(/-/g,'')===m[1]) || null;
+}
+function renderMaTablette(){
+  const zone = document.getElementById('boardMaTablette');
+  if(!zone) return;
+  const v = maTabletteVehicule();
+  document.body.classList.toggle('ma-tablette-fiche', !!v && !maTabletteFlotte);
+  if(!v){ zone.classList.add('hidden'); zone.innerHTML=''; return; }
+  zone.classList.remove('hidden');
+  if(maTabletteFlotte){ zone.innerHTML = maTabletteBarreHtml(); return; }
+  zone.innerHTML = maTabletteBarreHtml() + `<div id="mtFiche">${boardCentraleCard(v)}</div>`;
+  wireBoardCards(document.getElementById('mtFiche'));
+}
+// Le même choix (« cette tablette » / « toute la flotte ») vaut pour tous les onglets de
+// la tablette : État de la flotte, Carrosserie (seulement son ambulance), Procédure
+// accident (son ambulance choisie d'office pour le constat).
+function maTabletteFiltre(){
+  const v = maTabletteVehicule();
+  return (v && !maTabletteFlotte) ? v.nom : null;
+}
+function maTabletteBarreHtml(){
+  const v = maTabletteVehicule();
+  if(!v) return '';
+  return maTabletteFlotte
+    ? `<div class="mt-barre"><span class="mt-titre">${ambulanceDessinSvg(v.nom)} Toute la flotte</span><button type="button" class="btn btn-primary btn-sm" onclick="maTabletteRetour()">↩ Retour à ${escapeHtml(v.nom)}</button></div>`
+    : `<div class="mt-barre"><span class="mt-titre">${ambulanceDessinSvg(v.nom)} Cette tablette : ${escapeHtml(v.nom)}</span><button type="button" class="btn btn-outline btn-sm" onclick="maTabletteVoirFlotte()">🚑 Voir toute la flotte</button></div>`;
+}
+function maTabletteAppliquer(){ renderAll(); window.scrollTo(0,0); }
+function maTabletteVoirFlotte(){ maTabletteFlotte = true; maTabletteAppliquer(); }
+function maTabletteRetour(){ maTabletteFlotte = false; fermerBeDetail(); maTabletteAppliquer(); }
+let mtDerniereActivite = Date.now();
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, ()=>{ mtDerniereActivite = Date.now(); }, true));
+setInterval(()=>{
+  if(!maTabletteFlotte || !maTabletteVehicule()) return;
+  if(Date.now() - mtDerniereActivite < 3*60*1000) return;
+  if(document.querySelector('.modal-bg.open')) return;
+  maTabletteRetour();
+}, 20000);
 function renderBeDetail(){
   const v = state.vehicules.find(x=>x.nom===beDetailVeh && !x.archive);
   if(!v){ fermerBeDetail(); return; }
@@ -6226,7 +6292,7 @@ function renderBoardTactile(){
           const bandLiquide = liquidesAAjouter(v).length ? '<span class="bc-tactile-band band-orange">💧 Liquide à ajouter</span>' : '';
           return `<button type="button" class="bc-tactile-veh st-${st}${selected}" data-veh="${escapeHtml(v.nom)}" ${reasonTxt ? `title="${escapeHtml(reasonTxt)}"` : ''}>
             ${bandReleve}${bandImpactant}${bandTravaux}${bandEcheance}${bandPerime}${bandLiquide}
-            <span class="bc-tactile-icon">🚑</span>
+            <span class="bc-tactile-icon">${ambulanceDessinSvg(v.nom)}</span>
             <span class="bc-tactile-nom">${escapeHtml(v.nom)}</span>
             ${reasonTxt ? `<span class="bc-tactile-reason">${escapeHtml(reasonTxt)}</span>` : ''}
           </button>`;
@@ -6268,7 +6334,7 @@ function wireBoardTactileDrag(){
         btn.classList.add('dragging');
         const ghost = document.createElement('div');
         ghost.className = 'bc-tactile-veh bc-tactile-ghost ' + btTactileDrag.statusClass;
-        ghost.innerHTML = `<span class="bc-tactile-icon">🚑</span><span class="bc-tactile-nom">${escapeHtml(btTactileDrag.vehNom)}</span>`;
+        ghost.innerHTML = `<span class="bc-tactile-icon">${ambulanceDessinSvg(btTactileDrag.vehNom)}</span><span class="bc-tactile-nom">${escapeHtml(btTactileDrag.vehNom)}</span>`;
         document.body.appendChild(ghost);
         btTactileDrag.ghost = ghost;
       }
@@ -6322,6 +6388,9 @@ function renderBoardTactileDetail(vehNom){
   wireBoardCards(detail);
 }
 function openBoardTactileDetail(vehNom){
+  // Tablette (écran étroit) ou tablette d'une ambulance : la fiche s'ouvre par-dessus,
+  // comme en plein écran, au lieu de tout en bas de la page (02.12.2026).
+  if(window.innerWidth <= 1100 || maTabletteVehicule()){ ouvrirBeDetail(vehNom); return; }
   boardTactileSelected = vehNom;
   document.querySelectorAll('#boardTactileGrid .bc-tactile-veh').forEach(btn=>{
     btn.classList.toggle('selected', btn.dataset.veh===vehNom);
@@ -6668,7 +6737,8 @@ function materielReserveAvailable(type){
 /* --- Révisions du matériel par véhicule (grille façon "Véhicules & échéances") --- */
 function renderMeqGrid(){
   const q = (document.getElementById('meqSearch').value||'').toLowerCase();
-  const list = state.vehicules.filter(v=>!v.archive && (!q || v.nom.toLowerCase().includes(q)));
+  const seule = maTabletteFiltre();
+  const list = state.vehicules.filter(v=>!v.archive && (seule ? v.nom===seule : (!q || v.nom.toLowerCase().includes(q))));
   document.getElementById('meqEmpty').classList.toggle('hidden', list.length>0);
   // Présentation en tableau (2026-10-09, « trop chargé ») : une ligne par ambulance, une
   // pastille de couleur + la date par contrôle, le matériel résumé en 3 pastilles ;
@@ -7919,7 +7989,7 @@ function renderMaterielIncidentsFilters(){
   ambSel.innerHTML = '<option value="">Toutes les ambulances</option>' + ambs.map(a=>`<option ${a===curAmb?'selected':''}>${escapeHtml(a)}</option>`).join('');
 }
 function filteredMaterielIncidents(){
-  const amb = document.getElementById('miFilterAmb').value;
+  const amb = maTabletteFiltre() || document.getElementById('miFilterAmb').value;
   const type = document.getElementById('miFilterType').value;
   const statut = document.getElementById('miFilterStatut').value;
   const showArchived = document.getElementById('miShowArchived') ? document.getElementById('miShowArchived').checked : false;
@@ -8245,6 +8315,7 @@ function renderMaReserve(){
 // presetEquip / presetAssetId (2026-10-06) : ouverture depuis la fiche d'un appareil
 // ("🚨 Signaler une panne sur cet appareil"), type et appareil déjà connus.
 function openDeclarationMaterielModal(presetVeh, presetType, presetEquip, presetAssetId){
+  if(presetVeh===undefined) presetVeh = maTabletteFiltre() || undefined;
   miSelectedFiles = []; renderPhotosEnAttente('fMiPhotosListe', miSelectedFiles, 'miRetirerPhoto');
   const ambOptions = [...new Set(state.vehicules.filter(v=>!v.archive).map(v=>v.nom))].sort();
   document.getElementById('fMiAmb').innerHTML = '<option value="">— Général / Base (non lié à un véhicule) —</option>' + ambOptions.map(a=>`<option ${a===presetVeh?'selected':''}>${escapeHtml(a)}</option>`).join('');
@@ -9014,7 +9085,13 @@ function renderCarrosserie(){
   btnToggle.textContent = showArchivedCarro ? `Masquer les véhicules archivés (${archivedCount})` : `Afficher les véhicules archivés (${archivedCount})`;
   btnToggle.classList.toggle('hidden', archivedCount===0 && !showArchivedCarro);
   const photos = state.carrosserie_photos||[];
-  const list = state.vehicules.filter(v => (showArchivedCarro || !v.archive) && (!q || JSON.stringify(v).toLowerCase().includes(q)));
+  // Tablette d'une ambulance (mode « cette tablette ») : seulement son ambulance.
+  const seule = maTabletteFiltre();
+  document.getElementById('caMaTablette').innerHTML = maTabletteBarreHtml();
+  document.querySelectorAll('.mt-zone').forEach(z=>{ z.innerHTML = maTabletteBarreHtml(); });
+  // Menus « Toutes les ambulances » inutiles quand la tablette ne montre que la sienne.
+  ['svFilterAmb','miFilterAmb','meqSearch','caSearch'].forEach(id=>{ const e=document.getElementById(id); if(e) e.classList.toggle('hidden', !!seule); });
+  const list = state.vehicules.filter(v => (seule ? v.nom===seule : (showArchivedCarro || !v.archive)) && (seule || !q || JSON.stringify(v).toLowerCase().includes(q)));
   list.sort((a,b)=> (!!a.archive - !!b.archive) || (a.nom||'').localeCompare(b.nom||''));
   document.getElementById('caEmpty').classList.toggle('hidden', list.length>0);
   document.getElementById('caContent').innerHTML = list.map(v=>{
@@ -9775,7 +9852,7 @@ function renderSuiviFilters(){
   typeSel.innerHTML = '<option value="">Tous les types</option>' + TYPES_INTERVENTION.map(t=>`<option ${t===curType?'selected':''}>${escapeHtml(t)}</option>`).join('');
 }
 function filteredSuivi(){
-  const amb = document.getElementById('svFilterAmb').value;
+  const amb = maTabletteFiltre() || document.getElementById('svFilterAmb').value;
   const etat = (isGestion||isDirection||isDirectionOp) ? document.getElementById('svFilterEtat').value : '';
   const prio = (isGestion||isDirection||isDirectionOp) ? document.getElementById('svFilterPrio').value : '';
   const type = (isGestion||isDirection||isDirectionOp) ? document.getElementById('svFilterType').value : '';
@@ -10482,6 +10559,7 @@ document.getElementById('fTkElement').addEventListener('change', () => {
   if(isAutre){ document.getElementById('fTkElementAutre').value=''; document.getElementById('fTkElementAutre').focus(); }
 });
 function openTicketModal(presetVeh, presetType, editId){
+  if(presetVeh===undefined && !editId) presetVeh = maTabletteFiltre() || undefined;
   const t = editId ? state.travaux.find(x=>x.id===editId) : null;
   tkSelectedFiles = []; renderPhotosEnAttente('fTkPhotosListe', tkSelectedFiles, 'tkRetirerPhoto');
   // Un signalement ne reste modifiable par son déclarant que tant qu'il n'a pas encore
@@ -10783,6 +10861,7 @@ document.getElementById('fDiFichiers').addEventListener('change', (e) => {
   renderDiFichiersListe();
 });
 function openDeclarationImpactModal(presetVeh, editId){
+  if(presetVeh===undefined && !editId) presetVeh = maTabletteFiltre() || undefined;
   const t = editId ? state.travaux.find(x=>x.id===editId) : null;
   if(editId && (!t || t.ticket_statut!=='nouveau')){
     alert('Ce signalement a déjà été pris en compte par le responsable de flotte : il n\'est plus modifiable directement. Contactez-le pour toute correction.');
@@ -10992,6 +11071,7 @@ document.getElementById('fDsFichiers').addEventListener('change', (e) => {
   renderDsFichiersListe();
 });
 function openDeclarationSinistreModal(presetVeh){
+  if(presetVeh===undefined) presetVeh = maTabletteFiltre() || undefined;
   const ambOptions = [...new Set(state.vehicules.filter(v=>!v.archive).map(v=>v.nom))].sort();
   document.getElementById('fDsAmb').innerHTML = ambOptions.map(a=>`<option ${a===presetVeh?'selected':''}>${escapeHtml(a)}</option>`).join('');
   document.getElementById('fDsDate').value = todayISO();
@@ -13750,6 +13830,7 @@ const AIDE_FICHES = [
   {titre:'Comptes utilisateurs', q:['ajouter un utilisateur','creer un compte','changer le role d un compte','retirer l acces'], mots:'compte utilisateur ajouter creer role desactiver acces nouveau employe depart', r:'Ajout : Supabase → Authentication → Users → « Add user » (e-mail, mot de passe, « Auto Confirm User » coché). Puis dans l\'application : <b>Réglages</b> → « Comptes utilisateurs » → choisir le rôle (Gestion, Direction, Direction opérationnelle, Collaborateur, Borne) et le nom → « Enregistrer ». Décocher « Actif » retire immédiatement l\'accès.', vue:'reglages', guide:'profils'},
   {titre:'Journal des modifications', q:['qui a modifie','qui a supprime','historique des modifications','voir les changements'], mots:'journal historique modification modifie supprime qui trace changement avant apres audit', r:'<b>Réglages</b> → « Journal des modifications » (compte de gestion uniquement) : chaque enregistrement est noté par le serveur — date, personne, partie du logiciel, fiche, et pour une modification l\'ancienne valeur (en rouge) et la nouvelle (en vert). Filtres par période, personne, partie et ambulance. Le journal ne peut être ni modifié ni effacé depuis le logiciel. Au-dessus du journal, « 🛡️ Contrôle des champs » liste les modifications d\'un collaborateur ou d\'une borne qui touchaient un champ qui ne les concerne pas (ex. immatriculation, coût) : notées seulement pendant la période d\'observation, refusées ensuite.', vue:'reglages', guide:'profils'},
   {titre:'Installer une borne en centrale', q:['installer la borne','verrouiller l ecran en centrale','deverrouiller la borne','code borne'], mots:'installer verrouiller deverrouiller borne code ecran centrale poste', r:'Mode gestion → <b>Réglages</b> → « Borne en centrale » : définissez le code borne, puis, <b>sur le poste de la centrale</b>, « Verrouiller ce poste en borne ». Le poste reste en affichage borne (gestion et direction masquées), même après redémarrage ; le mode collaborateur revient seul en borne après 3 minutes sans activité. Pour déverrouiller : bouton « 🔒 Borne », puis le code borne ou le code gestion.', vue:'reglages', guide:'ouvrir'},
+  {titre:'Tablette d\'une ambulance', q:['tablette ambulance','ma tablette','voir toute la flotte'], mots:'tablette ambulance fiche flotte retour', r:'Une tablette rattachée à une ambulance (compte « tablette-ace705… », créé dans Réglages → Comptes utilisateurs → Accès techniques) ouvre directement la fiche de SON ambulance dans l\'État de la flotte. « 🚑 Voir toute la flotte » montre toutes les ambulances ; toucher une ambulance ouvre sa fiche par-dessus. Le même choix vaut pour les autres onglets : Carrosserie, Contrôles & matériel et Signalements véhicules (en mode collaborateur) ne montrent que son ambulance (toutes en mode « toute la flotte »), les formulaires de signalement la choisissent d\'office, et la Procédure accident la choisit pour le constat. « ↩ Retour » revient à la fiche de l\'ambulance, et la tablette y revient toute seule après 3 minutes sans utilisation.', vue:'board', guide:'ouvrir'},
   {titre:'Plein écran sur la borne', q:['plein ecran','affichage borne'], mots:'plein ecran borne affichage centrale tactile', r:'Bouton « Plein écran » en haut de l\'État de la flotte : toutes les ambulances sur une seule page, une carte chacune (état en clair, centrale, alerte principale, matériel). Les cartes s\'adaptent toutes seules au nombre d\'ambulances et à la taille de l\'écran : plus il y en a, plus elles sont petites et simplifiées ; s\'il y en a vraiment trop pour l\'écran, la page défile. Toucher une carte ouvre sa fiche détaillée par-dessus ; « ✕ Fermer », un clic à côté ou Échap la referment. « ✕ Quitter le plein écran » revient à la vue habituelle. La borne se met à jour toute seule et se recharge chaque nuit.', vue:'board', guide:'ouvrir'},
   {titre:'Contact', q:['qui contacter','j ai une question','signaler un bug','demande d amelioration'], mots:'contact question bug erreur amelioration responsable aide joindre', r:'Le responsable de flotte, <b>Jérôme Dujoux</b>, pour toute question, erreur ou demande d\'amélioration.', guide:'depannage'},
 ];
@@ -14065,7 +14146,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261202-093221';
+const VERSION_LOGICIEL = '20261202-095633';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
