@@ -1,3 +1,3 @@
-Préparé le 02.12.2026 16:03
-Dernier enregistrement : 5c202fa 02.12.2026 16:01 ├ëtat de la flotte : couleur par centrale, zones par centrale en plein ├®cran avec glisser-d├®poser, liser├® en vue tactile
-Code : 20261202-160304
+Préparé le 02.12.2026 16:26
+Dernier enregistrement : 3893f25 02.12.2026 16:20 ├ëtat de la flotte : zones Au garage et En pr├¬t, lieu d├®duit des pr├¬ts et interventions en cours, retour automatique dans la centrale d'attache
+Code : 20261202-162614

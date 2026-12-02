@@ -401,6 +401,9 @@ body.board-fullscreen .board-ecran{display:flex;position:fixed;inset:0;z-index:4
 .be-grille{flex:1;min-height:0;display:flex;gap:10px;padding:10px;}
 .be-zone{display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;background:var(--zl,#f3f4f6);border:2px solid var(--zc,#9aa0ae);border-radius:14px;padding:6px 8px 8px;flex:1 1 0;}
 .be-zone.drag-over{box-shadow:0 0 0 4px var(--zc,#9aa0ae);}
+.be-zone-garage, .be-zone-pret{border-style:dashed;}
+.bc-lieu-note{margin:6px 0;padding:6px 10px;border-radius:8px;background:#f1f5f9;border:1px dashed #94a3b8;color:#1e293b;font-weight:600;font-size:13px;}
+.be-carte .be-ou{font-weight:600;color:var(--navy);}
 .be-zone-titre{flex:none;display:flex;align-items:baseline;gap:8px;margin:0 0 6px 4px;color:var(--zd,#374151);font-weight:800;font-size:clamp(14px,1.3vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .be-zone-titre small{font-weight:500;font-size:12.5px;opacity:.85;}
 .be-zone-cartes{flex:1;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(var(--zcols,1),minmax(0,1fr));grid-template-rows:repeat(var(--be-rows,2),minmax(0,1fr));}
@@ -5531,6 +5534,7 @@ function boardCentraleCard(v){
         return '<span class="badge badge-green">🟢 Disponible</span>';
       })()}
     </div>
+    ${vehiculeLieu(v).type!=='centrale' ? `<div class="bc-lieu-note">📍 ${escapeHtml(vehiculeLieuTexte(v).replace(/^\S+ /, ''))}</div>` : ''}
     ${releves.length ? `<div class="bc-impactant-note">${releves.map(r=>`<div class="bc-impactant-item">🔁 Relèves uniquement — ${r.origine} du ${fmtDate(r.date)}${r.cadre ? ' (accord : '+escapeHtml(r.cadre)+')' : ''}</div>`).join('')}</div>` : ''}
     ${!indispo.indispo && materielManquantsApresPanne(v.nom).length ? `<div class="bc-impactant-note">${materielManquantsApresPanne(v.nom).map(t=>`<div class="bc-impactant-item">⚠️ Manque : ${escapeHtml(t)} — appareil parti en panne, pas encore remplacé (installer un appareil de réserve)</div>`).join('')}</div>` : ''}
     ${indispo.indispo ? `<div class="bc-indispo-note">${escapeHtml(indispo.motif)} — depuis le ${fmtDate(indispo.depuis)}</div>` : ''}
@@ -5852,6 +5856,80 @@ function boardVehicleGroups(){
   groups.push({centrale:'Garage', list: vehicules.filter(v=>!v.centrale)});
   return groups;
 }
+// Où se trouve l'ambulance aujourd'hui (02.12.2026, demande du propriétaire : « que tous
+// sachent où se trouvent les véhicules »). Déduit de ce qui est déjà saisi, dans cet ordre :
+// 1) un prêt « programmé » dont la période couvre aujourd'hui → En prêt ;
+// 2) une intervention qui immobilise l'ambulance aujourd'hui (même règle que
+//    vehiculeIndispoInfo) → Au garage, chez son prestataire ;
+// 3) pas de centrale (déposée à la main dans « Garage ») → Au garage ;
+// 4) sinon sa centrale. Dans les cas 1 et 2, la centrale d'attache est conservée : à la
+// fin du prêt ou de l'intervention, l'ambulance y revient toute seule.
+function vehiculeLieu(v){
+  const today = todayISO();
+  const fin = (d, f) => (f && f >= d) ? f : d;
+  const pret = (state.prets||[]).filter(p=>p.ambulance===v.nom && p.etat==='programmé' && p.date_debut && p.date_debut<=today && today<=fin(p.date_debut, p.date_fin))
+    .sort((a,b)=>a.date_debut.localeCompare(b.date_debut))[0];
+  if(pret) return {type:'pret', auto:true, pret, retour: pret.date_fin || null, origine: v.centrale || null,
+    texte: (pret.motif || 'véhicule prêté')};
+  const trav = (state.travaux||[]).filter(t=>t.ambulance===v.nom && t.dossier==='En cours' && t.immobilise
+      && t.etat!=='À surveiller' && t.etat!=='Intervention terminée' && t.date_debut && t.date_debut<=today && today<=fin(t.date_debut, t.date_fin))
+    .sort((a,b)=>a.date_debut.localeCompare(b.date_debut))[0];
+  if(trav) return {type:'garage', auto:true, travail: trav, retour: trav.date_fin || null, origine: v.centrale || null,
+    texte: trav.prestataire || 'prestataire non renseigné'};
+  if(!v.centrale) return {type:'garage', auto:false, retour:null, origine:null,
+    texte: vehiculeGaragePrestataire(v.nom) || 'prestataire non renseigné'};
+  return {type:'centrale', centrale: v.centrale};
+}
+function vehiculeLieuTexte(v, court){
+  const l = vehiculeLieu(v);
+  if(l.type==='centrale') return '🏢 ' + l.centrale;
+  const retour = l.retour ? (court ? ' · retour ' : ', retour prévu le ') + fmtDate(l.retour) : '';
+  const origine = l.origine ? (court ? ' · de ' : ' (centrale d\'attache : ') + l.origine + (court ? '' : ')') : '';
+  return (l.type==='pret' ? '🤝 En prêt — ' : '🔧 Au garage — ') + l.texte + retour + origine;
+}
+// Groupes d'affichage par lieu (plein écran, vue tactile) : les 4 centrales, puis
+// « Garage » et « En prêt ».
+function boardLieuGroups(){
+  const vehicules = state.vehicules.filter(v=>!v.archive).sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+  const lieux = new Map(vehicules.map(v=>[v.nom, vehiculeLieu(v)]));
+  const groups = CENTRALES.map(c=>({centrale:c, zone:'centrale', list: vehicules.filter(v=>lieux.get(v.nom).type==='centrale' && v.centrale===c)}));
+  // Une centrale inconnue (ancienne valeur) reste visible dans « Garage » plutôt que de disparaître.
+  groups.push({centrale:'Garage', zone:'garage', list: vehicules.filter(v=>{ const l = lieux.get(v.nom); return l.type==='garage' || (l.type==='centrale' && !CENTRALES.includes(v.centrale)); })});
+  groups.push({centrale:'En prêt', zone:'pret', list: vehicules.filter(v=>lieux.get(v.nom).type==='pret')});
+  return groups;
+}
+// Déposer une ambulance dans une zone (plein écran et vue tactile). Une ambulance placée
+// automatiquement (prêt ou intervention en cours) ne se déplace pas à la main : c'est la
+// fiche correspondante qui fait foi. « En prêt » : la gestion ouvre une fiche de prêt
+// pré-remplie ; les autres reçoivent un message.
+async function deplacerVehiculeVers(vehNom, zone, centrale){
+  const v = state.vehicules.find(x=>x.nom===vehNom);
+  if(!v) return;
+  const l = vehiculeLieu(v);
+  const actuelle = l.type==='centrale' ? 'centrale:'+l.centrale : l.type;
+  const cible = zone==='centrale' ? 'centrale:'+centrale : zone;
+  if(actuelle === cible) return;
+  if(l.auto){
+    showToast(l.type==='pret'
+      ? `${vehNom} est en prêt (« ${l.texte} »${l.retour ? ', jusqu\'au '+fmtDate(l.retour) : ''}). Elle reviendra seule dans sa centrale à la fin du prêt. Si elle est déjà rentrée, le responsable de flotte doit terminer le prêt (onglet Prêts).`
+      : `${vehNom} est au garage d'après l'intervention en cours (« ${l.travail.travaux||''} »${l.retour ? ', jusqu\'au '+fmtDate(l.retour) : ''}). Elle reviendra seule dans sa centrale à la fin de l'intervention. Si elle est déjà rentrée, le responsable de flotte doit terminer l'intervention.`, true);
+    return;
+  }
+  if(zone==='pret'){
+    if(isGestion){
+      editPret(null, {ambulance: vehNom, date_debut: todayISO(), etat:'programmé'});
+    } else {
+      showToast('Les prêts sont saisis par le responsable de flotte (onglet Prêts). L\'ambulance passera alors toute seule dans « En prêt ».', true);
+    }
+    return;
+  }
+  const nouvelle = zone==='centrale' ? centrale : null;
+  if((v.centrale||null) !== nouvelle){
+    v.centrale = nouvelle;
+    await pushState();
+    renderAll();
+  }
+}
 // Message(s) d'information générale sur l'onglet État de la flotte, rempli par la
 // direction ou la gestion (voir accès élargi ci-dessous), avec signature et fenêtre
 // de validité (date_debut/date_fin) — un message hors de sa fenêtre n'est simplement
@@ -6019,10 +6097,12 @@ function renderBoardEcran(){
   if(!document.body.classList.contains('board-fullscreen')){ if(beDetailVeh && !saisieFicheEnCours()) renderBeDetail(); return; }
   const grille = document.getElementById('beGrille');
   if(!grille) return;
-  // Une zone par centrale (toujours affichée, même vide, pour pouvoir y déposer une
-  // ambulance) ; la zone « Garage » seulement si une ambulance s'y trouve.
-  const groupes = boardVehicleGroups().filter(g=>g.centrale!=='Garage' || g.list.length);
+  // Une zone par centrale, puis « Garage » et « En prêt » (vehiculeLieu) — toutes
+  // toujours affichées, même vides, pour pouvoir y déposer une ambulance.
+  const groupes = boardLieuGroups();
   const carte = (v)=>{
+    const lieu = vehiculeLieu(v);
+    const lieuTxt = lieu.type==='centrale' ? '' : vehiculeLieuTexte(v, true).replace(/^\S+ (En prêt|Au garage) — /, '');
     const info = boardTactileStatusInfo(v.nom);
     const raisons = [...info.reasons];
     if(liquidesAAjouter(v).length) raisons.push('💧 Liquide à ajouter');
@@ -6032,12 +6112,13 @@ function renderBoardEcran(){
     return `<button type="button" class="be-carte st-${info.status}" onclick="if(!beGlisseRecent()) ouvrirBeDetail(this.dataset.veh)" data-veh="${escapeHtml(v.nom)}" title="${escapeHtml(raisons.join(' · '))}">
       <span class="be-tete"><b>${escapeHtml(v.nom)}</b><span>${BE_LIBELLE[info.status]||''}</span></span>
       <span class="be-img">${ambulanceDessinSvg(v.nom)}</span>
-      <span class="be-info"><span class="be-lieu"><span></span><span class="bc-mr-etat">${r.html}</span></span>
+      <span class="be-info"><span class="be-lieu"><span class="be-ou" title="${escapeHtml(lieuTxt)}">${escapeHtml(lieuTxt)}</span><span class="bc-mr-etat">${r.html}</span></span>
       ${alertes || '<span class="be-ok">Aucune alerte</span>'}</span>
     </button>`;
   };
-  grille.innerHTML = groupes.map(g=>`<div class="be-zone" data-centrale="${escapeHtml(g.centrale==='Garage' ? '' : g.centrale)}" data-n="${g.list.length}" style="${centraleStyleVars(g.centrale)}">
-      <div class="be-zone-titre">🏢 ${escapeHtml(g.centrale)}<small>${g.list.length} ambulance${g.list.length>1?'s':''}</small></div>
+  const icone = {centrale:'🏢', garage:'🔧', pret:'🤝'};
+  grille.innerHTML = groupes.map(g=>`<div class="be-zone be-zone-${g.zone}" data-zone="${g.zone}" data-centrale="${escapeHtml(g.zone==='centrale' ? g.centrale : '')}" data-n="${g.list.length}" style="${centraleStyleVars(g.centrale)}">
+      <div class="be-zone-titre">${icone[g.zone]} ${escapeHtml(g.zone==='garage' ? 'Au garage' : g.centrale)}<small>${g.list.length} ambulance${g.list.length>1?'s':''}</small></div>
       <div class="be-zone-cartes">${g.list.length ? g.list.map(carte).join('') : '<div class="be-zone-vide">Aucune ambulance</div>'}</div>
     </div>`).join('');
   wireBeGlisser();
@@ -6170,13 +6251,7 @@ function wireBeGlisser(){
       const sous = document.elementFromPoint(e.clientX, e.clientY);
       const z = sous ? sous.closest('.be-zone') : null;
       if(!z) return;
-      const v = state.vehicules.find(x=>x.nom===vehNom);
-      const nouvelle = z.dataset.centrale || null;
-      if(v && (v.centrale||null) !== nouvelle){
-        v.centrale = nouvelle;
-        await pushState();
-        renderAll();
-      }
+      await deplacerVehiculeVers(vehNom, z.dataset.zone, z.dataset.centrale);
     };
     btn.addEventListener('pointerup', fin);
     btn.addEventListener('pointercancel', fin);
@@ -6418,10 +6493,9 @@ function vehiculeGaragePrestataire(vehNom){
 // entrée ouvre directement sa fiche détaillée.
 function boardGarageVehiculeOptions(list){
   if(!list.length) return '';
-  const header = `<option value="">🔧 ${list.length} véhicule${list.length>1?'s':''} au garage</option>`;
+  const header = `<option value="">📍 Où sont-elles ? (${list.length})</option>`;
   const rows = list.map(v=>{
-    const p = vehiculeGaragePrestataire(v.nom);
-    const label = p ? `${v.nom} → ${p}` : `${v.nom} → prestataire non renseigné`;
+    const label = `${v.nom} → ${vehiculeLieuTexte(v, true).replace(/^\S+ (En prêt|Au garage) — /, '')}`;
     return `<option value="${escapeHtml(v.nom)}">${escapeHtml(label)}</option>`;
   }).join('');
   return header + rows;
@@ -6432,20 +6506,20 @@ function boardGarageVehiculeOptions(list){
 // Ne change que l'ordre de la vue tactile ; le tableau détaillé reste trié par nom.
 const BOARD_TACTILE_STATUT_ORDRE = {dispo:0, bientot:1, indispo:2};
 function renderBoardTactile(){
-  const groups = boardVehicleGroups();
+  const groups = boardLieuGroups();
   document.getElementById('boardTactileGrid').innerHTML = groups.map(g=>{
     const listTriee = [...g.list].sort((a,b)=>{
       const diff = BOARD_TACTILE_STATUT_ORDRE[boardTactileStatus(a.nom)] - BOARD_TACTILE_STATUT_ORDRE[boardTactileStatus(b.nom)];
       return diff !== 0 ? diff : (a.nom||'').localeCompare(b.nom||'');
     });
     return `
-    <div class="board-tactile-col" data-centrale="${escapeHtml(g.centrale==='Garage' ? '' : g.centrale)}"${g.centrale!=='Garage' ? ` data-zc="1" style="${centraleStyleVars(g.centrale)}"` : ''}>
+    <div class="board-tactile-col" data-zone="${g.zone}" data-centrale="${escapeHtml(g.zone==='centrale' ? g.centrale : '')}"${g.zone==='centrale' ? ` data-zc="1" style="${centraleStyleVars(g.centrale)}"` : ''}>
       <div class="board-tactile-illu-wrap">
         <div class="board-tactile-illu">${boardStationIllu(g.centrale)}</div>
-        ${g.centrale==='Garage' && listTriee.length ? `<select class="board-garage-prest-select" title="Où se trouve chaque véhicule" aria-label="Véhicules actuellement au garage" onchange="if(this.value) openBoardTactileDetail(this.value)">${boardGarageVehiculeOptions(listTriee)}</select>` : ''}
+        ${g.zone!=='centrale' && listTriee.length ? `<select class="board-garage-prest-select" title="Où se trouve chaque véhicule" aria-label="Où se trouvent ces véhicules" onchange="if(this.value) openBoardTactileDetail(this.value)">${boardGarageVehiculeOptions(listTriee)}</select>` : ''}
       </div>
       <div class="board-tactile-body">
-        <h3>${g.centrale==='Garage' ? escapeHtml(g.centrale) : `<span class="bt-centrale">${escapeHtml(g.centrale)}</span>`} <span class="count">${g.list.length} ambulance${g.list.length>1?'s':''}</span></h3>
+        <h3>${g.zone==='garage' ? 'Au garage' : g.zone==='pret' ? 'En prêt' : `<span class="bt-centrale">${escapeHtml(g.centrale)}</span>`} <span class="count">${g.list.length} ambulance${g.list.length>1?'s':''}</span></h3>
         ${listTriee.length ? `<div class="board-tactile-items">${listTriee.map(v=>{
           const info = boardTactileStatusInfo(v.nom);
           const st = info.status;
@@ -6537,13 +6611,7 @@ function wireBoardTactileDrag(){
         const targetCol = hit ? hit.closest('.board-tactile-col') : null;
         btTactileDrag = null;
         if(targetCol){
-          const v = state.vehicules.find(x=>x.nom===vehNom);
-          const newCentrale = targetCol.dataset.centrale || null;
-          if(v && (v.centrale||null) !== newCentrale){
-            v.centrale = newCentrale;
-            await pushState();
-            renderAll();
-          }
+          await deplacerVehiculeVers(vehNom, targetCol.dataset.zone, targetCol.dataset.centrale);
         }
       } else {
         btTactileDrag = null;
@@ -11474,8 +11542,8 @@ function renderPrets(){
   document.getElementById(id).addEventListener('input', ()=>{prPage=1; renderPrets();});
 });
 
-function editPret(id){
-  const p = id ? state.prets.find(x=>x.id===id) : {};
+function editPret(id, presets){
+  const p = id ? state.prets.find(x=>x.id===id) : (presets || {});
   const ambOptions = [...new Set(state.vehicules.map(v=>v.nom))].sort();
   document.getElementById('fPrAmb').innerHTML = ambOptions.map(a=>`<option ${a===p.ambulance?'selected':''}>${escapeHtml(a)}</option>`).join('');
   document.getElementById('modalPretTitle').textContent = id ? 'Modifier le prêt' : 'Nouveau prêt';
@@ -14009,7 +14077,7 @@ const AIDE_FICHES = [
   {titre:'Journal des modifications', q:['qui a modifie','qui a supprime','historique des modifications','voir les changements'], mots:'journal historique modification modifie supprime qui trace changement avant apres audit', r:'<b>Réglages</b> → « Journal des modifications » (compte de gestion uniquement) : chaque enregistrement est noté par le serveur — date, personne, partie du logiciel, fiche, et pour une modification l\'ancienne valeur (en rouge) et la nouvelle (en vert). Filtres par période, personne, partie et ambulance. Le journal ne peut être ni modifié ni effacé depuis le logiciel. Au-dessus du journal, « 🛡️ Contrôle des champs » liste les modifications d\'un collaborateur ou d\'une borne qui touchaient un champ qui ne les concerne pas (ex. immatriculation, coût) : notées seulement pendant la période d\'observation, refusées ensuite.', vue:'reglages', guide:'profils'},
   {titre:'Installer une borne en centrale', q:['installer la borne','verrouiller l ecran en centrale','deverrouiller la borne','code borne'], mots:'installer verrouiller deverrouiller borne code ecran centrale poste', r:'Mode gestion → <b>Réglages</b> → « Borne en centrale » : définissez le code borne, puis, <b>sur le poste de la centrale</b>, « Verrouiller ce poste en borne ». Le poste reste en affichage borne (gestion et direction masquées), même après redémarrage ; le mode collaborateur revient seul en borne après 3 minutes sans activité. Pour déverrouiller : bouton « 🔒 Borne », puis le code borne ou le code gestion.', vue:'reglages', guide:'ouvrir'},
   {titre:'Tablette d\'une ambulance', q:['tablette ambulance','ma tablette','voir toute la flotte'], mots:'tablette ambulance fiche flotte retour', r:'Une tablette rattachée à une ambulance (compte « tablette-ace705… », créé dans Réglages → Comptes utilisateurs → Accès techniques) ouvre directement la fiche de SON ambulance dans l\'État de la flotte. « 🚑 Voir toute la flotte » montre toutes les ambulances ; toucher une ambulance ouvre sa fiche par-dessus. Le même choix vaut pour les autres onglets : Carrosserie, Contrôles & matériel et Signalements véhicules (en mode collaborateur) ne montrent que son ambulance (toutes en mode « toute la flotte »), les formulaires de signalement la choisissent d\'office, et la Procédure accident la choisit pour le constat. « ↩ Retour » revient à la fiche de l\'ambulance, et la tablette y revient toute seule après 3 minutes sans utilisation.', vue:'board', guide:'ouvrir'},
-  {titre:'Plein écran sur la borne', q:['plein ecran','affichage borne'], mots:'plein ecran borne affichage centrale tactile', r:'Bouton « Plein écran » en haut de l\'État de la flotte : toutes les ambulances sur une seule page, rangées par centrale dans une zone de couleur (Perréard bleu, Grangettes violet, PDN vert d\'eau, BI ardoise), une carte chacune (état en clair, alerte principale, matériel). Pour changer une ambulance de centrale, la faire glisser du doigt (ou à la souris) dans la zone d\'une autre centrale : c\'est enregistré tout de suite, comme dans la vue tactile. Les cartes s\'adaptent toutes seules au nombre d\'ambulances et à la taille de l\'écran : plus il y en a, plus elles sont petites et simplifiées ; s\'il y en a vraiment trop pour l\'écran, la page défile. Toucher une carte ouvre sa fiche détaillée par-dessus ; « ✕ Fermer », un clic à côté ou Échap la referment. « ✕ Quitter le plein écran » revient à la vue habituelle. La borne se met à jour toute seule et se recharge chaque nuit.', vue:'board', guide:'ouvrir'},
+  {titre:'Plein écran sur la borne', q:['plein ecran','affichage borne'], mots:'plein ecran borne affichage centrale tactile', r:'Bouton « Plein écran » en haut de l\'État de la flotte : toutes les ambulances sur une seule page, rangées par centrale dans une zone de couleur (Perréard bleu, Grangettes violet, PDN vert d\'eau, BI ardoise), une carte chacune (état en clair, alerte principale, matériel). Pour changer une ambulance de centrale, la faire glisser du doigt (ou à la souris) dans la zone d\'une autre centrale : c\'est enregistré tout de suite, comme dans la vue tactile. Deux zones de plus, « 🔧 Au garage » et « 🤝 En prêt », montrent où sont les autres : une ambulance y passe toute seule pendant un prêt en cours (onglet Prêts) ou une intervention qui l\'immobilise (onglet Travaux), avec le prestataire ou le motif, la date de retour et sa centrale d\'attache ; elle y revient seule à la fin. Une panne imprévue : la faire glisser dans « Au garage » (on la replacera ensuite dans sa centrale). Déposer dans « En prêt » ouvre une fiche de prêt pré-remplie (responsable de flotte seulement). Les cartes s\'adaptent toutes seules au nombre d\'ambulances et à la taille de l\'écran : plus il y en a, plus elles sont petites et simplifiées ; s\'il y en a vraiment trop pour l\'écran, la page défile. Toucher une carte ouvre sa fiche détaillée par-dessus ; « ✕ Fermer », un clic à côté ou Échap la referment. « ✕ Quitter le plein écran » revient à la vue habituelle. La borne se met à jour toute seule et se recharge chaque nuit.', vue:'board', guide:'ouvrir'},
   {titre:'Contact', q:['qui contacter','j ai une question','signaler un bug','demande d amelioration'], mots:'contact question bug erreur amelioration responsable aide joindre', r:'Le responsable de flotte, <b>Jérôme Dujoux</b>, pour toute question, erreur ou demande d\'amélioration.', guide:'depannage'},
 ];
 const AIDE_STOP = new Set('le la les l un une des du de d et ou a au aux en dans sur pour par avec sans ce cet cette ces mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs je j tu il elle on nous vous ils elles me m te t se s y est sont etre ai as a avons avez ont fait faire faut peut peux puis comment quoi que qu quel quelle quels quelles qui quand pourquoi ou est-ce ne pas plus tres bien si alors donc ca cela c il-y-a y-a'.split(' '));
@@ -14324,7 +14392,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261202-160304';
+const VERSION_LOGICIEL = '20261202-162614';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
