@@ -541,17 +541,27 @@ body.ma-tablette-fiche #boardColumns{display:none !important;}
 .bc-tactile-band.band-red{background:var(--red);}
 .board-tactile-col.drag-over{background:#eef1f9;border-color:var(--navy);}
 .bc-tactile-ghost{position:fixed;pointer-events:none;z-index:9999;opacity:.92;transform:translate(-50%,-50%);width:96px;}
-#boardTactileDetail{flex:0 0 380px;width:380px;position:sticky;top:16px;align-self:flex-start;}
-#boardTactileDetail .board-tactile-detail-card{max-width:none;}
-#boardTactileDetail .bc-close{all:unset;cursor:pointer;color:var(--grey);font-size:13px;float:right;padding:2px 6px;}
+/* Vue tactile (03.12.2026, demande du propriétaire : « trop de défilement ») : la fiche d'une
+   ambulance s'ouvre par-dessus (comme en plein écran) ; à droite, une colonne fixe avec
+   l'information générale et le rappel des tâches ; centrales plus compactes, côte à côte. */
+#boardTactileCote{flex:0 0 320px;width:320px;position:sticky;top:46px;align-self:flex-start;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 62px);overflow:auto;}
+#boardTactileCote:empty{display:none;}
+#boardTactileCote .board-tactile-col{padding:12px;}
+#boardTactileCote .board-tactile-info .info-msg-texte{font-size:15px;}
+.board-tactile-rows{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:12px !important;align-items:stretch;}
+.board-tactile-rows .board-tactile-col{padding:12px;gap:12px;align-items:flex-start;}
+.board-tactile-rows .board-tactile-col[data-zone="garage"],.board-tactile-rows .board-tactile-col[data-zone="pret"]{align-items:center;}
+.board-tactile-rows .board-tactile-col h3{margin-bottom:8px;}
+.board-tactile-rows .board-tactile-items{gap:8px;}
 .board-tactile-detail-empty{background:var(--card);border:1px dashed var(--border);border-radius:12px;padding:28px 16px;text-align:center;color:var(--grey);font-size:13px;}
 @media (min-width:900px){
-  .board-tactile-illu{width:150px;height:110px;}
+  .board-tactile-illu{width:96px;height:72px;}
   .bc-tactile-veh{min-height:108px;min-width:124px;max-width:144px;}
 }
 @media (max-width:860px){
   .board-tactile-split{flex-direction:column;}
-  #boardTactileDetail{position:static;flex:none;width:100%;}
+  #boardTactileCote{position:static;flex:none;width:100%;max-height:none;order:-1;}
+  .board-tactile-illu{width:72px;height:54px;}
 }
 .board-incidents .bc-add{background:none;border:1px dashed var(--border);border-radius:6px;font-size:11px;padding:2px 7px;cursor:pointer;color:var(--navy);margin-top:4px;}
 .board-empty-col{font-size:12px;color:var(--grey);text-align:center;padding:14px 0;}
@@ -910,7 +920,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     </div>
     <div class="board-tactile-split">
       <div class="board-tactile-rows" id="boardTactileGrid"></div>
-      <div id="boardTactileDetail"></div>
+      <div id="boardTactileCote"></div>
     </div>
   </div>
   <div class="board-columns hidden" id="boardColumns"></div>
@@ -6999,17 +7009,11 @@ function renderBoardTactile(){
       </div>
     </div>
   `;
-  }).join('') + boardInfoTactileHtml() + boardTachesTactileHtml();
+  }).join('');
+  const cote = document.getElementById('boardTactileCote');
+  if(cote) cote.innerHTML = boardInfoTactileHtml() + boardTachesTactileHtml();
   wireBoardTactileDrag();
-  // Si une fiche était ouverte, on la garde à jour (ex. après une modification
-  // ailleurs qui déclenche renderAll) sans forcer l'utilisateur à re-toucher l'icône.
-  if(boardTactileSelected && saisieFicheEnCours() && document.querySelector('#boardTactileDetail .board-card')){
-    // saisie en cours dans la fiche ouverte : elle sera mise à jour après
-  } else if(boardTactileSelected && state.vehicules.some(v=>v.nom===boardTactileSelected && !v.archive)){
-    renderBoardTactileDetail(boardTactileSelected);
-  } else {
-    document.getElementById('boardTactileDetail').innerHTML = BOARD_TACTILE_DETAIL_EMPTY;
-  }
+  // La fiche ouverte par-dessus (beDetail) est tenue à jour par renderBoardEcran.
 }
 // Glisser-déposer un pictogramme d'une centrale à l'autre — reprend le geste d'un
 // aimant déplacé sur le tableau blanc physique. Basé sur les Pointer Events (souris ET
@@ -7071,35 +7075,10 @@ function wireBoardTactileDrag(){
     btn.addEventListener('pointercancel', endDrag);
   });
 }
-const BOARD_TACTILE_DETAIL_EMPTY = '<div class="board-tactile-detail-empty">👆 Touchez une ambulance pour voir son détail ici</div>';
-function renderBoardTactileDetail(vehNom){
-  const v = state.vehicules.find(x=>x.nom===vehNom);
-  const detail = document.getElementById('boardTactileDetail');
-  if(!v){ detail.innerHTML = BOARD_TACTILE_DETAIL_EMPTY; return; }
-  detail.innerHTML = `<div class="board-tactile-detail-card">
-    <button type="button" class="bc-close" onclick="closeBoardTactileDetail()">✕ Fermer</button>
-    ${boardCentraleCard(v)}
-  </div>`;
-  wireBoardCards(detail);
-}
-function openBoardTactileDetail(vehNom){
-  // Tablette (écran étroit) ou tablette d'une ambulance : la fiche s'ouvre par-dessus,
-  // comme en plein écran, au lieu de tout en bas de la page (02.12.2026).
-  if(window.innerWidth <= 1100 || maTabletteVehicule()){ ouvrirBeDetail(vehNom); return; }
-  boardTactileSelected = vehNom;
-  document.querySelectorAll('#boardTactileGrid .bc-tactile-veh').forEach(btn=>{
-    btn.classList.toggle('selected', btn.dataset.veh===vehNom);
-  });
-  renderBoardTactileDetail(vehNom);
-  if(window.innerWidth <= 860){
-    document.getElementById('boardTactileDetail').scrollIntoView({behavior:'smooth', block:'nearest'});
-  }
-}
-function closeBoardTactileDetail(){
-  boardTactileSelected = null;
-  document.getElementById('boardTactileDetail').innerHTML = BOARD_TACTILE_DETAIL_EMPTY;
-  document.querySelectorAll('#boardTactileGrid .bc-tactile-veh').forEach(btn=>btn.classList.remove('selected'));
-}
+// Fiche d'une ambulance : toujours par-dessus, comme en plein écran et sur tablette
+// (03.12.2026) — la colonne de droite sert aux messages et au rappel des tâches.
+function openBoardTactileDetail(vehNom){ ouvrirBeDetail(vehNom); }
+function closeBoardTactileDetail(){ boardTactileSelected = null; }
 document.getElementById('btnBoardModeTactile').onclick = () => {
   document.getElementById('btnBoardModeTactile').classList.add('active');
   document.getElementById('btnBoardModeTableau').classList.remove('active');
@@ -14848,7 +14827,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261203-175002';
+const VERSION_LOGICIEL = '20261203-180253';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));

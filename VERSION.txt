@@ -1,3 +1,3 @@
-Préparé le 03.12.2026 17:50
-Dernier enregistrement : 9ecdee4 03.12.2026 17:43 Rappel des t├óches en retard en bouton repli├® (sans les p├®remptions) ; d├®monstration : changement de profil sans d├®connexion
-Code : 20261203-175002
+Préparé le 03.12.2026 18:02
+Dernier enregistrement : 211ecd1 03.12.2026 18:00 Vue tactile : fiche d'ambulance par-dessus, messages et rappel des t├óches dans une colonne ├á droite, centrales plus compactes
+Code : 20261203-180253
