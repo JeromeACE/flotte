@@ -903,7 +903,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 <!-- MATERIEL MEDICAL (brancard/scope/aspiration + incidents/manques — indépendant des Travaux véhicule) -->
 <section class="view" id="view-materiel">
   <div class="mt-zone"></div>
-  <p style="font-size:12.5px;color:#4b5563;margin:0 0 10px;">Pour chaque ambulance : les contrôles (péremptions, suivi hebdomadaire, désinfection complète, désinfection des sacs) et le matériel embarqué (cliquer sur un appareil ouvre sa fiche) ; plus bas, le signalement des pannes et des manques, et ceux qui sont en cours. Les pannes non résolues apparaissent aussi sur « État de la flotte ». Le suivi complet (prise en charge, prestataire, coût, facture) se fait dans l'onglet <b>Pannes &amp; réparations</b> (responsable de flotte et direction).</p>
+  <p style="font-size:12.5px;color:#4b5563;margin:0 0 10px;">Pour chaque ambulance : les contrôles (péremptions, suivi hebdomadaire, désinfection complète, désinfection des sacs, lavage extérieur) et le matériel embarqué (cliquer sur un appareil ouvre sa fiche) ; plus bas, le signalement des pannes et des manques, et ceux qui sont en cours. Les pannes non résolues apparaissent aussi sur « État de la flotte ». Le suivi complet (prise en charge, prestataire, coût, facture) se fait dans l'onglet <b>Pannes &amp; réparations</b> (responsable de flotte et direction).</p>
 
   <h2 style="margin:0 0 10px;color:var(--navy);font-size:15px;">🚑 Par ambulance : contrôles et matériel embarqué</h2>
   <div class="toolbar">
@@ -2781,7 +2781,7 @@ const ECHEANCE_RULES = {
 // Types d'échéance à cycle fixe en JOURS (pas en mois glissants comme
 // ECHEANCE_RULES) : la prochaine échéance est toujours "dernier contrôle + N
 // jours", voir echeanceCompute et plusJoursISO.
-const FIXED_DAY_CYCLE_TYPES = {'Péremptions':30, 'Suivi hebdomadaire':7, 'Désinfection mensuelle':30, 'Désinfection des sacs':30};
+const FIXED_DAY_CYCLE_TYPES = {'Péremptions':30, 'Suivi hebdomadaire':7, 'Désinfection mensuelle':30, 'Désinfection des sacs':30, 'Lavage extérieur':7};
 // Libellés affichés de certains contrôles (2026-10-07) : « Désinfection mensuelle » garde
 // son nom interne (données existantes) mais désigne désormais la désinfection COMPLÈTE de
 // l'ambulance ; la désinfection des sacs est un contrôle séparé, avec sa propre date.
@@ -2869,7 +2869,8 @@ function echeanceCompute(type, dateDernier, storedProchain){
   }
   // Suivi hebdomadaire du véhicule (niveaux, km, nettoyage) : cycle fixe de 7 jours
   // après le dernier contrôle, alerte dès la veille de l'échéance.
-  if(type === 'Suivi hebdomadaire'){
+  // Lavage extérieur (03.12.2026, demande du propriétaire) : même rythme hebdomadaire.
+  if(type === 'Suivi hebdomadaire' || type === 'Lavage extérieur'){
     const prochain = plusJoursISO(dateDernier, 7);
     if(!prochain) return {prochain:null, level:'grey', label:'—'};
     const d = daysBetween(todayISO(), prochain);
@@ -5496,9 +5497,9 @@ function boardCentraleCard(v){
   const kmPlaceholder = kmInfo ? `Km (dernier : ${Number(kmInfo.km).toLocaleString('fr-CH')})` : 'Km relevé';
   // Désinfection complète de l'ambulance et désinfection des sacs : deux contrôles
   // séparés (2026-10-07), chacun avec sa date, ses initiales et son bouton « Fait ».
-  const desinfBloc = (type, icone, titre, caseTxt) => {
+  const desinfBloc = (type, icone, titre, caseTxt, jamaisTxt) => {
     const s = equipementSuiviInfo(v, type);
-    const dateTxt = s.eq && s.eq.date_dernier ? fmtDate(s.eq.date_dernier) : 'jamais faite';
+    const dateTxt = s.eq && s.eq.date_dernier ? fmtDate(s.eq.date_dernier) : (jamaisTxt || 'jamais faite');
     const parTxt = s.eq && s.eq.verifie_par ? ` (${escapeHtml(s.eq.verifie_par)})` : '';
     const badgeTxt = s.status.level==='grey' ? '—' : (s.status.level==='green' ? 'OK' : s.status.label);
     return `
@@ -5591,6 +5592,7 @@ function boardCentraleCard(v){
     </div>
     ${desinfBloc('Désinfection mensuelle', '🧽', 'Désinfection complète', 'Désinfection complète de l\'ambulance effectuée')}
     ${desinfBloc('Désinfection des sacs', '🎒', 'Désinfection des sacs', 'Désinfection des sacs effectuée')}
+    ${desinfBloc('Lavage extérieur', '🚿', 'Lavage extérieur', 'Lavage extérieur effectué', 'jamais fait')}
     ${(()=>{
       const r = boardMaterielResume(v.nom);
       const ouvert = materielCartesOuvertes.has(v.nom);
@@ -6677,7 +6679,7 @@ document.getElementById('btnBoardModeTableau').onclick = () => {
 // signalétique, indépendante du véhicule sur lequel il se trouve à un instant donné
 // (voir state.materiel_assets / onglet "Fiches matériel"). Ne restent ici que les
 // contrôles réellement propres au véhicule lui-même.
-const EQUIPEMENT_TYPES = ['Péremptions','Suivi hebdomadaire','Désinfection mensuelle','Désinfection des sacs'];
+const EQUIPEMENT_TYPES = ['Péremptions','Suivi hebdomadaire','Désinfection mensuelle','Désinfection des sacs','Lavage extérieur'];
 // Équipements dont l'absence ou la panne peut empêcher le véhicule de partir en
 // intervention. Sert à proposer une gravité par défaut sur les fiches Matériel médical
 // (voir materielGraviteDefault) et, quand la gravité retenue est "Bloquant", à
@@ -7022,7 +7024,7 @@ function renderMeqGrid(){
     </td></tr>` : ''}`;
   }).join('');
   document.getElementById('meqGrid').innerHTML = list.length ? `<div class="meq-scroll"><table class="meq-table">
-    <thead><tr><th>Ambulance</th>${EQUIPEMENT_TYPES.map(t=>`<th>${escapeHtml(({'Péremptions':'Péremptions','Suivi hebdomadaire':'Suivi hebdo','Désinfection mensuelle':'Désinf. complète','Désinfection des sacs':'Désinf. sacs'})[t] || equipementLibelle(t))}</th>`).join('')}<th>Matériel embarqué</th><th></th></tr></thead>
+    <thead><tr><th>Ambulance</th>${EQUIPEMENT_TYPES.map(t=>`<th>${escapeHtml(({'Péremptions':'Péremptions','Suivi hebdomadaire':'Suivi hebdo','Désinfection mensuelle':'Désinf. complète','Désinfection des sacs':'Désinf. sacs','Lavage extérieur':'Lavage ext.'})[t] || equipementLibelle(t))}</th>`).join('')}<th>Matériel embarqué</th><th></th></tr></thead>
     <tbody>${lignes}</tbody></table></div>
     <div class="meq-legende"><span><span class="meq-dot green"></span>à jour</span><span><span class="meq-dot orange"></span>bientôt</span><span><span class="meq-dot red"></span>en retard</span><span><span class="meq-dot grey"></span>jamais fait</span><span class="meq-par">Survoler une case pour le détail ; dates = dernier contrôle.</span></div>` : '';
 }
@@ -13978,7 +13980,7 @@ async function init(){
 const AIDE_GUIDE = [
   {id:'profils', titre:'Les quatre profils', html:`<p>Chacun voit l'application selon son profil : plus le profil est élevé, plus il donne de possibilités.</p>
     <table><tr><th>Profil</th><th>Accès</th><th>Ce qu'on voit</th><th>Ce qu'on peut faire</th></tr>
-    <tr><td>Borne (écran en centrale)</td><td>État de base, sans code</td><td>État de la flotte, Carrosserie, Aide</td><td>Consulter ; valider péremptions, suivi hebdomadaire et désinfection ; changer le scope ou la centrale</td></tr>
+    <tr><td>Borne (écran en centrale)</td><td>État de base, sans code</td><td>État de la flotte, Carrosserie, Aide</td><td>Consulter ; valider péremptions, suivi hebdomadaire, désinfection et lavage ; changer le scope ou la centrale</td></tr>
     <tr><td>Collaborateur</td><td>« Mode collaborateur », sans code</td><td>En plus : Contrôles & matériel, Signalements véhicules</td><td>Signaler une panne, un incident matériel, un sinistre, un impact carrosserie</td></tr>
     <tr><td>Direction / direction opérationnelle</td><td>« Accès direction… », code + signataire</td><td>Tous les onglets sauf Réglages</td><td>Comme la gestion ; la direction opérationnelle consulte les factures sans les modifier</td></tr>
     <tr><td>Gestion</td><td>« Mode gestion », code</td><td>Tous les onglets</td><td>Tout, y compris les Réglages</td></tr></table>`},
@@ -13995,7 +13997,7 @@ const AIDE_GUIDE = [
     <tr><td>Orange — Disponible avec restriction</td><td>Peut partir, avec une limite</td><td>Relèves uniquement, équipement « Impactant », indisponibilité prévue demain</td></tr>
     <tr><td>Rouge — Indisponible</td><td>Ne doit pas partir</td><td>Sinistre non roulant, panne « Bloquant », garage du jour, prêt en cours</td></tr></table>
     <p><b>Bandes</b> en haut d'un pictogramme : intervention prévue dans les 7 jours, étape d'un dossier travaux, péremption proche ou dépassée, relèves uniquement.</p>
-    <p><b>Toucher une ambulance</b> ouvre sa fiche : péremptions (2 équipiers différents, orange 3 jours avant, rouge le jour venu), suivi hebdomadaire (niveaux, km, initiales), désinfection complète et désinfection des sacs (deux contrôles séparés, chacun sa case, ses initiales et son « Fait »), matériel embarqué (ligne « 🩺 Matériel embarqué » avec 3 pastilles vert / orange / rouge ; « Afficher » montre une icône par appareil : chiffre 1/2 pour radios et téléphones, tablette 144 en rouge, Attrib en bleu, « ! » = panne en cours, grisé = non affecté), centrale, incidents en cours.</p>`},
+    <p><b>Toucher une ambulance</b> ouvre sa fiche : péremptions (2 équipiers différents, orange 3 jours avant, rouge le jour venu), suivi hebdomadaire (niveaux, km, initiales), désinfection complète, désinfection des sacs et lavage extérieur (contrôles séparés, chacun sa case, ses initiales et son « Fait »), matériel embarqué (ligne « 🩺 Matériel embarqué » avec 3 pastilles vert / orange / rouge ; « Afficher » montre une icône par appareil : chiffre 1/2 pour radios et téléphones, tablette 144 en rouge, Attrib en bleu, « ! » = panne en cours, grisé = non affecté), centrale, incidents en cours.</p>`},
   {id:'signaler', titre:'Signaler un problème (collaborateurs)', html:`<p>Passez en « Mode collaborateur », puis choisissez le bon formulaire. Le responsable de flotte reçoit une alerte immédiatement.</p>
     <table><tr><th>Situation</th><th>Où</th><th>Bouton</th></tr>
     <tr><td>Panne ou problème du véhicule</td><td>Signalements véhicules</td><td>Panne / problème véhicule</td></tr>
@@ -14037,6 +14039,7 @@ const AIDE_FICHES = [
   {titre:'Bandes sur les pictogrammes', q:['bande attention','bandeau sur l ambulance','pieces en commande'], mots:'bande bandeau attention etape pictogramme peremption proche depassee', r:'Les bandes précisent une raison sans changer la couleur : intervention prévue dans les 7 jours (« Attention – date »), étape d\'un dossier travaux, péremption proche ou dépassée, relèves uniquement.', vue:'board', guide:'flotte'},
   {titre:'Valider les péremptions', q:['comment valider les peremptions','controle peremption','initiales peremption refusees'], mots:'peremption medicament controle mensuel valider fait initiale equipier deux', r:'Touchez l\'ambulance, partie Péremptions : choisissez les initiales des <b>2 équipiers (deux personnes différentes)</b>, puis « Fait ». Alerte orange 3 jours avant l\'échéance, rouge le jour venu.', vue:'board', guide:'flotte'},
   {titre:'Suivi hebdomadaire', q:['suivi hebdo','niveaux','releve kilometrique'], mots:'suivi hebdomadaire niveau huile liquide kilometrage km releve semaine', r:'À faire <b>chaque semaine</b> (orange la veille, rouge au 7e jour). Touchez l\'ambulance : cochez « Niveaux contrôlés », indiquez le kilométrage et vos initiales, puis « Fait ». Un niveau est bas ? Cochez le liquide dans « Liquide(s) à ajouter » : une alerte orange « 💧 À ajouter » reste sur l\'ambulance jusqu\'à ce que quelqu\'un l\'ajoute, choisisse ses initiales (Équipier) et clique « ✅ Ajouté ».', vue:'board', guide:'flotte'},
+  {titre:'Lavage extérieur', q:['lavage','lavage exterieur','laver l ambulance','nettoyage exterieur'], mots:'lavage laver exterieur nettoyage carrosserie propre semaine hebdomadaire', r:'À faire <b>chaque semaine</b> (orange la veille, rouge au 7e jour). Touchez l\'ambulance : dans « 🚿 Lavage extérieur », cochez la case, choisissez vos initiales, puis « Fait ». La date du lavage peut être changée si vous le validez plus tard.', vue:'board', guide:'flotte'},
   {titre:'Désinfection', q:['desinfection','valider desinfection','desinfection des sacs','desinfection complete'], mots:'desinfection mensuelle complete sac sacs nettoyage ambulance', r:'Touchez l\'ambulance : la désinfection complète et la désinfection des sacs sont deux contrôles séparés, chacun avec sa propre date. Pour celui que vous avez fait : cochez sa case, vos initiales, puis « Fait ».', vue:'board', guide:'flotte'},
   {titre:'Icônes du matériel', q:['que signifie le point d exclamation','icone grisee','chiffre 1 2 sur la radio','tablette rouge bleue'], mots:'icone pastille point exclamation grise chiffre materiel affecte tablette 144 attrib', r:'Une icône par appareil. Pastille = état du contrôle ; <b>« ! »</b> = panne en cours ; <b>grisé</b> = aucun appareil affecté ; chiffre <b>1/2</b> = radio ou téléphone n° 1 ou 2 ; tablette <b>144 en rouge</b>, <b>Attrib en bleu</b>.', vue:'board', guide:'flotte'},
   {titre:'Radios, téléphones, tablettes', q:['controle radio','date de controle telephone','tablette controle periodique'], mots:'radio polycom telephone tablette controle periodique date remplacement', r:'Pas de contrôle périodique : en cas de panne, l\'appareil est remplacé par un appareil de réserve pendant la réparation. Ils restent verts tant qu\'aucune panne n\'est ouverte.', guide:'flotte'},
@@ -14071,7 +14074,7 @@ const AIDE_FICHES = [
   {titre:'Prendre une photo', q:['prendre une photo','ajouter une photo','appareil photo','joindre une photo','camera'], mots:'photo photos appareil camera prendre joindre image signalement sinistre impact tablette', r:'Dans chaque déclaration (signalement véhicule, incident matériel, sinistre, impact carrosserie), le bouton <b>« 📷 Prendre une photo »</b> ouvre directement l\'appareil photo de la tablette ou du téléphone. Vous pouvez en prendre plusieurs ; chacune s\'ajoute à la liste (✕ pour en retirer une). Sur un PC, le bouton ouvre le choix d\'un fichier.', guide:'signaler'},
   {titre:'Accident de circulation et constat amiable', q:['j ai eu un accident','que faire en cas d accident','accrochage avec l ambulance','remplir un constat','constat amiable','procedure accident'], mots:'accident accrochage collision choc constat amiable procedure tiers blesse degats casu cecal bra ambulog carte visite assurance zurich', r:'Onglet <b>⚠️ Procédure accident</b> : répondez aux questions (en ou hors intervention, tiers, blessés, dégâts) et suivez les consignes affichées, en cochant au fur et à mesure. Plus bas : ce qu\'il faut écrire sur le <b>constat amiable</b> (choisissez l\'ambulance : plaque et assurance s\'affichent), les procédures d\'origine et le modèle de constat annoté. Bouton « Déclarer le sinistre dans le logiciel » pour joindre ensuite la photo du constat signé. Gestion : « Remplacer le document » sous chaque document (PDF ou image).', vue:'accident'},
   {titre:'Brancard et système de chargement', q:['numero de serie brancard','power pro','power load','systeme de chargement','deplacer un brancard'], mots:'brancard stryker power pro load chargement levage fixe electrique numero serie systeme', r:'Un brancard Stryker = deux fiches matériel : le <b>Brancard</b> électrique (Power-PRO), qui peut changer d\'ambulance (glisser son icône sur l\'État de la flotte), et le <b>Système de chargement</b> (Power-LOAD), fixé dans l\'ambulance, qui reste avec le véhicule. Chacun a son numéro de série et sa date de révision, à refaire tous les 2 ans : Parc matériel → la fiche → ✏️ Modifier.', vue:'materiel-fiches'},
-  {titre:'Contrôles et matériel d\'une ambulance', q:['ou voir les controles d une ambulance','materiel d une ambulance','date de revision du scope','onglet materiel medical'], mots:'controle controles materiel embarque medical fiche revision scope brancard aspiration chaise extincteur peremption desinfection suivi ambulance', r:'Onglet <b>Contrôles & matériel</b> (anciennement « Matériel médical ») : un tableau, une ligne par ambulance : une pastille de couleur et la date du dernier contrôle (péremptions, suivi hebdomadaire, désinfection complète, désinfection des sacs), puis le matériel embarqué en 3 pastilles (vert, orange, rouge). Survolez une case pour le détail ; « Détail » ouvre la liste des contrôles et des appareils (un clic ouvre la fiche de l\'appareil, ✏️ corrige les dates des contrôles).', vue:'materiel'},
+  {titre:'Contrôles et matériel d\'une ambulance', q:['ou voir les controles d une ambulance','materiel d une ambulance','date de revision du scope','onglet materiel medical'], mots:'controle controles materiel embarque medical fiche revision scope brancard aspiration chaise extincteur peremption desinfection suivi ambulance', r:'Onglet <b>Contrôles & matériel</b> (anciennement « Matériel médical ») : un tableau, une ligne par ambulance : une pastille de couleur et la date du dernier contrôle (péremptions, suivi hebdomadaire, désinfection complète, désinfection des sacs, lavage extérieur), puis le matériel embarqué en 3 pastilles (vert, orange, rouge). Survolez une case pour le détail ; « Détail » ouvre la liste des contrôles et des appareils (un clic ouvre la fiche de l\'appareil, ✏️ corrige les dates des contrôles).', vue:'materiel'},
   {titre:'Corriger ou supprimer un relevé km', q:['erreur de kilometrage','corriger un releve km','supprimer un releve','mauvais km','ajouter un releve km'], mots:'kilometrage km releve releves erreur faute corriger supprimer effacer modifier ajouter compteur', r:'Mode gestion, onglet <b>Carnet d\'entretien</b>, ambulance concernée, partie « Suivi des niveaux et relevés km » : ✏️ sur la ligne pour corriger la date, le km ou les initiales, ou « 🗑️ Supprimer ce relevé ». « + Ajouter un relevé km » saisit un relevé seul (ex. relevé général). Le kilométrage de l\'ambulance est recalculé automatiquement à partir du relevé le plus récent.', vue:'carnet'},
   {titre:'Proposer une amélioration', q:['j ai une idee','proposer une amelioration','suggestion','il manque quelque chose','ce serait pratique'], mots:'idee proposition proposer amelioration ameliorer suggestion suggerer manque pratique evolution remarque', r:'Onglet <b>Aide</b>, partie « 💡 Proposer une amélioration » : votre nom, la partie du logiciel concernée, votre idée, puis « Envoyer la proposition ». Le responsable de flotte la reçoit aussitôt et la suit (à l\'étude, retenue, réalisée…).', vue:'aide'},
   {titre:'Nouvelle version du logiciel', q:['nouvelle version disponible','mettre a jour le logiciel','bandeau mettre a jour','comment avoir la derniere version'], mots:'version mise jour mettre actualiser bandeau correction recharger', r:'Quand une correction est publiée, un bandeau « Nouvelle version disponible » apparaît en bas de l\'écran. Cliquez sur « Mettre à jour » : la page se recharge, vos données ne changent pas. Si une fenêtre est ouverte, terminez-la d\'abord. Les bornes se mettent à jour seules quand personne ne les utilise.', guide:'ouvrir'},
@@ -14395,7 +14398,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261203-103810';
+const VERSION_LOGICIEL = '20261203-122004';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
