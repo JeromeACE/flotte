@@ -382,6 +382,26 @@ table tr:hover td{background:#fafbfc;}
 .be-grille.be-avec-info .be-droite{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;flex:0 0 var(--be-info-l,320px);}
 .be-grille.be-avec-info .be-droite-haut{display:flex;gap:10px;flex:0 0 auto;min-height:96px;}
 .be-grille.be-avec-info .be-droite-haut .be-zone{flex:1 1 0;min-width:0;}
+.pg-case{background:#eff6ff;border:3px solid #2563eb;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;}
+.pg-titre{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:#1e3a8a;font-size:clamp(14px,1.2vw,17px);}
+.pg-gerer{all:unset;cursor:pointer;margin-left:auto;font-size:12px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:7px;padding:2px 8px;}
+.pg-ligne{display:flex;align-items:baseline;gap:2px 8px;flex-wrap:wrap;background:#fff;border:1px solid #bfdbfe;border-radius:9px;padding:6px 10px;}
+.pg-ligne.pg-auj{border:2px solid #2563eb;}
+.pg-quand{font-weight:800;color:#1e3a8a;font-size:12.5px;flex-basis:100%;display:flex;gap:6px;align-items:baseline;line-height:1.15;}
+.pg-quand small{font-weight:600;color:#64748b;font-size:11.5px;}
+.pg-nom{font-weight:800;font-size:clamp(15px,1.3vw,19px);color:#0f172a;}
+.pg-nom.pg-rien{font-weight:600;font-size:13px;color:#64748b;}
+.pg-service{font-size:12px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:6px;padding:1px 7px;}
+.pg-remarque{flex-basis:100%;font-size:12px;color:#475569;}
+.pg-alerte{font-size:12.5px;color:#9a3412;background:#fff7ed;border:1px dashed #f59e0b;border-radius:8px;padding:5px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.pg-moi-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#1d4ed8;color:#fff;padding:8px 18px;font-weight:700;font-size:14px;}
+.pg-moi-bar button{all:unset;cursor:pointer;margin-left:auto;opacity:.85;padding:2px 8px;}
+#pgTable table{width:100%;border-collapse:collapse;font-size:13px;}
+#pgTable th{text-align:left;font-size:12px;color:var(--grey);padding:4px;}
+#pgTable td{padding:3px 4px;border-top:1px solid var(--border);}
+#pgTable input{width:100%;box-sizing:border-box;padding:4px 6px;border:1px solid var(--border);border-radius:6px;font:inherit;}
+#pgTable .pg-jour{color:var(--grey);font-size:12px;white-space:nowrap;}
+.be-pg{flex:0 0 auto;}
 .info-case{background:#fff7ed;border:3px solid #f59e0b;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:10px;}
 .be-infos{flex:1;min-height:0;overflow:auto;}
 .info-case-titre{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:#9a3412;font-size:clamp(15px,1.3vw,19px);}
@@ -835,6 +855,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 </nav>
 <!-- Alerte permanente (gestion/direction) : signalements et sinistres pas encore pris en compte, visible sur toutes les pages -->
 <div id="gestionPendingBar" class="gestion-pending-bar hidden" role="alert"></div>
+<div id="pgMoiBar" class="pg-moi-bar hidden" role="status"></div>
 
 <main>
 
@@ -1975,6 +1996,23 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 <!-- 30.11.2026 : remplacement d'un appareil en panne par un appareil de réserve, par un
      collaborateur ou une borne, après le signalement (fiche de l'appareil, encadré
      « Panne en cours »). Voir ouvrirRemplacementReserve / confirmerRemplacementReserve. -->
+<div class="modal-bg" id="modalPlanningGrangettes"><div class="modal" style="max-width:780px;">
+  <h3>📅 Planning de récupération — ambulance des Grangettes</h3>
+  <div style="font-size:13px;color:#374151;margin:-4px 0 10px;">Importez le PDF reçu chaque mois : le logiciel lit les jours et les collaborateurs désignés. Vérifiez, corrigez si besoin (échange entre collaborateurs…), puis « Enregistrer ». Les bornes affichent chaque jour la personne désignée aujourd'hui et demain ; la personne désignée le voit aussi quand elle se connecte avec son compte.</div>
+  <div class="toolbar">
+    <label class="btn btn-primary" style="cursor:pointer;">📄 Importer le PDF du mois<input type="file" accept="application/pdf,.pdf" id="fPgPdf" class="hidden"></label>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;">Mois <select id="fPgMois"></select></label>
+    <button type="button" class="btn btn-outline" id="btnPgAjoutLigne">+ Ajouter un jour</button>
+  </div>
+  <div id="pgEtat" style="font-size:13px;margin-bottom:8px;"></div>
+  <div id="pgTable" style="max-height:52vh;overflow:auto;"></div>
+  <datalist id="pgNoms"></datalist>
+  <div class="modal-actions">
+    <button type="button" class="btn btn-outline" onclick="closeModal('modalPlanningGrangettes')">Fermer</button>
+    <button type="button" class="btn btn-outline" id="btnPgSupprMois" style="color:var(--red);">Supprimer ce mois</button>
+    <button type="button" class="btn btn-primary" id="btnPgEnregistrer">Enregistrer</button>
+  </div>
+</div></div>
 <div class="modal-bg" id="modalRemplacerReserve"><div class="modal">
   <h3 id="rrTitre">🔄 Remplacer par un appareil de réserve</h3>
   <div id="rrInfo" style="font-size:13.5px;color:#374151;margin:-4px 0 10px;"></div>
@@ -4241,7 +4279,7 @@ const JM_CHAMPS = {
   date_facture:'Date de facture', statut:'Statut', sinistre_statut:'Statut', roulant:'Peut rouler',
   immobilise:'Immobilisé', vehicule_actuel:'Rattachement', date_dernier:'Dernier contrôle',
   date_prochain:'Prochain contrôle', numero_serie:'N° de série', cadre_garde_accord:'Accord du cadre',
-  cadres_garde:'Cadres de garde', procedures_docs:'Documents procédure accident', adminPinHash:'Code gestion', bornePinHash:'Code borne',
+  cadres_garde:'Cadres de garde', planning_grangettes:'Planning récupération Grangettes', procedures_docs:'Documents procédure accident', adminPinHash:'Code gestion', bornePinHash:'Code borne',
   directionPinHash:'Code direction', directionOpPinHash:'Code direction opérationnelle'
 };
 let jmLignes = [];
@@ -4666,6 +4704,7 @@ document.querySelectorAll('nav.tabs button').forEach(btn=>{
    ============================================================ */
 function renderAll(){
   appliquerCadres();
+  renderPlanningMoi();
   majBoutonsExport();
   renderDashboard();
   renderVehicules();
@@ -6372,6 +6411,210 @@ function boardTachesTactileHtml(){
   if(!taches.length) return '';
   return `<div class="board-tactile-col board-tactile-taches">${tachesBoutonHtml(taches)}</div>`;
 }
+/* Planning de récupération de l'ambulance des Grangettes (03.12.2026, demande du
+   propriétaire). Chaque mois, des collaborateurs sont désignés pour récupérer l'ambulance
+   des Grangettes ; la gestion importe le PDF reçu (lu ici avec pdf.js, comme les factures),
+   vérifie, enregistre. Réglage state.planning_grangettes (table reglages : lecture tous
+   comptes actifs, écriture gestion seule — aucune règle serveur ajoutée) :
+     {jours: {'AAAA-MM-JJ': {service, nom, remarque}}, mois: {'AAAA-MM': {le, par, fichier}}}
+   Affichage : case « 🚑 Récupération ambulance Grangettes » (aujourd'hui + demain) dans la
+   colonne de droite de la vue tactile et du plein écran, sur toutes les bornes ; bandeau
+   « Vous êtes désigné(e) » pour la personne connectée avec son compte (pgMoiBar). */
+const PG_GARDE_JOURS = 62;
+function pgPlanning(){ const p = state.planning_grangettes; return (p && typeof p === 'object') ? p : {jours:{}, mois:{}}; }
+function pgJour(iso){ const j = pgPlanning().jours || {}; return j[iso] || null; }
+function pgDecaler(iso, n){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return toISODate(d); }
+function pgJourCourt(iso){
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('fr-CH', {weekday:'short'}) + ' ' + iso.slice(8,10) + '.' + iso.slice(5,7);
+}
+function pgMoisLib(mois){
+  const d = new Date(mois + '-15T12:00:00');
+  const t = d.toLocaleDateString('fr-CH', {month:'long', year:'numeric'});
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function pgMoisAPreparer(){
+  // Gestion : prévenir quand le mois en cours, ou (dans les 7 derniers jours) le mois suivant, n'a aucun jour.
+  const auj = todayISO(), jours = pgPlanning().jours || {};
+  const aDesJours = m => Object.keys(jours).some(k=>k.slice(0,7) === m);
+  const out = [];
+  if(!aDesJours(auj.slice(0,7))) out.push(auj.slice(0,7));
+  const suivant = pgDecaler(auj.slice(0,7) + '-28', 7).slice(0,7);
+  if(pgDecaler(auj, 7).slice(0,7) === suivant && !aDesJours(suivant)) out.push(suivant);
+  return out;
+}
+function planningGrangettesHtml(){
+  const auj = todayISO(), dem = pgDecaler(auj, 1);
+  const a = pgJour(auj), b = pgJour(dem);
+  const manque = isGestion ? pgMoisAPreparer() : [];
+  if(!a && !b && !manque.length) return '';
+  const ligne = (lib, iso, x) => `<div class="pg-ligne${iso === auj ? ' pg-auj' : ''}"><span class="pg-quand">${lib}<small>${escapeHtml(pgJourCourt(iso))}</small></span>`
+    + (x ? `<span class="pg-nom">${escapeHtml(x.nom || '—')}</span>${x.service ? `<span class="pg-service">${escapeHtml(x.service)}</span>` : ''}${x.remarque ? `<span class="pg-remarque">${escapeHtml(x.remarque)}</span>` : ''}`
+         : '<span class="pg-nom pg-rien">pas de planning</span>') + '</div>';
+  const alerte = manque.length ? `<div class="pg-alerte">📅 Planning de ${manque.map(m=>escapeHtml(pgMoisLib(m))).join(' et de ')} à importer${isGestion ? ' <button type="button" class="btn btn-outline btn-sm" onclick="ouvrirPlanningGrangettes()">Importer</button>' : ''}</div>` : '';
+  return `<div class="pg-case"><div class="pg-titre">🚑 Récupération ambulance Grangettes${isGestion ? '<button type="button" class="pg-gerer" onclick="ouvrirPlanningGrangettes()">✏️ Planning</button>' : ''}</div>`
+    + ((a || b) ? ligne('Aujourd\'hui', auj, a) + ligne('Demain', dem, b) : '') + alerte + '</div>';
+}
+// Option du propriétaire : la personne désignée, connectée avec son propre compte, est prévenue.
+function pgNomCorrespond(nomPlanning, nomCompte){
+  const a = aideNorm(nomPlanning), b = aideNorm(nomCompte);
+  if(!a || !b) return false;
+  if(a === b) return true;
+  const ta = a.split(' '), tb = b.split(' ');
+  // « P. Guye-Bergeret » : initiale du prénom + nom
+  if(ta[0].length === 1) return tb.length >= 2 && tb[0][0] === ta[0] && tb.slice(1).join(' ') === ta.slice(1).join(' ');
+  // « Nom Prénom » au lieu de « Prénom Nom »
+  return ta.length === tb.length && [...ta].sort().join(' ') === [...tb].sort().join(' ');
+}
+function renderPlanningMoi(){
+  const bar = document.getElementById('pgMoiBar');
+  if(!bar) return;
+  const auj = todayISO(), dem = pgDecaler(auj, 1);
+  let masque = ''; try{ masque = localStorage.getItem('flotte_pg_masque_v1') || ''; }catch(e){}
+  const actif = modeComptes && profilNom && !['borne','sauvegarde'].includes(profilRole) && masque !== auj;
+  const items = actif ? [[auj, 'aujourd\'hui'], [dem, 'demain']].map(([iso, lib])=>{
+    const x = pgJour(iso);
+    return (x && pgNomCorrespond(x.nom, profilNom)) ? `<b>${lib}</b> (${escapeHtml(pgJourCourt(iso))}${x.service ? ', ' + escapeHtml(x.service) : ''})` : '';
+  }).filter(Boolean) : [];
+  if(!items.length){ bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+  bar.innerHTML = `<span>🚑 Vous êtes désigné(e) ${items.join(' et ')} pour récupérer l'ambulance des Grangettes.</span><button type="button" title="Masquer jusqu'à demain" onclick="try{localStorage.setItem('flotte_pg_masque_v1', todayISO())}catch(e){} renderPlanningMoi()">✕</button>`;
+  bar.classList.remove('hidden');
+}
+// Lecture du PDF : une ligne par date (jj.mm.aaaa), jour de la semaine ignoré, service
+// reconnu à sa forme (« J3 - Jour »), puis le nom, puis une éventuelle remarque.
+async function pgLirePdf(file){
+  if(!window.pdfjsLib) throw new Error('lecteur PDF non chargé');
+  const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer(), isEvalSupported: false}).promise;
+  const lignes = [];
+  for(let i = 1; i <= pdf.numPages; i++){
+    const tc = await (await pdf.getPage(i)).getTextContent();
+    const items = tc.items.map(it=>({x: it.transform[4], y: it.transform[5], s: String(it.str || '').trim()})).filter(it=>it.s).sort((a,b)=>b.y - a.y);
+    const rangs = [];
+    items.forEach(it=>{ const r = rangs.find(r=>Math.abs(r.y - it.y) <= 3); if(r) r.items.push(it); else rangs.push({y: it.y, items:[it]}); });
+    rangs.forEach(r=>{
+      const t = r.items.sort((a,b)=>a.x - b.x).map(it=>it.s);
+      const iD = t.findIndex(x=>/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(x));
+      if(iD < 0) return;
+      const [j, m, a] = t[iD].split('.');
+      const date = `${a}-${m.padStart(2,'0')}-${j.padStart(2,'0')}`;
+      if(isNaN(new Date(date + 'T12:00:00'))) return;
+      const reste = t.slice(iD + 1).filter(x=>!/^(lu|ma|me|je|ve|sa|di)\.?$/i.test(x));
+      const iS = reste.findIndex(x=>/^[A-Z]{1,3}\s?\d+\b/.test(x) || /-\s*(jour|nuit)\b/i.test(x));
+      let service = '';
+      if(iS >= 0){ service = reste[iS]; reste.splice(iS, 1); }
+      lignes.push({date, service, nom: reste[0] || '', remarque: reste.slice(1).join(' ')});
+    });
+  }
+  return lignes.sort((a,b)=>a.date.localeCompare(b.date));
+}
+let pgEdition = null;   // {mois, lignes:[{date, service, nom, remarque}], fichier}
+function pgLignesDuMois(mois){
+  const j = pgPlanning().jours || {};
+  return Object.keys(j).filter(k=>k.slice(0,7) === mois).sort().map(k=>Object.assign({date:k}, j[k]));
+}
+function pgRemplirMois(choisi){
+  const sel = document.getElementById('fPgMois');
+  const auj = todayISO();
+  const mois = new Set([auj.slice(0,7), pgDecaler(auj.slice(0,7) + '-28', 7).slice(0,7), ...Object.keys(pgPlanning().jours || {}).map(k=>k.slice(0,7))]);
+  if(choisi) mois.add(choisi);
+  sel.innerHTML = [...mois].sort().map(m=>`<option value="${m}">${escapeHtml(pgMoisLib(m))}${pgLignesDuMois(m).length ? '' : ' (vide)'}</option>`).join('');
+  sel.value = choisi || auj.slice(0,7);
+}
+function pgAfficherTable(){
+  const zone = document.getElementById('pgTable');
+  if(!pgEdition.lignes.length){ zone.innerHTML = '<div class="empty-state" style="padding:16px;">Aucun jour pour ce mois — importez le PDF ou ajoutez des jours.</div>'; return; }
+  zone.innerHTML = `<table><thead><tr><th style="width:150px;">Date</th><th style="width:60px;"></th><th style="width:120px;">Service</th><th>Collaborateur désigné</th><th>Remarque</th><th></th></tr></thead><tbody>`
+    + pgEdition.lignes.map((l, i)=>`<tr data-i="${i}"><td><input type="date" class="pg-d" value="${escapeHtml(l.date)}"></td><td class="pg-jour">${l.date ? escapeHtml(pgJourCourt(l.date).split(' ')[0]) : ''}</td>`
+      + `<td><input class="pg-s" value="${escapeHtml(l.service || '')}"></td><td><input class="pg-n" list="pgNoms" value="${escapeHtml(l.nom || '')}"></td>`
+      + `<td><input class="pg-r" value="${escapeHtml(l.remarque || '')}"></td><td><button type="button" class="btn btn-outline btn-sm" title="Retirer ce jour" onclick="pgRetirerLigne(${i})">🗑️</button></td></tr>`).join('')
+    + '</tbody></table>';
+}
+function pgLireTable(){
+  return [...document.querySelectorAll('#pgTable tbody tr')].map(tr=>({
+    date: tr.querySelector('.pg-d').value, service: tr.querySelector('.pg-s').value.trim(),
+    nom: tr.querySelector('.pg-n').value.trim(), remarque: tr.querySelector('.pg-r').value.trim()
+  }));
+}
+function pgRetirerLigne(i){ pgEdition.lignes = pgLireTable(); pgEdition.lignes.splice(i, 1); pgAfficherTable(); }
+function pgChargerMois(mois){
+  pgEdition = {mois, lignes: pgLignesDuMois(mois), fichier: ''};
+  const meta = (pgPlanning().mois || {})[mois];
+  document.getElementById('pgEtat').innerHTML = pgEdition.lignes.length
+    ? `${pgEdition.lignes.length} jour(s) enregistré(s)${meta && meta.le ? ' — importé le ' + escapeHtml(fmtDate(String(meta.le).slice(0,10))) + (meta.par ? ' par ' + escapeHtml(meta.par) : '') + (meta.fichier ? ' (« ' + escapeHtml(meta.fichier) + ' »)' : '') : ''}.`
+    : '';
+  pgAfficherTable();
+}
+function ouvrirPlanningGrangettes(){
+  if(!isGestion){ showToast('Le planning est géré par le responsable de flotte (mode gestion).'); return; }
+  document.getElementById('pgNoms').innerHTML = personnelSorted().map(p=>`<option value="${escapeHtml(personnelFullName(p))}">`).join('');
+  const auj = todayISO();
+  const mois = pgLignesDuMois(auj.slice(0,7)).length || !pgMoisAPreparer().length ? auj.slice(0,7) : pgMoisAPreparer()[0];
+  pgRemplirMois(mois);
+  pgChargerMois(mois);
+  openModal('modalPlanningGrangettes');
+}
+document.getElementById('fPgMois').onchange = e => pgChargerMois(e.target.value);
+document.getElementById('btnPgAjoutLigne').onclick = () => {
+  pgEdition.lignes = pgLireTable();
+  const der = pgEdition.lignes.map(l=>l.date).filter(Boolean).sort().pop();
+  const date = der ? pgDecaler(der, 1) : pgEdition.mois + '-01';
+  pgEdition.lignes.push({date: date.slice(0,7) === pgEdition.mois ? date : '', service:'', nom:'', remarque:''});
+  pgAfficherTable();
+};
+document.getElementById('fPgPdf').onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!f) return;
+  const etat = document.getElementById('pgEtat');
+  etat.textContent = 'Lecture du PDF…';
+  let lignes;
+  try{ lignes = await pgLirePdf(f); }
+  catch(err){ etat.innerHTML = '<span style="color:var(--red);">Impossible de lire ce PDF (' + escapeHtml(err.message || String(err)) + ').</span>'; return; }
+  if(!lignes.length){ etat.innerHTML = '<span style="color:var(--red);">Aucune date trouvée dans ce PDF : vérifiez qu\'il s\'agit bien du planning de récupération.</span>'; return; }
+  // Le mois du planning = celui qui a le plus de dates.
+  const compte = {}; lignes.forEach(l=>{ const m = l.date.slice(0,7); compte[m] = (compte[m]||0) + 1; });
+  const mois = Object.keys(compte).sort((a,b)=>compte[b] - compte[a])[0];
+  const horsMois = lignes.filter(l=>l.date.slice(0,7) !== mois).length;
+  pgRemplirMois(mois);
+  const existant = pgLignesDuMois(mois).length;
+  pgEdition = {mois, lignes: lignes.filter(l=>l.date.slice(0,7) === mois), fichier: f.name};
+  const sansNom = pgEdition.lignes.filter(l=>!l.nom).length;
+  etat.innerHTML = `<b>${pgEdition.lignes.length} jour(s) lu(s)</b> pour ${escapeHtml(pgMoisLib(mois))} dans « ${escapeHtml(f.name)} ». Vérifiez, puis « Enregistrer ».`
+    + (existant ? ` <span style="color:#b45309;">Le planning déjà enregistré pour ce mois (${existant} jours) sera remplacé.</span>` : '')
+    + (sansNom ? ` <span style="color:var(--red);">${sansNom} jour(s) sans nom à compléter.</span>` : '')
+    + (horsMois ? ` ${horsMois} date(s) d'un autre mois ignorée(s).` : '');
+  pgAfficherTable();
+};
+document.getElementById('btnPgEnregistrer').onclick = async () => {
+  if(!isGestion) return;
+  const lignes = pgLireTable().filter(l=>l.date || l.nom || l.service || l.remarque);
+  const vues = new Set();
+  for(const l of lignes){
+    if(!l.date || l.date.slice(0,7) !== pgEdition.mois){ showToast('Chaque jour doit avoir une date de ' + pgMoisLib(pgEdition.mois) + '.'); return; }
+    if(vues.has(l.date)){ showToast('Le ' + fmtDate(l.date) + ' apparaît deux fois : gardez une seule ligne par jour.'); return; }
+    if(!l.nom){ showToast('Indiquez le collaborateur désigné pour le ' + fmtDate(l.date) + '.'); return; }
+    vues.add(l.date);
+  }
+  const ancien = pgPlanning(), limite = pgDecaler(todayISO(), -PG_GARDE_JOURS);
+  const jours = {};
+  Object.entries(ancien.jours || {}).forEach(([k, v])=>{ if(k.slice(0,7) !== pgEdition.mois && k >= limite) jours[k] = v; });
+  lignes.forEach(l=>{ jours[l.date] = {service: l.service, nom: l.nom, remarque: l.remarque}; });
+  const mois = {};
+  Object.entries(ancien.mois || {}).forEach(([k, v])=>{ if(k !== pgEdition.mois && Object.keys(jours).some(d=>d.slice(0,7) === k)) mois[k] = v; });
+  if(lignes.length) mois[pgEdition.mois] = {le: new Date().toISOString(), par: profilNom || 'Gestion', fichier: pgEdition.fichier || ((ancien.mois || {})[pgEdition.mois] || {}).fichier || ''};
+  state.planning_grangettes = {jours, mois};
+  renderAll();
+  await pushState();
+  showToast(lignes.length ? `Planning de ${pgMoisLib(pgEdition.mois)} enregistré (${lignes.length} jours).` : `Planning de ${pgMoisLib(pgEdition.mois)} vidé.`);
+  pgRemplirMois(pgEdition.mois);
+  pgChargerMois(pgEdition.mois);
+};
+document.getElementById('btnPgSupprMois').onclick = () => {
+  if(!pgLignesDuMois(pgEdition.mois).length && !pgEdition.lignes.length) return;
+  if(!confirm('Retirer tout le planning de ' + pgMoisLib(pgEdition.mois) + ' ?\nIl n\'apparaîtra plus sur les bornes (il suffit de réimporter le PDF pour le remettre).')) return;
+  pgEdition.lignes = []; pgAfficherTable();
+  document.getElementById('btnPgEnregistrer').click();
+};
 function boardInfoTactileHtml(){
   const msgs = activeBoardMessages();
   const canManage = isGestion || isDirection || isDirectionOp;
@@ -6565,9 +6808,11 @@ function renderBoardEcran(){
   // case « Tâches en retard » (rappel, 03.12.2026).
   const taches = tachesEnRetard();
   const tachesCol = taches.length > 0;
-  grille.classList.toggle('be-avec-info', msgs.length>0 || !!tachesCol);
+  const pgHtml = planningGrangettesHtml();
+  grille.classList.toggle('be-avec-info', msgs.length>0 || !!tachesCol || !!pgHtml);
   grille.innerHTML = groupes.filter(g=>g.zone==='centrale').map(zoneHtml).join('')
     + `<div class="be-droite"><div class="be-droite-haut">${groupes.filter(g=>g.zone!=='centrale').map(zoneHtml).join('')}</div>`
+    + (pgHtml ? `<div class="be-pg">${pgHtml}</div>` : '')
     + (msgs.length ? `<div class="be-infos info-case">${infoCaseTitreHtml(msgs)}${infoCaseMessagesHtml(msgs)}</div>` : '')
     + (tachesCol ? `<div class="be-taches">${tachesBoutonHtml(taches)}</div>` : '') + `</div>`;
   wireBeGlisser();
@@ -7011,7 +7256,7 @@ function renderBoardTactile(){
   `;
   }).join('');
   const cote = document.getElementById('boardTactileCote');
-  if(cote) cote.innerHTML = boardInfoTactileHtml() + boardTachesTactileHtml();
+  if(cote) cote.innerHTML = planningGrangettesHtml() + boardInfoTactileHtml() + boardTachesTactileHtml();
   wireBoardTactileDrag();
   // La fiche ouverte par-dessus (beDetail) est tenue à jour par renderBoardEcran.
 }
@@ -14509,6 +14754,7 @@ const AIDE_FICHES = [
   {titre:'Journal des modifications', q:['qui a modifie','qui a supprime','historique des modifications','voir les changements'], mots:'journal historique modification modifie supprime qui trace changement avant apres audit', r:'<b>Réglages</b> → « Journal des modifications » (compte de gestion uniquement) : chaque enregistrement est noté par le serveur — date, personne, partie du logiciel, fiche, et pour une modification l\'ancienne valeur (en rouge) et la nouvelle (en vert). Filtres par période, personne, partie et ambulance. Le journal ne peut être ni modifié ni effacé depuis le logiciel. Au-dessus du journal, « 🛡️ Contrôle des champs » liste les modifications d\'un collaborateur ou d\'une borne qui touchaient un champ qui ne les concerne pas (ex. immatriculation, coût) : notées seulement pendant la période d\'observation, refusées ensuite.', vue:'reglages', guide:'profils'},
   {titre:'Corbeille (récupérer une fiche supprimée)', q:['recuperer une fiche supprimee','annuler une suppression','supprime par erreur','corbeille','restaurer'], mots:'corbeille restaurer recuperer supprime suppression erreur annuler effacer', r:'Une fiche supprimée (intervention, facture, sinistre, prêt, véhicule, appareil, panne, photo de carrosserie, relevé km, prestataire, collaborateur, message, proposition) n\'est pas perdue tout de suite : le serveur la garde <b>30 jours</b> avec ses documents. Compte de gestion : <b>Réglages</b> → « 🗑️ Corbeille (30 jours) » → « ♻️ Restaurer » remet la fiche à sa place. Les liens retirés au moment de la suppression (par exemple des factures détachées d\'une intervention) ne sont pas rétablis automatiquement : les refaire depuis la fiche. Après 30 jours, la fiche et ses fichiers sont effacés pour de bon. Une photo retirée d\'une fiche qui, elle, reste en place n\'est pas concernée.', vue:'reglages', guide:'profils'},
   {titre:'Tâches en retard (rappel)', q:['taches en retard','rappel lavage','quelles ambulances sont en retard','a faire aujourd hui'], mots:'tache retard rappel lavage desinfection suivi hebdo faire aujourd bouton', r:'Sur l\'<b>État de la flotte</b> (plein écran et vue tactile), le bouton rouge « ⏰ n tâches en retard » s\'ouvre d\'un toucher : il liste, tâche par tâche (suivi hebdo, désinfection complète, désinfection des sacs, lavage extérieur), les ambulances en centrale dont le contrôle est en retard ou n\'a jamais été fait, avec le nombre de jours de retard ; un second toucher le replie. Les péremptions n\'y figurent pas : elles restent signalées sur la carte de l\'ambulance (« Péremption dépassée »). Toucher une ambulance ouvre sa fiche : cocher la case, choisir ses initiales, « ✅ Fait » — elle disparaît alors de la liste. Les ambulances au garage ou en prêt ne sont pas comptées. Quand tout est à jour, le bouton disparaît.', vue:'board', guide:'ouvrir'},
+  {titre:'Récupération de l\'ambulance des Grangettes', q:['qui recupere l ambulance des grangettes','planning grangettes','importer le planning','suis je designe'], mots:'recuperation recuperer grangettes planning designe collaborateur pdf importer mois borne', r:'Chaque jour, la case bleue « 🚑 Récupération ambulance Grangettes » de l\'<b>État de la flotte</b> (vue tactile et plein écran, sur toutes les bornes) indique le collaborateur désigné aujourd\'hui et demain, avec son service. Si vous êtes connecté avec votre propre compte et que vous êtes désigné, un bandeau bleu vous le rappelle en haut de l\'écran (✕ = masquer jusqu\'au lendemain). <b>Gestion</b> : « ✏️ Planning » dans la case (ou « Importer » quand le mois manque) → « 📄 Importer le PDF du mois » : le logiciel lit les jours et les noms ; vérifiez, corrigez si besoin (échange entre collaborateurs), puis « Enregistrer ». Un mois réimporté remplace l\'ancien. Les plannings de plus de 2 mois sont effacés automatiquement.', vue:'board', guide:'ouvrir'},
   {titre:'Exporter vers Excel', q:['exporter excel','tableau excel','telecharger la liste','export'], mots:'excel export exporter telecharger tableau liste feuille fichier xlsx direction couts', r:'Gestion et direction : bouton « 📥 Excel » dans les onglets Signalements véhicules (travaux), Sinistres, Prêts, Véhicules & échéances, Factures, Prestataires, Pannes & réparations, Parc matériel et Carnet (relevés km) : un fichier Excel avec toutes les fiches de l\'onglet (archivées comprises, sans tenir compte des filtres affichés), dates et montants utilisables (tri, filtres, sommes). Sur le <b>Tableau de bord</b>, « 📥 Tout exporter vers Excel » : un seul fichier avec une feuille par partie, plus une feuille « Coûts (factures) » par ambulance et par année. Le fichier est fabriqué sur votre poste : rien n\'est envoyé ailleurs. Il contient des données personnelles : à garder dans l\'entreprise.', vue:'dashboard', guide:'profils'},
   {titre:'Installer une borne en centrale', q:['installer la borne','verrouiller l ecran en centrale','deverrouiller la borne','code borne'], mots:'installer verrouiller deverrouiller borne code ecran centrale poste', r:'Mode gestion → <b>Réglages</b> → « Borne en centrale » : définissez le code borne, puis, <b>sur le poste de la centrale</b>, « Verrouiller ce poste en borne ». Le poste reste en affichage borne (gestion et direction masquées), même après redémarrage ; le mode collaborateur revient seul en borne après 3 minutes sans activité. Pour déverrouiller : bouton « 🔒 Borne », puis le code borne ou le code gestion.', vue:'reglages', guide:'ouvrir'},
   {titre:'Tablette d\'une ambulance', q:['tablette ambulance','ma tablette','voir toute la flotte'], mots:'tablette ambulance fiche flotte retour', r:'Une tablette rattachée à une ambulance (compte « tablette-ace705… », créé dans Réglages → Comptes utilisateurs → Accès techniques) ouvre directement la fiche de SON ambulance dans l\'État de la flotte. « 🚑 Voir toute la flotte » montre toutes les ambulances ; toucher une ambulance ouvre sa fiche par-dessus. Le même choix vaut pour les autres onglets : Carrosserie, Contrôles & matériel et Signalements véhicules (en mode collaborateur) ne montrent que son ambulance (toutes en mode « toute la flotte »), les formulaires de signalement la choisissent d\'office, et la Procédure accident la choisit pour le constat. « ↩ Retour » revient à la fiche de l\'ambulance, et la tablette y revient toute seule après 3 minutes sans utilisation.', vue:'board', guide:'ouvrir'},
@@ -14827,7 +15073,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261203-180253';
+const VERSION_LOGICIEL = '20261203-182021';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
