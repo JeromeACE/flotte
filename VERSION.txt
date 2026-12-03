@@ -1,3 +1,3 @@
-Préparé le 03.12.2026 13:53
-Dernier enregistrement : b8e2264 03.12.2026 13:46 ├ëtat de la flotte : case Information g├®n├®rale sous Au garage / En pr├¬t (plein ├®cran et vue tactile), badge Nouveau
-Code : 20261203-135359
+Préparé le 03.12.2026 17:50
+Dernier enregistrement : 9ecdee4 03.12.2026 17:43 Rappel des t├óches en retard en bouton repli├® (sans les p├®remptions) ; d├®monstration : changement de profil sans d├®connexion
+Code : 20261203-175002

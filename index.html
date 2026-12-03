@@ -398,6 +398,25 @@ table tr:hover td{background:#fafbfc;}
 .board-tactile-info .info-msg-texte{font-size:17px;}
 .info-case-vide{color:#9a3412;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
 #view-board:not(.board-mode-tableau) #boardMessageBanner{display:none;}
+/* Case « ⏰ Tâches en retard » (03.12.2026, rappel) : plein écran (sous l'information générale) et vue tactile. */
+.taches-case{background:#fef2f2;border:3px solid #dc2626;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:8px;}
+.taches-titre{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:#991b1b;font-size:clamp(15px,1.3vw,19px);}
+.taches-titre small{font-weight:600;font-size:12.5px;color:#b91c1c;}
+.tache-ligne{background:#fff;border:1px solid #fecaca;border-radius:10px;padding:6px 10px;}
+.tache-lib{font-weight:700;color:#1f2937;font-size:14px;margin-bottom:4px;}
+.tache-ambs{display:flex;flex-wrap:wrap;gap:6px;}
+.tache-amb{display:inline-flex;flex-direction:column;align-items:flex-start;background:#fee2e2;border:1px solid #fca5a5;border-radius:8px;padding:3px 9px;font-size:13.5px;font-weight:700;color:#7f1d1d;cursor:pointer;line-height:1.2;}
+.tache-amb small{font-weight:500;font-size:11px;color:#b91c1c;}
+.tache-amb:hover{background:#fecaca;}
+.be-taches{flex:0 1 auto;min-height:0;overflow:auto;max-height:55%;}
+.be-taches.be-taches-seule{flex:1 1 auto;max-height:none;}
+.board-tactile-col.board-tactile-taches{background:none;border:none;padding:0;display:block;}
+@media (max-width:860px){ body.board-fullscreen .be-taches{order:-1;flex:none;max-height:none;overflow:visible;} }
+/* Rappel replié (03.12.2026, choix du propriétaire) */
+.taches-bouton{display:flex;flex-direction:column;gap:6px;}
+.taches-bouton-tete{all:unset;cursor:pointer;background:#dc2626;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center;}
+.taches-bouton .taches-deplie{max-height:50vh;overflow:auto;}
+.be-taches:has(.taches-bouton){flex:0 0 auto;max-height:60%;}
 body.ma-tablette-fiche #view-board #boardMessageBanner{display:block;}
 .board-message-empty{background:var(--card);border:1px dashed var(--border);color:var(--grey);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
 /* Mode plein ecran de l'onglet Etat de la flotte (ecran partage a la base, mode borne
@@ -811,6 +830,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 
 <!-- DASHBOARD -->
 <section class="view active" id="view-dashboard">
+  <div class="toolbar" style="justify-content:flex-end;"><button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('tout')" title="Un fichier Excel avec une feuille par partie : véhicules et échéances, travaux, factures, coûts, sinistres, prêts, pannes, matériel, relevés km, prestataires">📥 Tout exporter vers Excel</button></div>
   <div class="dash-alerts">
     <div id="dashSignalementAlert" class="alert-card hidden" onclick="document.querySelector('nav.tabs button[data-view=&quot;suivi&quot;]').click();"></div>
     <div id="dashMaterielAlert" class="alert-card hidden" onclick="document.querySelector('nav.tabs button[data-view=&quot;materiel-travaux&quot;]').click();"></div>
@@ -865,6 +885,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <button class="btn btn-outline btn-sm" id="btnToggleArchived">Afficher les véhicules archivés</button>
     <div class="spacer"></div>
     <button class="btn btn-primary gest-only hidden" id="btnAddVeh">+ Ajouter un véhicule</button>
+    <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('vehicules')" title="Télécharger toutes les fiches de cet onglet dans un fichier Excel">📥 Excel</button>
   </div>
   <div class="veh-grid" id="vehGrid"></div>
 </section>
@@ -989,6 +1010,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <button class="btn btn-danger" id="btnAddTicketVeh">🔧 Panne / problème véhicule</button>
     <button class="btn btn-danger" id="btnAddSinistrePublic">🚨 Déclarer un sinistre</button>
     <button class="btn btn-primary gest-only hidden" id="btnAddTravail">+ Ajouter une intervention</button>
+    <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('travaux')" title="Télécharger toutes les fiches de cet onglet dans un fichier Excel">📥 Excel</button>
   </div>
   <div class="section" style="overflow:auto;">
     <table id="svTable">
@@ -1029,6 +1051,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     </label>
     <div class="spacer"></div>
     <button class="btn btn-primary gest-only hidden" id="btnAddMaterielTravail">+ Nouvelle panne / manque</button>
+    <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('pannes')" title="Télécharger toutes les fiches de cet onglet dans un fichier Excel">📥 Excel</button>
   </div>
   <div class="section" style="overflow:auto;">
     <table id="mtTable">
@@ -1067,6 +1090,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <select id="prFilterEtat"><option value="">Tous les états</option></select>
     <div class="spacer"></div>
     <button class="btn btn-primary gest-only hidden" id="btnAddPret">+ Ajouter un prêt</button>
+    <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('prets')" title="Télécharger toutes les fiches de cet onglet dans un fichier Excel">📥 Excel</button>
   </div>
   <div class="section" style="overflow:auto;">
     <table id="prTable">
@@ -1089,6 +1113,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <input type="text" id="siSearch" placeholder="Rechercher (n° sinistre, conducteur, circonstances...)">
     <div class="spacer"></div>
     <button class="btn btn-primary gest-only hidden" id="btnAddSinistre">+ Déclarer un sinistre</button>
+    <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('sinistres')" title="Télécharger toutes les fiches de cet onglet dans un fichier Excel">📥 Excel</button>
   </div>
   <div class="section" style="overflow:auto;">
     <table id="siTable">
@@ -1109,6 +1134,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <input type="text" id="peSearch" placeholder="Rechercher (nom, adresse, spécialité, chef d'atelier...)">
     <div class="spacer"></div>
     <button class="btn btn-primary gest-only hidden" id="btnAddPrestataire">+ Ajouter un prestataire</button>
+    <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('prestataires')" title="Télécharger toutes les fiches de cet onglet dans un fichier Excel">📥 Excel</button>
   </div>
   <div class="section" style="overflow:auto;">
     <table id="peTable">
@@ -1134,6 +1160,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
       <option value="a_verifier">À vérifier</option>
       <option value="sans_lien">Sans lien</option>
     </select>
+    <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('factures')" title="Télécharger toutes les fiches de cet onglet dans un fichier Excel">📥 Excel</button>
     <input type="text" id="faSearch" placeholder="Rechercher (n° facture, prestataire...)">
     <div class="spacer"></div>
     <label class="btn btn-primary gest-only fact-edit-only hidden" style="display:inline-flex;align-items:center;cursor:pointer;">
@@ -1159,6 +1186,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
   <div class="toolbar">
     <input type="text" id="carnetSearch" placeholder="Rechercher un véhicule...">
     <button class="btn btn-outline btn-sm" id="btnToggleArchivedCarnet">Afficher les véhicules archivés</button>
+    <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('releves')" title="Télécharger toutes les fiches de cet onglet dans un fichier Excel">📥 Excel (relevés km)</button>
   </div>
   <div id="carnetGrid"></div>
   <div class="empty hidden" id="carnetEmpty">Aucun véhicule trouvé.</div>
@@ -1174,6 +1202,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <button class="btn btn-outline btn-sm" id="btnToggleArchivedMa">Afficher les appareils archivés</button>
     <div class="spacer"></div>
     <button class="btn btn-primary gest-only hidden" id="btnAddMaterielAsset">➕ Nouvel appareil</button>
+    <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('materiel')" title="Télécharger toutes les fiches de cet onglet dans un fichier Excel">📥 Excel</button>
   </div>
   <div id="maGrid"></div>
   <div class="empty hidden" id="maEmpty">Aucun appareil trouvé.</div>
@@ -1377,6 +1406,19 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <div id="jmAlertes" style="margin:8px 0 12px;"></div>
     <div id="jmEtat" style="font-size:13px;margin:6px 0;"></div>
     <div id="jmListe" style="overflow:auto;"></div>
+  </div>
+
+  <!-- Corbeille (2026-12-03) : copie complète de chaque fiche supprimée, faite par le
+       serveur (securite/13_corbeille.sql), restaurable pendant 30 jours. -->
+  <div class="section" id="sectionCorbeille">
+    <h2>🗑️ Corbeille (30 jours)</h2>
+    <p style="font-size:13px;color:#4b5563;">Toute fiche supprimée dans le logiciel (intervention, facture, sinistre, prêt, véhicule, appareil, panne, photo de carrosserie, relevé km, prestataire, collaborateur, message, proposition), depuis n'importe quel poste, est gardée ici 30 jours avec ses documents. « ♻️ Restaurer » la remet à sa place. Après 30 jours, elle est effacée avec ses fichiers. Les liens retirés au moment de la suppression (factures détachées d'une intervention, par exemple) ne sont pas rétablis automatiquement.</p>
+    <div class="toolbar">
+      <select id="cbPartie" title="Partie du logiciel"><option value="">Toutes les parties</option></select>
+      <button type="button" class="btn btn-outline btn-sm" id="btnCbActualiser">🔄 Actualiser</button>
+    </div>
+    <div id="cbEtat" style="font-size:13px;margin:6px 0;"></div>
+    <div id="cbListe" style="overflow:auto;"></div>
   </div>
 
   <div class="section">
@@ -4318,6 +4360,282 @@ document.getElementById('jmPeriode').addEventListener('change', renderJournal);
 document.getElementById('btnJmActualiser').addEventListener('click', renderJournal);
 document.querySelector('nav.tabs button[data-view="reglages"]').addEventListener('click', ()=>setTimeout(renderJournal, 0));
 
+/* ---------- Corbeille (2026-12-03) ----------
+   Le serveur (securite/13_corbeille.sql, déclencheur « corbeille » après suppression)
+   copie chaque fiche supprimée, en entier, dans la table corbeille (lecture et retrait :
+   gestion seule). Restaurer = remettre la fiche dans state puis l'enregistrer comme un
+   ajout ordinaire ; l'entrée est retirée de la corbeille une fois la fiche relue sur le
+   serveur. Les fichiers (PDF, photos) d'une fiche supprimée ne sont plus effacés tout de
+   suite : ils le sont ici, quand l'entrée dépasse 30 jours (purgerCorbeille), sauf s'ils
+   servent encore à une fiche existante. Filet serveur : pg_cron retire les entrées de
+   plus de 40 jours. */
+const CORBEILLE_JOURS = 30;
+const CORBEILLE_AVIS = '\n\n♻️ Récupérable pendant 30 jours (Réglages → Corbeille, compte de gestion).';
+const CB_BUCKET = {factures:'factures', sinistres:'sinistres'};   // autres fiches : espace « carrosserie »
+let cbLignes = [];
+function cbCheminsFichiers(o, acc){
+  acc = acc || [];
+  if(Array.isArray(o)) o.forEach(x=>cbCheminsFichiers(x, acc));
+  else if(o && typeof o === 'object') Object.entries(o).forEach(([k,v])=>{
+    if(k === 'storage_path' && typeof v === 'string' && v) acc.push(v);
+    else if(v && typeof v === 'object') cbCheminsFichiers(v, acc);
+  });
+  return acc;
+}
+function cbJoursRestants(l){
+  const fin = new Date(l.supprime_le).getTime() + CORBEILLE_JOURS * 86400000;
+  return Math.max(0, Math.ceil((fin - Date.now()) / 86400000));
+}
+function afficherCorbeille(){
+  const el = document.getElementById('cbListe');
+  if(!el) return;
+  const partie = document.getElementById('cbPartie').value;
+  const lignes = cbLignes.filter(l=>!partie || l.table_nom === partie);
+  el.innerHTML = lignes.length ? `<table><thead><tr><th>Supprimé le</th><th>Par</th><th>Partie</th><th>Fiche</th><th>Reste</th><th></th></tr></thead><tbody>`
+    + lignes.map(l=>{
+        const existe = (state[l.table_nom]||[]).some(x=>String(x.id) === String(l.element_id));
+        const nbFichiers = cbCheminsFichiers(l.data).length;
+        return `<tr>
+        <td style="white-space:nowrap;">${new Date(l.supprime_le).toLocaleString('fr-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td>
+        <td>${escapeHtml(l.auteur||'—')}${l.role ? `<div class="meq-par">${escapeHtml(ROLES_LIBELLES[l.role]||l.role)}</div>` : ''}</td>
+        <td>${escapeHtml(JM_COLLECTIONS[l.table_nom]||l.table_nom)}</td>
+        <td>${escapeHtml(String(l.libelle||l.element_id||'').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, '$3.$2.$1'))}${l.ambulance && l.table_nom!=='vehicules' ? `<div class="meq-par">${escapeHtml(l.ambulance)}</div>` : ''}${nbFichiers ? `<div class="meq-par">📎 ${nbFichiers} fichier(s)</div>` : ''}</td>
+        <td style="white-space:nowrap;">${cbJoursRestants(l)} j</td>
+        <td style="white-space:nowrap;">${existe
+          ? '<span class="meq-par">déjà présente</span>'
+          : `<button type="button" class="btn btn-outline btn-sm" onclick="restaurerCorbeille('${jsq(String(l.id))}')">♻️ Restaurer</button>`}</td>
+      </tr>`; }).join('') + '</tbody></table>'
+    : '<div class="empty">La corbeille est vide.</div>';
+}
+async function renderCorbeille(){
+  const etat = document.getElementById('cbEtat'), el = document.getElementById('cbListe');
+  if(!etat || !el) return;
+  if(!supa || !modeComptes || !isGestion){
+    etat.textContent = 'Réservé au compte de gestion connecté.'; el.innerHTML = ''; cbLignes = []; return;
+  }
+  etat.textContent = 'Chargement de la corbeille…';
+  await purgerCorbeille();
+  const {data, error} = await supa.from('corbeille')
+    .select('id,supprime_le,auteur,role,table_nom,element_id,libelle,ambulance,data')
+    .order('supprime_le', {ascending:false}).limit(500);
+  if(error){
+    etat.textContent = /does not exist|schema cache/i.test(error.message||'')
+      ? 'La corbeille n\'est pas encore activée sur le serveur (securite/13_corbeille.sql).'
+      : 'Lecture de la corbeille impossible : ' + error.message;
+    el.innerHTML = ''; cbLignes = []; return;
+  }
+  cbLignes = data || [];
+  etat.textContent = cbLignes.length ? `${cbLignes.length} fiche(s) supprimée(s) ces ${CORBEILLE_JOURS} derniers jours.` : '';
+  jmRemplirFiltre('cbPartie', new Set(cbLignes.map(l=>l.table_nom)), v=>JM_COLLECTIONS[v]||v);
+  afficherCorbeille();
+}
+async function restaurerCorbeille(entreeId){
+  const l = cbLignes.find(x=>String(x.id) === String(entreeId));
+  if(!l || !isGestion) return;
+  const t = l.table_nom;
+  if(!TABLES_FICHES.includes(t)){ showToast('Cette partie ne peut pas être restaurée.'); return; }
+  if((state[t]||[]).some(x=>String(x.id) === String(l.element_id))){ showToast('Cette fiche existe déjà : rien à restaurer.'); return; }
+  if(!confirm(`Restaurer « ${String(l.libelle||l.element_id)} » (${JM_COLLECTIONS[t]||t}) ?`)) return;
+  const fiche = deepClone(l.data);
+  fiche.id = l.element_id;
+  assainirFiche([fiche]);
+  state[t] = state[t] || [];
+  state[t].push(fiche);
+  try{ await pushState('Restauration depuis la corbeille'); }catch(e){}
+  let ok = false;
+  try{ ok = !!(await lireFiche(t, l.element_id)); }catch(e){}
+  if(!ok){ showToast('⚠️ La restauration n\'a pas pu être enregistrée sur le serveur. La fiche reste dans la corbeille.'); await renderCorbeille(); renderAll(); return; }
+  await supa.from('corbeille').delete().eq('id', l.id);
+  showToast(`♻️ Fiche restaurée : ${String(l.libelle||l.element_id)}`);
+  renderAll();
+  await renderCorbeille();
+}
+// Entrées de plus de 30 jours : fichiers effacés (sauf s'ils servent encore), puis entrée retirée.
+let cbDernierePurge = 0;
+async function purgerCorbeille(){
+  if(!supa || !modeComptes || !isGestion || Date.now() - cbDernierePurge < 3600000) return;
+  cbDernierePurge = Date.now();
+  const limite = new Date(Date.now() - CORBEILLE_JOURS * 86400000).toISOString();
+  const {data, error} = await supa.from('corbeille').select('id,table_nom,data').lte('supprime_le', limite).limit(200);
+  if(error || !data || !data.length) return;
+  const enService = JSON.stringify(TABLES_FICHES.map(t=>state[t]||[]));
+  for(const l of data){
+    const bucket = CB_BUCKET[l.table_nom] || 'carrosserie';
+    const chemins = cbCheminsFichiers(l.data).filter(p=>!enService.includes(p));
+    if(chemins.length){ try{ await supa.storage.from(bucket).remove(chemins); }catch(e){ continue; } }
+    await supa.from('corbeille').delete().eq('id', l.id);
+  }
+}
+/* ---------- Export Excel (2026-12-03, proposition 7 du test général) ----------
+   Vrai fichier .xlsx fabriqué dans le navigateur, sans service extérieur ni
+   bibliothèque : feuilles XML (SpreadsheetML) dans une archive ZIP « stockée »
+   (sans compression). Dates et montants sont de vraies dates / nombres Excel (tri,
+   filtres, sommes possibles). Un bouton « 📥 Excel » par onglet (toutes les fiches de
+   l'onglet, archivées comprises, sans tenir compte des filtres affichés) et
+   « Tout exporter » sur le tableau de bord (une feuille par partie). Gestion,
+   direction et direction opérationnelle ; rien n'est envoyé ni enregistré. */
+const XLSX_CRC = (()=>{ const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function xlsxCrc32(b){ let c = 0xFFFFFFFF; for(let i=0;i<b.length;i++) c = XLSX_CRC[(c^b[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function xlsxZip(fichiers){   // [{nom, texte}] → Uint8Array (ZIP sans compression)
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  const d = new Date(), dosT = (d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), dosD = ((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  fichiers.forEach(f=>{
+    const nom = enc.encode(f.nom), data = enc.encode(f.texte), crc = xlsxCrc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true);
+    h.setUint16(10,dosT,true); h.setUint16(12,dosD,true); h.setUint32(14,crc,true); h.setUint32(18,data.length,true); h.setUint32(22,data.length,true);
+    h.setUint16(26,nom.length,true); h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer), nom, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true);
+    c.setUint16(12,dosT,true); c.setUint16(14,dosD,true); c.setUint32(16,crc,true); c.setUint32(20,data.length,true); c.setUint32(24,data.length,true);
+    c.setUint16(28,nom.length,true); c.setUint32(42,offset,true);
+    central.push(new Uint8Array(c.buffer), nom);
+    offset += 30 + nom.length + data.length;
+  });
+  const tailleCentral = central.reduce((a,p)=>a+p.length,0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,fichiers.length,true); e.setUint16(10,fichiers.length,true);
+  e.setUint32(12,tailleCentral,true); e.setUint32(16,offset,true);
+  const tout = [...parts, ...central, new Uint8Array(e.buffer)];
+  const out = new Uint8Array(tout.reduce((a,p)=>a+p.length,0));
+  let pos = 0; tout.forEach(p=>{ out.set(p,pos); pos += p.length; });
+  return out;
+}
+function xlsxEsc(v){ return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function xlsxCol(i){ let s=''; i++; while(i>0){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; }
+function xlsxDateSerie(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));
+  if(!m) return null;
+  return (Date.UTC(+m[1], +m[2]-1, +m[3]) - Date.UTC(1899,11,30)) / 86400000;
+}
+// feuilles : [{nom, colonnes:[{titre, type:'texte'|'date'|'nombre'|'chf', largeur}], lignes:[[valeurs]]}]
+function xlsxFichier(feuilles){
+  const noms = new Set();
+  feuilles.forEach(f=>{ let n = String(f.nom).replace(/[\[\]:*?\/\\]/g,' ').slice(0,31) || 'Feuille'; let k=2; while(noms.has(n)) n = n.slice(0,28)+' '+(k++); noms.add(n); f._nom = n; });
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts>
+<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E3A5F"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const feuilleXml = f=>{
+    const cellule = (v, col, r)=>{
+      const ref = xlsxCol(col.i) + r;
+      if(v === null || v === undefined || v === '') return '';
+      if(col.type === 'date'){ const s = xlsxDateSerie(v); if(s != null) return `<c r="${ref}" s="1"><v>${s}</v></c>`; }
+      if(col.type === 'nombre' || col.type === 'chf'){ const n = Number(v); if(isFinite(n) && String(v).trim() !== '') return `<c r="${ref}"${col.type==='chf'?' s="2"':''}><v>${n}</v></c>`; }
+      if(typeof v === 'boolean') v = v ? 'oui' : 'non';
+      const t = String(v);
+      return `<c r="${ref}" t="inlineStr"${t.length > 60 ? ' s="4"' : ''}><is><t xml:space="preserve">${xlsxEsc(t.slice(0, 32000))}</t></is></c>`;
+    };
+    const cols = f.colonnes.map((c,i)=>Object.assign({i}, c));
+    const tete = `<row r="1">${cols.map(c=>`<c r="${xlsxCol(c.i)}1" t="inlineStr" s="3"><is><t>${xlsxEsc(c.titre)}</t></is></c>`).join('')}</row>`;
+    const corps = f.lignes.map((l, j)=>`<row r="${j+2}">${cols.map(c=>cellule(l[c.i], c, j+2)).join('')}</row>`).join('');
+    const fin = f.lignes.length ? xlsxCol(cols.length-1) + (f.lignes.length+1) : xlsxCol(cols.length-1) + '1';
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<cols>${cols.map(c=>`<col min="${c.i+1}" max="${c.i+1}" width="${c.largeur || (c.type==='date' ? 12 : c.type==='chf' || c.type==='nombre' ? 13 : 22)}" customWidth="1"/>`).join('')}</cols>
+<sheetData>${tete}${corps}</sheetData><autoFilter ref="A1:${fin}"/></worksheet>`;
+  };
+  const fichiers = [
+    {nom:'[Content_Types].xml', texte:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${feuilles.map((f,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+    {nom:'_rels/.rels', texte:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {nom:'xl/workbook.xml', texte:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${feuilles.map((f,i)=>`<sheet name="${xlsxEsc(f._nom)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets>${feuilles.some(f=>f.lignes.length) ? `<definedNames>${feuilles.map((f,i)=>`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xlsxEsc(f._nom.replace(/'/g,"''"))}'!$A$1:$${xlsxCol(f.colonnes.length-1)}$${f.lignes.length+1}</definedName>`).join('')}</definedNames>` : ''}</workbook>`},
+    {nom:'xl/_rels/workbook.xml.rels', texte:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${feuilles.map((f,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${feuilles.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {nom:'xl/styles.xml', texte:styles},
+    ...feuilles.map((f,i)=>({nom:`xl/worksheets/sheet${i+1}.xml`, texte:feuilleXml(f)}))
+  ];
+  return new Blob([xlsxZip(fichiers)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function telechargerBlob(blob, nom){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nom;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
+}
+// Définition des feuilles : une par partie du logiciel.
+function exportFeuille(cle){
+  const T = (titre, type, largeur)=>({titre, type: type||'texte', largeur});
+  const libTravail = id=>{ const t = (state.travaux||[]).find(x=>x.id===id); return t ? `${t.ambulance||''} — ${t.travaux||''}` : ''; };
+  const nomAppareil = id=>{ const a = (state.materiel_assets||[]).find(x=>x.id===id); return a ? a.nom : ''; };
+  const parDate = (champ)=>(a,b)=>String(b[champ]||'').localeCompare(String(a[champ]||''));
+  if(cle === 'travaux') return {nom:'Travaux et signalements', colonnes:[T('Ambulance'), T('Date début','date'), T('Date fin','date'), T('Type d\'intervention'), T('Description','texte',45), T('État'), T('Dossier'), T('Priorité'), T('Prestataire'), T('Lieu'), T('Immobilisé'), T('Relèves uniquement'), T('Coût CHF','chf'), T('Garantie'), T('Signalement'), T('Déclarant'), T('Km','nombre'), T('Commentaires','texte',40)],
+    lignes:(state.travaux||[]).slice().sort(parDate('date_debut')).map(t=>[t.ambulance, t.date_debut, t.date_fin, t.type_intervention, t.travaux, t.etat, t.dossier, t.priorite, t.prestataire, t.lieu, !!t.immobilise, t.roulant==='releve', t.cout_chf, t.garantie, t.ticket ? 'oui' : 'non', t.declarant, t.km, t.commentaires])};
+  if(cle === 'factures') return {nom:'Factures', colonnes:[T('Date facture','date'), T('N° facture'), T('Prestataire'), T('Ambulance'), T('Montant CHF','chf'), T('Intervention liée','texte',40), T('Fournitures et divers'), T('Fichier','texte',40)],
+    lignes:(state.factures||[]).slice().sort(parDate('date_facture')).map(f=>[f.date_facture, f.numero_facture, f.prestataire, f.sans_vehicule ? 'Générale (sans véhicule)' : f.vehicule_nom, f.montant, f.travaux_id ? libTravail(f.travaux_id) : (f.materiel_incident_id ? 'Panne / réparation de matériel' : ''), !!f.fournitures_diverses, f.filename])};
+  if(cle === 'sinistres') return {nom:'Sinistres', colonnes:[T('Date','date'), T('Heure'), T('Ambulance'), T('Type'), T('N° sinistre'), T('Conducteur'), T('Circonstances','texte',45), T('Dégâts','texte',35), T('Responsabilité'), T('Tiers impliqué'), T('Peut rouler'), T('Statut'), T('Assurance'), T('Franchise CHF','chf'), T('Coût réparation CHF','chf'), T('Montant assurance CHF','chf'), T('Date de clôture','date'), T('Commentaires','texte',40)],
+    lignes:(state.sinistres||[]).slice().sort(parDate('date_evenement')).map(s=>[s.date_evenement, s.heure_evenement, s.ambulance, s.type, s.n_sinistre, s.conducteur, s.circonstances, s.degats, s.responsabilite, s.tiers_implique, s.roulant==='releve' ? 'relèves uniquement' : s.roulant==='non' ? 'non (immobilisé)' : s.roulant==='oui' ? 'oui' : '', s.statut, s.compagnie_assurance, s.franchise_chf, s.cout_reparation, s.montant_assurance, s.date_cloture, s.commentaires])};
+  if(cle === 'prets') return {nom:'Prêts', colonnes:[T('Ambulance'), T('Date début','date'), T('Date fin','date'), T('Motif','texte',40), T('État'), T('Pris en charge par')],
+    lignes:(state.prets||[]).slice().sort(parDate('date_debut')).map(p=>[p.ambulance, p.date_debut, p.date_fin, p.motif, p.etat, p.pris_en_charge_par])};
+  if(cle === 'pannes') return {nom:'Pannes matériel', colonnes:[T('Déclaré le','date'), T('Ambulance'), T('Équipement'), T('Appareil'), T('Type'), T('Gravité'), T('État'), T('Description','texte',45), T('Prestataire'), T('Parti en réparation','date'), T('Retour prévu','date'), T('Terminé le','date'), T('Déclarant'), T('Coût CHF','chf')],
+    lignes:(state.materiel_incidents||[]).slice().sort(parDate('date_creation')).map(m=>[m.date_creation, m.ambulance, m.equipement_concerne, nomAppareil(m.materiel_asset_id), m.type, m.gravite, materielStatutLibelle(m.statut), m.description, m.prestataire, m.date_reparation, m.date_retour_prevue, m.date_resolution, m.declarant_nom, m.cout_chf])};
+  if(cle === 'materiel') return {nom:'Parc matériel', colonnes:[T('Appareil'), T('Type'), T('N° de série / numéro'), T('Emplacement'), T('Dernier contrôle','date'), T('Prochain contrôle','date'), T('État du contrôle'), T('Archivé'), T('Remarque','texte',40)],
+    lignes:(state.materiel_assets||[]).slice().sort((a,b)=>String(a.type).localeCompare(String(b.type),'fr')||String(a.nom).localeCompare(String(b.nom),'fr',{numeric:true})).map(a=>{ const s = echeanceCompute(a.type, a.date_dernier, a.date_prochain); return [a.nom, a.type, a.numero_serie, maAttachmentLabel(a, false).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'), a.date_dernier, s.prochain, s.label, !!a.archive, a.commentaire]; })};
+  if(cle === 'vehicules'){
+    const types = ECHEANCE_TYPES.concat(EQUIPEMENT_TYPES);
+    const cols = [T('Ambulance'), T('Immatriculation'), T('Modèle'), T('Centrale'), T('Km','nombre'), T('Km relevé le','date'), T('Archivée')];
+    types.forEach(ty=>{ const lib = ty==='Désinfection mensuelle' ? 'Désinfection complète' : ty; cols.push(T(lib + ' — dernier','date'), T(lib + ' — prochain','date'), T(lib + ' — état')); });
+    return {nom:'Véhicules et échéances', colonnes:cols, lignes:(state.vehicules||[]).slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr',{numeric:true})).map(v=>{
+      const l = [v.nom, v.immat, v.type, v.centrale, v.km, v.km_date, !!v.archive];
+      types.forEach(ty=>{
+        const e = (v.echeances||[]).concat(v.equipement||[]).find(x=>x.type===ty);
+        if(!e){ l.push('', '', ''); return; }
+        const s = EQUIPEMENT_TYPES.includes(ty) ? echeanceCompute(ty, e.date_dernier, e.date_prochain) : echeanceComputeVeh(ty, e.date_dernier, e.date_prochain, v.nom);
+        l.push(e.date_dernier, s.prochain, s.label);
+      });
+      return l; })};
+  }
+  if(cle === 'couts'){
+    const parAmb = new Map();
+    (state.factures||[]).forEach(f=>{
+      const amb = f.sans_vehicule || !f.vehicule_nom ? 'Générale (sans véhicule)' : f.vehicule_nom;
+      const an = String(f.date_facture||'').slice(0,4) || '(sans date)';
+      const k = amb + '|' + an, o = parAmb.get(k) || {amb, an, total:0, n:0};
+      o.total += Number(f.montant)||0; o.n++; parAmb.set(k, o);
+    });
+    const lignes = [...parAmb.values()].sort((a,b)=>a.amb.localeCompare(b.amb,'fr',{numeric:true}) || b.an.localeCompare(a.an)).map(o=>[o.amb, o.an, o.n, Math.round(o.total*100)/100]);
+    return {nom:'Coûts (factures)', colonnes:[T('Ambulance'), T('Année'), T('Nombre de factures','nombre'), T('Total CHF','chf')], lignes};
+  }
+  if(cle === 'prestataires') return {nom:'Prestataires', colonnes:[T('Nom'), T('Spécialité'), T('Adresse','texte',35), T('Téléphone'), T('E-mail'), T('Chef d\'atelier'), T('Commentaires','texte',40)],
+    lignes:(state.prestataires||[]).slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr')).map(p=>[p.nom, p.specialite, p.adresse, p.telephone, p.email, p.chef_atelier, p.commentaires])};
+  if(cle === 'releves') return {nom:'Relevés km', colonnes:[T('Date','date'), T('Ambulance'), T('Km','nombre'), T('Par'), T('Origine'), T('Commentaire','texte',40)],
+    lignes:(state.releves_km||[]).slice().sort(parDate('date')).map(r=>[r.date, r.ambulance, r.km, r.par, r.source, r.commentaire])};
+  return null;
+}
+const EXPORT_TOUT = ['vehicules','travaux','factures','couts','sinistres','prets','pannes','materiel','releves','prestataires'];
+function exporterExcel(cle){
+  if(!(isGestion || isDirection || isDirectionOp)){ showToast('Export réservé à la gestion et à la direction.'); return; }
+  const cles = cle === 'tout' ? EXPORT_TOUT : [cle];
+  const feuilles = cles.map(exportFeuille).filter(Boolean)
+    .filter(f=>!(/^Factures|^Coûts/.test(f.nom) && !(state.factures||[]).length && cle === 'tout'));
+  if(!feuilles.length) return;
+  const jour = todayISO();
+  const nom = cle === 'tout' ? `Flotte_ambulances_export_${jour}.xlsx` : `Flotte_${feuilles[0].nom.replace(/[^A-Za-z0-9À-ÿ]+/g,'_')}_${jour}.xlsx`;
+  try{
+    telechargerBlob(xlsxFichier(feuilles), nom);
+    showToast(`📥 Fichier Excel téléchargé : ${nom}`);
+  }catch(e){
+    console.error('export excel', e);
+    showToast('⚠️ Export Excel impossible : ' + (e.message||e));
+  }
+}
+function majBoutonsExport(){
+  const ok = isGestion || isDirection || isDirectionOp;
+  document.querySelectorAll('.btn-export').forEach(b=>b.classList.toggle('hidden', !ok));
+}
+
+document.getElementById('cbPartie').addEventListener('change', afficherCorbeille);
+document.getElementById('btnCbActualiser').addEventListener('click', ()=>{ cbDernierePurge = 0; renderCorbeille(); });
+document.querySelector('nav.tabs button[data-view="reglages"]').addEventListener('click', ()=>setTimeout(renderCorbeille, 0));
+
 /* ---------- Modales ---------- */
 function openModal(id){ document.getElementById(id).classList.add('open'); }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
@@ -4338,6 +4656,7 @@ document.querySelectorAll('nav.tabs button').forEach(btn=>{
    ============================================================ */
 function renderAll(){
   appliquerCadres();
+  majBoutonsExport();
   renderDashboard();
   renderVehicules();
   renderBoard();
@@ -5078,7 +5397,7 @@ document.getElementById('btnDelVeh').onclick = async () => {
       + compte('materiel_assets', a=>a.vehicule_actuel===n && !a.archive);
     if(lies){ alert(`${n} a un historique (${lies} fiche(s) liée(s) : travaux, prêts, sinistres, factures, matériel…). Pour la retirer de la flotte sans rien perdre, cochez plutôt « Archivé » puis Enregistrer.`); return; }
   }
-  if(!confirm('Supprimer définitivement ce véhicule ?')) return;
+  if(!confirm('Supprimer ce véhicule ?' + CORBEILLE_AVIS)) return;
   state.vehicules = state.vehicules.filter(v=>v.id!==id);
   await pushState();
   closeModal('modalVeh');
@@ -5986,6 +6305,63 @@ function infoCaseMessagesHtml(msgs){
 function infoCaseTitreHtml(msgs){
   return `<div class="info-case-titre">📣 Information générale${msgs.length>1 ? `<small>${msgs.length} messages</small>` : ''}</div>`;
 }
+/* Rappel des tâches en retard (03.12.2026, proposition 4 du test général) : case
+   « ⏰ Tâches en retard » sur l'État de la flotte (plein écran et vue tactile) — par
+   tâche, les ambulances en centrale dont le contrôle est en retard (rouge, même règle
+   que echeanceCompute) ou jamais fait. Les ambulances au garage ou en prêt ne sont pas
+   comptées (elles ne sont pas en centrale). Un appui sur une ambulance ouvre sa fiche,
+   où la tâche se valide. Affichage seulement : rien n'est enregistré.
+   Les péremptions n'y figurent pas : elles gardent leur affichage habituel sur la carte
+   (alerte et bande « Péremption dépassée »), choix du propriétaire. */
+const TACHES_RAPPEL = [
+  ['Suivi hebdomadaire', '🧴', 'Suivi hebdo (niveaux)'],
+  ['Désinfection mensuelle', '🧽', 'Désinfection complète'],
+  ['Désinfection des sacs', '🎒', 'Désinfection des sacs'],
+  ['Lavage extérieur', '🚿', 'Lavage extérieur']
+];
+function tachesEnRetard(){
+  const vehs = (state.vehicules||[]).filter(v=>!v.archive && vehiculeLieu(v).type === 'centrale')
+    .sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr',{numeric:true}));
+  const today = todayISO();
+  return TACHES_RAPPEL.map(([type, icone, libelle])=>{
+    const amb = [];
+    vehs.forEach(v=>{
+      const e = (v.equipement||[]).find(x=>x.type === type);
+      if(!e) return;
+      const s = echeanceCompute(type, e.date_dernier, e.date_prochain);
+      if(s.level !== 'red' && s.level !== 'grey') return;
+      amb.push({nom: v.nom, centrale: v.centrale || '', retard: s.prochain ? daysBetween(s.prochain, today) : null});
+    });
+    return {type, icone, libelle, amb};
+  }).filter(t=>t.amb.length);
+}
+function ouvrirFicheTache(nom){
+  if(document.body.classList.contains('board-fullscreen')) ouvrirBeDetail(nom);
+  else openBoardTactileDetail(nom);
+}
+function tachesRetardHtml(taches, classe){
+  const n = taches.reduce((a,t)=>a+t.amb.length, 0);
+  return `<div class="taches-case ${classe||''}"><div class="taches-titre">⏰ Tâches en retard<small>${n} à faire</small></div>`
+    + taches.map(t=>`<div class="tache-ligne"><div class="tache-lib">${t.icone} ${escapeHtml(t.libelle)}</div><div class="tache-ambs">`
+      + t.amb.map(a=>{
+          const quand = a.retard == null ? 'jamais fait' : (a.retard <= 0 ? 'aujourd\'hui' : a.retard + ' j de retard');
+          return `<button type="button" class="tache-amb" onclick="ouvrirFicheTache('${jsq(a.nom)}')" title="${escapeHtml(t.libelle + ' — ' + a.nom + (a.centrale ? ' (' + a.centrale + ')' : '') + ' : ' + quand)}">${escapeHtml(a.nom)}<small>${escapeHtml(quand)}</small></button>`;
+        }).join('') + '</div></div>').join('')
+    + '</div>';
+}
+/* Présentation du rappel (03.12.2026, retour du propriétaire : « ça prend trop de place
+   sur la partie message ») : un bouton rouge replié « ⏰ n tâches en retard » qui déplie la
+   liste au toucher (choix du propriétaire parmi 3 essais). */
+let tachesBoutonOuvert = false;
+function tachesBoutonHtml(taches){
+  const n = taches.reduce((a,t)=>a+t.amb.length, 0);
+  return `<div class="taches-bouton${tachesBoutonOuvert ? ' ouvert' : ''}"><button type="button" class="taches-bouton-tete" onclick="tachesBoutonOuvert=!tachesBoutonOuvert; renderBoardEcran(); renderBoardTactile();">⏰ ${n} tâche${n>1?'s':''} en retard <span>${tachesBoutonOuvert ? '▴' : '▾'}</span></button>${tachesBoutonOuvert ? tachesRetardHtml(taches, 'taches-deplie') : ''}</div>`;
+}
+function boardTachesTactileHtml(){
+  const taches = tachesEnRetard();
+  if(!taches.length) return '';
+  return `<div class="board-tactile-col board-tactile-taches">${tachesBoutonHtml(taches)}</div>`;
+}
 function boardInfoTactileHtml(){
   const msgs = activeBoardMessages();
   const canManage = isGestion || isDirection || isDirectionOp;
@@ -6084,7 +6460,7 @@ document.getElementById('btnDelBoardMessage').onclick = async () => {
   if(!isGestion && !isDirection && !isDirectionOp) return;
   const id = document.getElementById('btnDelBoardMessage').dataset.id;
   if(!id) return;
-  if(!confirm('Supprimer définitivement ce message ?')) return;
+  if(!confirm('Supprimer ce message ?' + CORBEILLE_AVIS)) return;
   state.board_messages = (state.board_messages||[]).filter(x=>x.id!==id);
   await pushState();
   closeModal('modalBoardMessage');
@@ -6175,11 +6551,15 @@ function renderBoardEcran(){
       <div class="be-zone-titre">${icone[g.zone]} ${escapeHtml(g.zone==='garage' ? 'Au garage' : g.centrale)}<small>${g.list.length} ambulance${g.list.length>1?'s':''}</small></div>
       <div class="be-zone-cartes">${g.list.length ? g.list.map(carte).join('') : '<div class="be-zone-vide">Aucune ambulance</div>'}</div>
     </div>`;
-  // Case « Information générale » sous « Au garage » / « En prêt » (03.12.2026).
-  grille.classList.toggle('be-avec-info', msgs.length>0);
+  // Case « Information générale » sous « Au garage » / « En prêt » (03.12.2026), puis
+  // case « Tâches en retard » (rappel, 03.12.2026).
+  const taches = tachesEnRetard();
+  const tachesCol = taches.length > 0;
+  grille.classList.toggle('be-avec-info', msgs.length>0 || !!tachesCol);
   grille.innerHTML = groupes.filter(g=>g.zone==='centrale').map(zoneHtml).join('')
     + `<div class="be-droite"><div class="be-droite-haut">${groupes.filter(g=>g.zone!=='centrale').map(zoneHtml).join('')}</div>`
-    + (msgs.length ? `<div class="be-infos info-case">${infoCaseTitreHtml(msgs)}${infoCaseMessagesHtml(msgs)}</div>` : '') + `</div>`;
+    + (msgs.length ? `<div class="be-infos info-case">${infoCaseTitreHtml(msgs)}${infoCaseMessagesHtml(msgs)}</div>` : '')
+    + (tachesCol ? `<div class="be-taches">${tachesBoutonHtml(taches)}</div>` : '') + `</div>`;
   wireBeGlisser();
   beAjusterGrille();
   const maintenant = new Date();
@@ -6619,7 +6999,7 @@ function renderBoardTactile(){
       </div>
     </div>
   `;
-  }).join('') + boardInfoTactileHtml();
+  }).join('') + boardInfoTactileHtml() + boardTachesTactileHtml();
   wireBoardTactileDrag();
   // Si une fiche était ouverte, on la garde à jour (ex. après une modification
   // ailleurs qui déclenche renderAll) sans forcer l'utilisateur à re-toucher l'icône.
@@ -7600,7 +7980,7 @@ document.getElementById('btnRkSupprimer').onclick = async () => {
   const {vehNom, id} = releveKmEdition;
   const r = (state.releves_km||[]).find(x=>x.id===id);
   if(!r) return;
-  if(!confirm(`Supprimer définitivement le relevé du ${fmtDate(r.date)} (${r.km!=null ? Number(r.km).toLocaleString('fr-CH')+' km' : 'sans km'}) pour ${vehNom} ?`)) return;
+  if(!confirm(`Supprimer le relevé du ${fmtDate(r.date)} (${r.km!=null ? Number(r.km).toLocaleString('fr-CH')+' km' : 'sans km'}) pour ${vehNom} ?` + CORBEILLE_AVIS)) return;
   state.releves_km = state.releves_km.filter(x=>x.id!==id);
   recalculerKmVehicule(vehNom, r.source !== 'gestion');
   closeModal('modalReleveKm');
@@ -9254,7 +9634,7 @@ document.getElementById('btnDelMaterielIncident').onclick = async () => {
 async function deleteMaterielIncidentDefinitif(id){
   const m = (state.materiel_incidents||[]).find(x=>x.id===id);
   if(!m) return;
-  if(!confirm('Supprimer définitivement cette fiche ? Contrairement à l\'archivage, elle ne sera plus jamais consultable ni comptée dans les statistiques.' + avisFactures('materiel_incident_id', id))) return;
+  if(!confirm('Supprimer cette fiche ? Contrairement à l\'archivage, elle ne sera plus consultable ni comptée dans les statistiques.' + CORBEILLE_AVIS + avisFactures('materiel_incident_id', id))) return;
   detacherFactures('materiel_incident_id', id, m.ambulance);
   state.materiel_incidents = state.materiel_incidents.filter(x=>x.id!==id);
   await pushState();
@@ -9878,8 +10258,8 @@ document.getElementById('fCaReplacePhoto').addEventListener('change', async (e) 
 document.getElementById('btnCaDeletePhoto').onclick = async () => {
   const p = currentCarroPhoto();
   if(!p) return;
-  if(!confirm('Supprimer cette photo et tous ses impacts annotés ?')) return;
-  if(p.storage_path) await deleteCarrosseriePhotoFile(p.storage_path);
+  if(!confirm('Supprimer cette photo et tous ses impacts annotés ?' + CORBEILLE_AVIS)) return;
+  // Fichier gardé 30 jours avec la fiche dans la corbeille (effacé par purgerCorbeille).
   state.carrosserie_photos = (state.carrosserie_photos||[]).filter(x=>x.id!==p.id);
   await pushState();
   closeModal('modalCarrosserieViewer');
@@ -11560,7 +11940,7 @@ function avisFactures(champ, id){
 }
 async function deleteTravail(id){
   const t = state.travaux.find(x=>x.id===id);
-  if(!confirm('Supprimer définitivement cette intervention ?' + avisFactures('travaux_id', id))) return;
+  if(!confirm('Supprimer cette intervention ?' + CORBEILLE_AVIS + avisFactures('travaux_id', id))) return;
   detacherFactures('travaux_id', id, t && t.ambulance);
   state.travaux = state.travaux.filter(x=>x.id!==id);
   await pushState();
@@ -11659,7 +12039,7 @@ document.getElementById('btnSavePret').onclick = async () => {
 };
 document.getElementById('btnDelPret').onclick = async () => {
   const id = document.getElementById('btnDelPret').dataset.id;
-  if(!confirm('Supprimer définitivement ce prêt ?')) return;
+  if(!confirm('Supprimer ce prêt ?' + CORBEILLE_AVIS)) return;
   state.prets = state.prets.filter(x=>x.id!==id);
   await pushState();
   closeModal('modalPret');
@@ -12078,7 +12458,7 @@ document.getElementById('btnSaveSinistre').onclick = async () => {
 document.getElementById('btnDelSinistre').onclick = async () => {
   const id = document.getElementById('btnDelSinistre').dataset.id;
   const liees = interventionsDuSinistre(id);
-  if(!confirm('Supprimer définitivement ce sinistre ?' + (liees.length ? `\n\n${liees.length} intervention(s) liée(s) seront conservées dans les travaux, sans lien avec le sinistre.` : '') + avisFactures('sinistre_id', id))) return;
+  if(!confirm('Supprimer ce sinistre ?' + CORBEILLE_AVIS + (liees.length ? `\n\n${liees.length} intervention(s) liée(s) seront conservées dans les travaux, sans lien avec le sinistre.` : '') + avisFactures('sinistre_id', id))) return;
   liees.forEach(t=>{ delete t.sinistre_id; });
   const sSup = state.sinistres.find(x=>x.id===id);
   detacherFactures('sinistre_id', id, sSup && sSup.ambulance);
@@ -12177,7 +12557,7 @@ function cascadePrestataireRename(oldNom, newNom){
 }
 document.getElementById('btnDelPrestataire').onclick = async () => {
   const id = document.getElementById('btnDelPrestataire').dataset.id;
-  if(!confirm('Supprimer définitivement ce prestataire ?')) return;
+  if(!confirm('Supprimer ce prestataire ?' + CORBEILLE_AVIS)) return;
   state.prestataires = state.prestataires.filter(x=>x.id!==id);
   await pushState();
   closeModal('modalPrestataire');
@@ -12333,7 +12713,7 @@ function cascadePersonnelRename(oldFull, newFull, oldSigle, newSigle){
 }
 document.getElementById('btnDelPersonnel').onclick = async () => {
   const id = document.getElementById('btnDelPersonnel').dataset.id;
-  if(!confirm('Supprimer définitivement ce collaborateur de la liste ? (les signalements déjà enregistrés à son nom ne sont pas modifiés)')) return;
+  if(!confirm('Supprimer ce collaborateur de la liste ? (les signalements déjà enregistrés à son nom ne sont pas modifiés)' + CORBEILLE_AVIS)) return;
   state.personnel = state.personnel.filter(x=>x.id!==id);
   await pushState();
   closeModal('modalPersonnel');
@@ -13204,13 +13584,11 @@ document.getElementById('btnRedetectAllFactures').onclick = async () => {
 document.getElementById('btnDeleteAllFactures').onclick = async () => {
   const all = state.factures||[];
   if(!all.length){ alert('Aucune facture à supprimer.'); return; }
-  if(!confirm(`Supprimer définitivement les ${all.length} facture(s) importée(s) (et leurs fichiers PDF conservés) ? Cette action est irréversible.`)) return;
+  if(!confirm(`Supprimer les ${all.length} facture(s) importée(s) et leurs fichiers PDF ?` + CORBEILLE_AVIS)) return;
   if(!confirm('Confirmez-vous une seconde fois ? Toutes les factures seront perdues et devront être réimportées.')) return;
   const btn = document.getElementById('btnDeleteAllFactures');
   btn.disabled = true; btn.textContent = 'Suppression en cours...';
-  for(const f of all){
-    if(f.storage_path) await deleteFactureFile(f.storage_path);
-  }
+  // Fichiers PDF gardés 30 jours avec les fiches dans la corbeille (effacés par purgerCorbeille).
   state.factures = [];
   await pushState();
   btn.disabled = false; btn.textContent = '🗑️ Supprimer toutes les factures';
@@ -13249,9 +13627,8 @@ document.getElementById('btnResetMontantsFactures').onclick = async () => {
 document.getElementById('btnDelFacture').onclick = async () => {
   if(!canEditFactures()) return;
   const id = document.getElementById('btnDelFacture').dataset.id;
-  if(!confirm('Supprimer définitivement cette facture (et le fichier PDF associé) ?')) return;
-  const f = state.factures.find(x=>x.id===id);
-  if(f && f.storage_path) await deleteFactureFile(f.storage_path);
+  if(!confirm('Supprimer cette facture et son fichier PDF ?' + CORBEILLE_AVIS)) return;
+  // Fichier PDF gardé 30 jours avec la fiche dans la corbeille (effacé par purgerCorbeille).
   state.factures = state.factures.filter(x=>x.id!==id);
   await pushState();
   closeModal('modalFacture');
@@ -14151,6 +14528,9 @@ const AIDE_FICHES = [
   {titre:'Se connecter', q:['comment me connecter','mot de passe oublie','je n arrive pas a me connecter','se deconnecter'], mots:'connexion connecter compte mot passe oublie identifiant email deconnecter', r:'Bouton « 🔑 Se connecter » en haut (s\'il est affiché), puis votre adresse e-mail et votre mot de passe. Mot de passe oublié ou compte bloqué : contactez le responsable de flotte, qui peut le réinitialiser. Pour quitter un poste partagé : « 🚪 Se déconnecter » en haut.', guide:'ouvrir'},
   {titre:'Comptes utilisateurs', q:['ajouter un utilisateur','creer un compte','changer le role d un compte','retirer l acces'], mots:'compte utilisateur ajouter creer role desactiver acces nouveau employe depart', r:'Ajout : Supabase → Authentication → Users → « Add user » (e-mail, mot de passe, « Auto Confirm User » coché). Puis dans l\'application : <b>Réglages</b> → « Comptes utilisateurs » → choisir le rôle (Gestion, Direction, Direction opérationnelle, Collaborateur, Borne) et le nom → « Enregistrer ». Décocher « Actif » retire immédiatement l\'accès.', vue:'reglages', guide:'profils'},
   {titre:'Journal des modifications', q:['qui a modifie','qui a supprime','historique des modifications','voir les changements'], mots:'journal historique modification modifie supprime qui trace changement avant apres audit', r:'<b>Réglages</b> → « Journal des modifications » (compte de gestion uniquement) : chaque enregistrement est noté par le serveur — date, personne, partie du logiciel, fiche, et pour une modification l\'ancienne valeur (en rouge) et la nouvelle (en vert). Filtres par période, personne, partie et ambulance. Le journal ne peut être ni modifié ni effacé depuis le logiciel. Au-dessus du journal, « 🛡️ Contrôle des champs » liste les modifications d\'un collaborateur ou d\'une borne qui touchaient un champ qui ne les concerne pas (ex. immatriculation, coût) : notées seulement pendant la période d\'observation, refusées ensuite.', vue:'reglages', guide:'profils'},
+  {titre:'Corbeille (récupérer une fiche supprimée)', q:['recuperer une fiche supprimee','annuler une suppression','supprime par erreur','corbeille','restaurer'], mots:'corbeille restaurer recuperer supprime suppression erreur annuler effacer', r:'Une fiche supprimée (intervention, facture, sinistre, prêt, véhicule, appareil, panne, photo de carrosserie, relevé km, prestataire, collaborateur, message, proposition) n\'est pas perdue tout de suite : le serveur la garde <b>30 jours</b> avec ses documents. Compte de gestion : <b>Réglages</b> → « 🗑️ Corbeille (30 jours) » → « ♻️ Restaurer » remet la fiche à sa place. Les liens retirés au moment de la suppression (par exemple des factures détachées d\'une intervention) ne sont pas rétablis automatiquement : les refaire depuis la fiche. Après 30 jours, la fiche et ses fichiers sont effacés pour de bon. Une photo retirée d\'une fiche qui, elle, reste en place n\'est pas concernée.', vue:'reglages', guide:'profils'},
+  {titre:'Tâches en retard (rappel)', q:['taches en retard','rappel lavage','quelles ambulances sont en retard','a faire aujourd hui'], mots:'tache retard rappel lavage desinfection suivi hebdo faire aujourd bouton', r:'Sur l\'<b>État de la flotte</b> (plein écran et vue tactile), le bouton rouge « ⏰ n tâches en retard » s\'ouvre d\'un toucher : il liste, tâche par tâche (suivi hebdo, désinfection complète, désinfection des sacs, lavage extérieur), les ambulances en centrale dont le contrôle est en retard ou n\'a jamais été fait, avec le nombre de jours de retard ; un second toucher le replie. Les péremptions n\'y figurent pas : elles restent signalées sur la carte de l\'ambulance (« Péremption dépassée »). Toucher une ambulance ouvre sa fiche : cocher la case, choisir ses initiales, « ✅ Fait » — elle disparaît alors de la liste. Les ambulances au garage ou en prêt ne sont pas comptées. Quand tout est à jour, le bouton disparaît.', vue:'board', guide:'ouvrir'},
+  {titre:'Exporter vers Excel', q:['exporter excel','tableau excel','telecharger la liste','export'], mots:'excel export exporter telecharger tableau liste feuille fichier xlsx direction couts', r:'Gestion et direction : bouton « 📥 Excel » dans les onglets Signalements véhicules (travaux), Sinistres, Prêts, Véhicules & échéances, Factures, Prestataires, Pannes & réparations, Parc matériel et Carnet (relevés km) : un fichier Excel avec toutes les fiches de l\'onglet (archivées comprises, sans tenir compte des filtres affichés), dates et montants utilisables (tri, filtres, sommes). Sur le <b>Tableau de bord</b>, « 📥 Tout exporter vers Excel » : un seul fichier avec une feuille par partie, plus une feuille « Coûts (factures) » par ambulance et par année. Le fichier est fabriqué sur votre poste : rien n\'est envoyé ailleurs. Il contient des données personnelles : à garder dans l\'entreprise.', vue:'dashboard', guide:'profils'},
   {titre:'Installer une borne en centrale', q:['installer la borne','verrouiller l ecran en centrale','deverrouiller la borne','code borne'], mots:'installer verrouiller deverrouiller borne code ecran centrale poste', r:'Mode gestion → <b>Réglages</b> → « Borne en centrale » : définissez le code borne, puis, <b>sur le poste de la centrale</b>, « Verrouiller ce poste en borne ». Le poste reste en affichage borne (gestion et direction masquées), même après redémarrage ; le mode collaborateur revient seul en borne après 3 minutes sans activité. Pour déverrouiller : bouton « 🔒 Borne », puis le code borne ou le code gestion.', vue:'reglages', guide:'ouvrir'},
   {titre:'Tablette d\'une ambulance', q:['tablette ambulance','ma tablette','voir toute la flotte'], mots:'tablette ambulance fiche flotte retour', r:'Une tablette rattachée à une ambulance (compte « tablette-ace705… », créé dans Réglages → Comptes utilisateurs → Accès techniques) ouvre directement la fiche de SON ambulance dans l\'État de la flotte. « 🚑 Voir toute la flotte » montre toutes les ambulances ; toucher une ambulance ouvre sa fiche par-dessus. Le même choix vaut pour les autres onglets : Carrosserie, Contrôles & matériel et Signalements véhicules (en mode collaborateur) ne montrent que son ambulance (toutes en mode « toute la flotte »), les formulaires de signalement la choisissent d\'office, et la Procédure accident la choisit pour le constat. « ↩ Retour » revient à la fiche de l\'ambulance, et la tablette y revient toute seule après 3 minutes sans utilisation.', vue:'board', guide:'ouvrir'},
   {titre:'Plein écran sur la borne', q:['plein ecran','affichage borne'], mots:'plein ecran borne affichage centrale tactile', r:'Bouton « Plein écran » en haut de l\'État de la flotte : toutes les ambulances sur une seule page, rangées par centrale dans une zone de couleur (Perréard bleu, Grangettes violet, PDN vert d\'eau, BI ardoise), une carte chacune (état en clair, alerte principale, matériel). Pour changer une ambulance de centrale, la faire glisser du doigt (ou à la souris) dans la zone d\'une autre centrale : c\'est enregistré tout de suite, comme dans la vue tactile. Deux zones de plus, « 🔧 Au garage » et « 🤝 En prêt », montrent où sont les autres : une ambulance y passe toute seule pendant un prêt en cours (onglet Prêts) ou une intervention qui l\'immobilise (onglet Travaux), avec le prestataire ou le motif, la date de retour et sa centrale d\'attache ; elle y revient seule à la fin. Une panne imprévue : la faire glisser dans « Au garage » (on la replacera ensuite dans sa centrale). Déposer dans « En prêt » ouvre une fiche de prêt pré-remplie (responsable de flotte seulement). Les cartes s\'adaptent toutes seules au nombre d\'ambulances et à la taille de l\'écran : plus il y en a, plus elles sont petites et simplifiées ; s\'il y en a vraiment trop pour l\'écran, la page défile. Toucher une carte ouvre sa fiche détaillée par-dessus ; « ✕ Fermer », un clic à côté ou Échap la referment. « ✕ Quitter le plein écran » revient à la vue habituelle. La borne se met à jour toute seule et se recharge chaque nuit.', vue:'board', guide:'ouvrir'},
@@ -14379,7 +14759,7 @@ function propositionModifier(id, champ, valeur){
 }
 function propositionSupprimer(id){
   if(!isGestion) return;
-  if(!confirm('Supprimer définitivement cette proposition ?')) return;
+  if(!confirm('Supprimer cette proposition ?' + CORBEILLE_AVIS)) return;
   state.suggestions = (state.suggestions||[]).filter(x=>x.id!==id);
   pushState('Proposition d\'amélioration');
   renderPropositions();
@@ -14468,7 +14848,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261203-135359';
+const VERSION_LOGICIEL = '20261203-175002';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
