@@ -1064,7 +1064,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <select id="siFilterAmb"><option value="">Toutes les ambulances</option></select>
     <select id="siFilterStatut"><option value="">Tous les statuts</option></select>
     <select id="siFilterType"><option value="">Tous les types</option></select>
-    <input type="text" id="siSearch" placeholder="Rechercher (n° sinistre, circonstances...)">
+    <input type="text" id="siSearch" placeholder="Rechercher (n° sinistre, conducteur, circonstances...)">
     <div class="spacer"></div>
     <button class="btn btn-primary gest-only hidden" id="btnAddSinistre">+ Déclarer un sinistre</button>
   </div>
@@ -1072,7 +1072,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <table id="siTable">
       <thead><tr>
         <th>Ambulance</th><th>Date</th><th>Type</th><th>N° sinistre</th><th>Assurance</th><th>Statut</th>
-        <th>Responsabilité</th><th>Franchise CHF</th><th class="gest-only hidden">Actions</th>
+        <th>Responsabilité</th><th>Conducteur</th><th class="gest-only hidden">Actions</th>
       </tr></thead>
       <tbody id="siBody"></tbody>
     </table>
@@ -11702,7 +11702,7 @@ function renderSinistres(){
       <td>${declTag}${escapeHtml(s.ambulance)}</td>
       <td>${fmtDate(s.date_evenement)}</td>
       <td>${escapeHtml(s.type||'—')}</td>
-      <td>${escapeHtml(s.n_sinistre||'—')}</td>
+      <td>${escapeHtml(s.n_sinistre||'—')}${facTag}</td>
       <td>${escapeHtml(s.compagnie_assurance||'—')}</td>
       <td><span class="badge ${s.statut==='Clôturé'?'badge-green':'badge-orange'}">${escapeHtml(s.statut||'')}</span>${(()=>{
         const ouvertes = interventionsDuSinistre(s.id).filter(t=>t.dossier==='En cours' && t.etat!=='Intervention terminée');
@@ -11712,7 +11712,7 @@ function renderSinistres(){
         return `<div style="font-size:11.5px;margin-top:3px;" title="Intervention liée — ${escapeHtml(prochaine.travaux||'')}">📅 ${prochaine.date_debut ? 'RDV '+fmtDate(prochaine.date_debut) : 'RDV à prendre'}${ouvertes.length>1 ? ' (+'+(ouvertes.length-1)+')' : ''}</div>`;
       })()}</td>
       <td>${escapeHtml(s.responsabilite||'—')}</td>
-      <td>${s.franchise_chf!=null && s.franchise_chf!=='' ? parseFloat(s.franchise_chf).toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})+' CHF' : '<span style="color:var(--grey);">—</span>'}${facTag}</td>
+      <td>${s.conducteur ? escapeHtml(s.conducteur) : '<span style="color:var(--grey);">—</span>'}</td>
       <td class="gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}"><button class="icon-btn" onclick="editSinistre('${jsq(s.id)}')">✏️</button></td>
     </tr>`;
   }).join('');
@@ -14402,7 +14402,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261203-123035';
+const VERSION_LOGICIEL = '20261203-132316';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
