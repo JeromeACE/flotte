@@ -2214,7 +2214,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
   <div class="form-grid">
     <label>Ambulance <select id="fCaVeh"></select></label>
     <label id="fCaVueSingleLabel">Vue / angle
-      <select id="fCaVue"><option>Avant</option><option>Arrière</option><option>Latéral gauche</option><option>Latéral droit</option><option>Dessus</option><option>Intérieur</option><option>Autre</option></select>
+      <select id="fCaVue"><option>Avant</option><option>Arrière</option><option>Latéral gauche</option><option>Latéral droit</option><option>3/4 avant gauche</option><option>3/4 avant droit</option><option>3/4 arrière gauche</option><option>3/4 arrière droit</option><option>Dessus</option><option>Intérieur</option><option>Autre</option></select>
     </label>
     <label class="full">Photo(s) <input type="file" id="fCaFiles" accept="image/*" multiple></label>
     <div class="full hidden" id="fCaFilesVues"></div>
@@ -8988,18 +8988,13 @@ async function createAndInstallReplacementAsset(){
   editMaterielIncident(id);
 }
 // Même logique que pour Travaux (onTrPrestataireChange) : pré-remplit le lieu avec
-// l'adresse du prestataire connu, si le champ est encore vide.
+// l'adresse du prestataire choisi (majLieuSelonPrestataire, 03.12.2026).
 function onMiPrestataireChange(){
   const val = document.getElementById('fMiPrestataire').value;
   const isNew = val === '__nouveau__';
   document.getElementById('fMiPrestataireNouveauWrap').classList.toggle('hidden', !isNew);
-  if(isNew){
-    document.getElementById('fMiPrestataireNouveau').value = '';
-  } else {
-    const p = (state.prestataires||[]).find(x=>x.nom===val);
-    const lieuEl = document.getElementById('fMiLieu2');
-    if(p && p.adresse && !lieuEl.value.trim()) lieuEl.value = p.adresse;
-  }
+  if(isNew) document.getElementById('fMiPrestataireNouveau').value = '';
+  majLieuSelonPrestataire('fMiLieu2', isNew ? '' : val);
 }
 // Documents joints à une fiche matériel déjà enregistrée (gestion) — même principe que
 // renderSiDocuments (sinistres) / le bloc photos des tickets véhicule : liste avec
@@ -9366,7 +9361,8 @@ function renderCarrosserie(){
 document.getElementById('caSearch').addEventListener('input', renderCarrosserie);
 document.getElementById('btnToggleArchivedCarro').onclick = () => { showArchivedCarro = !showArchivedCarro; renderCarrosserie(); };
 
-const CARRO_VUE_OPTIONS = ['Avant','Arrière','Latéral gauche','Latéral droit','Dessus','Intérieur','Autre'];
+// Vues 3/4 ajoutées le 03.12.2026 (photos d'angle de l'état de référence carrosserie).
+const CARRO_VUE_OPTIONS = ['Avant','Arrière','Latéral gauche','Latéral droit','3/4 avant gauche','3/4 avant droit','3/4 arrière gauche','3/4 arrière droit','Dessus','Intérieur','Autre'];
 function openAddCarrosseriePhotoModal(presetVeh){
   const vehs = state.vehicules.filter(v=>!v.archive).map(v=>v.nom).sort();
   document.getElementById('fCaVeh').innerHTML = vehs.map(a=>`<option ${a===presetVeh?'selected':''}>${escapeHtml(a)}</option>`).join('');
@@ -10307,19 +10303,26 @@ function fillPrestataireSelect(selectId, currentValue){
     .concat([`<option value="__nouveau__" ${(!known && currentValue)?'selected':''}>➕ Nouveau prestataire...</option>`]);
   document.getElementById(selectId).innerHTML = opts.join('');
 }
-// Quand on choisit un prestataire déjà connu, on pré-remplit le lieu avec son adresse
-// (si le champ Lieu est encore vide) pour éviter la ressaisie.
+// Quand on change de prestataire, le lieu prend l'adresse du nouveau prestataire
+// (03.12.2026 : avant, seulement si le champ Lieu était vide — changer de prestataire
+// gardait l'adresse de l'ancien). Le lieu est remplacé s'il est vide ou s'il contient
+// encore l'adresse d'un prestataire connu ; un lieu saisi à la main est conservé.
+function majLieuSelonPrestataire(lieuId, nomPrestataire){
+  const lieuEl = document.getElementById(lieuId);
+  if(!lieuEl) return;
+  const norm = s => String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+  const actuel = norm(lieuEl.value);
+  const estAdressePrestataire = actuel && (state.prestataires||[]).some(x=>x.adresse && norm(x.adresse)===actuel);
+  if(actuel && !estAdressePrestataire) return;
+  const p = nomPrestataire ? (state.prestataires||[]).find(x=>x.nom===nomPrestataire) : null;
+  lieuEl.value = (p && p.adresse) ? p.adresse : '';
+}
 function onTrPrestataireChange(){
   const val = document.getElementById('fTrPrestataire').value;
   const isNew = val === '__nouveau__';
   document.getElementById('fTrPrestataireNouveauWrap').classList.toggle('hidden', !isNew);
-  if(isNew){
-    document.getElementById('fTrPrestataireNouveau').value = '';
-  } else {
-    const p = (state.prestataires||[]).find(x=>x.nom===val);
-    const lieuEl = document.getElementById('fTrLieu');
-    if(p && p.adresse && !lieuEl.value.trim()) lieuEl.value = p.adresse;
-  }
+  if(isNew) document.getElementById('fTrPrestataireNouveau').value = '';
+  majLieuSelonPrestataire('fTrLieu', isNew ? '' : val);
 }
 // Tant que la date de fin suit automatiquement la date de début (voir editTravail),
 // on la met à jour en direct dès que la date de début change. Dès que l'utilisateur
@@ -14392,7 +14395,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261202-162614';
+const VERSION_LOGICIEL = '20261203-103810';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
