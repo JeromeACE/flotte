@@ -1,3 +1,3 @@
-Préparé le 03.12.2026 12:20
-Dernier enregistrement : 3fbe15d 03.12.2026 12:18 Enregistrement automatique 2026-12-03 12:18 : backups/index_avant_2026-12-03_lavage_exterieur.html
-Code : 20261203-122004
+Préparé le 03.12.2026 12:30
+Dernier enregistrement : e6b2492 03.12.2026 12:26 Enregistrement automatique 2026-12-03 12:26 : backups/_journal_sauvegarde.log, backups/app_state_2026-10-20_175930.json, backups/app_state_2026-10-20_180502.json, backups/app_state_2026-12-03_121858.json, backups/app_state_2026-12-03_122001.json, backups/index_avant_2026-12-03_zone_garage_vide.html
+Code : 20261203-123035
