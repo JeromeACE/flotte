@@ -377,6 +377,28 @@ table tr:hover td{background:#fafbfc;}
 .board-message .bm-until{font-size:11px;font-weight:400;color:#3730a3;}
 .board-message .bm-text{font-size:13px;color:#1e3a8a;white-space:pre-line;}
 .board-message .bm-signature{font-size:11.5px;color:#3730a3;font-style:italic;margin-top:6px;}
+/* Case « Information générale » (03.12.2026, choix B du propriétaire) : sous « Au garage » / « En prêt », en plein écran et en vue tactile ; badge « Nouveau » pendant 24 h. */
+.be-droite, .be-droite-haut{display:contents;}
+.be-grille.be-avec-info .be-droite{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;flex:0 0 var(--be-info-l,320px);}
+.be-grille.be-avec-info .be-droite-haut{display:flex;gap:10px;flex:0 0 auto;min-height:96px;}
+.be-grille.be-avec-info .be-droite-haut .be-zone{flex:1 1 0;min-width:0;}
+.info-case{background:#fff7ed;border:3px solid #f59e0b;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:10px;}
+.be-infos{flex:1;min-height:0;overflow:auto;}
+.info-case-titre{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:#9a3412;font-size:clamp(15px,1.3vw,19px);}
+.info-case-titre small{font-weight:600;font-size:12.5px;color:#b45309;}
+.info-msg{background:#fff;border:1px solid #fed7aa;border-radius:10px;padding:8px 12px;}
+.info-msg-texte{font-size:clamp(16px,1.3vw,21px);font-weight:600;color:#1f2937;line-height:1.3;white-space:pre-line;overflow-wrap:anywhere;}
+.info-msg-sig{font-size:12.5px;color:#9a3412;margin-top:4px;}
+.info-nouveau{display:inline-block;background:#dc2626;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:800;letter-spacing:.02em;animation:infoPulse 2s ease-in-out infinite;vertical-align:middle;}
+@keyframes infoPulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion: reduce){.info-nouveau{animation:none;}}
+.board-tactile-col.board-tactile-info{background:#fff7ed;border:3px solid #f59e0b;display:flex;flex-direction:column;align-items:stretch;gap:10px;}
+.board-tactile-col.board-tactile-info.info-case-aucune{background:var(--card);border:1px dashed var(--border);}
+.info-case-aucune .info-case-vide{color:var(--grey);}
+.board-tactile-info .info-msg-texte{font-size:17px;}
+.info-case-vide{color:#9a3412;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+#view-board:not(.board-mode-tableau) #boardMessageBanner{display:none;}
+body.ma-tablette-fiche #view-board #boardMessageBanner{display:block;}
 .board-message-empty{background:var(--card);border:1px dashed var(--border);color:var(--grey);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
 /* Mode plein ecran de l'onglet Etat de la flotte (ecran partage a la base, mode borne
    affiche en permanence) : masque l'entete/la navigation de l'appli, sans dependre
@@ -460,7 +482,7 @@ body.ma-tablette-fiche #boardColumns{display:none !important;}
 .be-detail-bg.open{display:flex;position:fixed;inset:0;z-index:48;background:rgba(15,23,42,.45);justify-content:center;align-items:flex-start;padding:24px 16px;overflow:auto;}
 .be-detail-panel{background:var(--bg,#f3f4f6);border-radius:14px;width:100%;max-width:480px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.3);}
 .be-detail-panel .be-fermer{display:flex;justify-content:flex-end;margin-bottom:6px;}
-@media (max-width:860px){ body.board-fullscreen .be-grille{flex-direction:column;overflow:auto;} body.board-fullscreen .be-zone{flex:none !important;} body.board-fullscreen .be-zone-cartes{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(220px,auto);} body.board-fullscreen .be-carte{touch-action:pan-y;} }
+@media (max-width:860px){ body.board-fullscreen .be-grille.be-avec-info .be-droite, body.board-fullscreen .be-grille.be-avec-info .be-droite-haut{display:contents;} body.board-fullscreen .be-infos{order:-1;flex:none;overflow:visible;} body.board-fullscreen .be-grille{flex-direction:column;overflow:auto;} body.board-fullscreen .be-zone{flex:none !important;} body.board-fullscreen .be-zone-cartes{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(220px,auto);} body.board-fullscreen .be-carte{touch-action:pan-y;} }
 /* Vue tactile : rappel discret de la couleur de la centrale (choix A, 02.12.2026). */
 .board-tactile-col[data-zc]{border-left:9px solid var(--zc);}
 .board-tactile-col h3 .bt-centrale{background:var(--zl);color:var(--zd);border-radius:7px;padding:2px 10px;font-weight:800;}
@@ -5949,6 +5971,31 @@ function boardMessageIsActive(m, todayStr){
 function activeBoardMessages(){
   return (state.board_messages||[]).filter(m=>boardMessageIsActive(m)).sort((a,b)=>(b.date_debut||b.created_at||'').localeCompare(a.date_debut||a.created_at||''));
 }
+// « Nouveau » pendant 24 h après la création ou la dernière modification du texte.
+function boardMessageNouveau(m){
+  const t = Date.parse(m.maj_at || m.created_at || '');
+  return !!t && Date.now() - t < 24*3600*1000;
+}
+// Contenu de la case « Information générale » (plein écran et vue tactile).
+function infoCaseMessagesHtml(msgs){
+  return msgs.map(m=>`<div class="info-msg">
+      ${boardMessageNouveau(m) ? '<span class="info-nouveau">Nouveau</span> ' : ''}<div class="info-msg-texte">${escapeHtml(m.texte||'')}</div>
+      <div class="info-msg-sig">— ${escapeHtml(m.signe_par||'Direction')}${m.date_fin ? ' · jusqu\'au ' + fmtDate(m.date_fin) : ''}</div>
+    </div>`).join('');
+}
+function infoCaseTitreHtml(msgs){
+  return `<div class="info-case-titre">📣 Information générale${msgs.length>1 ? `<small>${msgs.length} messages</small>` : ''}</div>`;
+}
+function boardInfoTactileHtml(){
+  const msgs = activeBoardMessages();
+  const canManage = isGestion || isDirection || isDirectionOp;
+  const total = (state.board_messages||[]).length;
+  const btn = canManage ? `<button type="button" class="btn btn-outline btn-sm" onclick="openBoardMessagesManager()">✏️ Gérer les messages${total ? ' (' + total + ')' : ''}</button>` : '';
+  if(!msgs.length){
+    return canManage ? `<div class="board-tactile-col board-tactile-info info-case info-case-aucune"><div class="info-case-vide"><span>📣 Aucune information générale en cours.</span>${btn}</div></div>` : '';
+  }
+  return `<div class="board-tactile-col board-tactile-info info-case">${infoCaseTitreHtml(msgs)}${infoCaseMessagesHtml(msgs)}${btn ? `<div>${btn}</div>` : ''}</div>`;
+}
 function renderBoardMessages(){
   const banner = document.getElementById('boardMessageBanner');
   if(!banner) return;
@@ -6024,7 +6071,7 @@ document.getElementById('btnSaveBoardMessage').onclick = async () => {
   if(!state.board_messages) state.board_messages = [];
   if(id){
     const idx = state.board_messages.findIndex(x=>x.id===id);
-    if(idx>=0) state.board_messages[idx] = {...state.board_messages[idx], texte, signe_par: signePar, date_debut: dateDebut, date_fin: dateFin};
+    if(idx>=0){ const avant = state.board_messages[idx]; state.board_messages[idx] = {...avant, texte, signe_par: signePar, date_debut: dateDebut, date_fin: dateFin, ...(avant.texte !== texte ? {maj_at: new Date().toISOString()} : {})}; }
   } else {
     state.board_messages.push({id: uid('BM'), texte, signe_par: signePar, date_debut: dateDebut, date_fin: dateFin, created_at: new Date().toISOString()});
   }
@@ -6123,19 +6170,20 @@ function renderBoardEcran(){
     </button>`;
   };
   const icone = {centrale:'🏢', garage:'🔧', pret:'🤝'};
-  grille.innerHTML = groupes.map(g=>`<div class="be-zone be-zone-${g.zone}" data-zone="${g.zone}" data-centrale="${escapeHtml(g.zone==='centrale' ? g.centrale : '')}" data-n="${g.list.length}" style="${centraleStyleVars(g.centrale)}">
+  const msgs = activeBoardMessages();
+  const zoneHtml = g=>`<div class="be-zone be-zone-${g.zone}" data-zone="${g.zone}" data-centrale="${escapeHtml(g.zone==='centrale' ? g.centrale : '')}" data-n="${g.list.length}" style="${centraleStyleVars(g.centrale)}">
       <div class="be-zone-titre">${icone[g.zone]} ${escapeHtml(g.zone==='garage' ? 'Au garage' : g.centrale)}<small>${g.list.length} ambulance${g.list.length>1?'s':''}</small></div>
       <div class="be-zone-cartes">${g.list.length ? g.list.map(carte).join('') : '<div class="be-zone-vide">Aucune ambulance</div>'}</div>
-    </div>`).join('');
+    </div>`;
+  // Case « Information générale » sous « Au garage » / « En prêt » (03.12.2026).
+  grille.classList.toggle('be-avec-info', msgs.length>0);
+  grille.innerHTML = groupes.filter(g=>g.zone==='centrale').map(zoneHtml).join('')
+    + `<div class="be-droite"><div class="be-droite-haut">${groupes.filter(g=>g.zone!=='centrale').map(zoneHtml).join('')}</div>`
+    + (msgs.length ? `<div class="be-infos info-case">${infoCaseTitreHtml(msgs)}${infoCaseMessagesHtml(msgs)}</div>` : '') + `</div>`;
   wireBeGlisser();
   beAjusterGrille();
   const maintenant = new Date();
   document.getElementById('beHeure').textContent = maintenant.toLocaleDateString('fr-CH',{weekday:'long', day:'numeric', month:'long'}) + ' · ' + maintenant.toLocaleTimeString('fr-CH',{hour:'2-digit', minute:'2-digit'});
-  const msgs = activeBoardMessages();
-  const msgEl = document.getElementById('beMessage');
-  msgEl.classList.toggle('hidden', !msgs.length);
-  msgEl.textContent = msgs.length ? '📣 ' + msgs.map(m=>m.texte||'').join(' · ') : '';
-  msgEl.title = msgEl.textContent;
   if(beDetailVeh && !saisieFicheEnCours()) renderBeDetail();
 }
 // Disposition qui s'adapte au nombre d'ambulances ET à la taille de l'écran (demande du
@@ -6188,13 +6236,28 @@ function beDispositionZones(nb, W, H){
 function beAjusterGrille(){
   const grille = document.getElementById('beGrille');
   if(!grille || !document.body.classList.contains('board-fullscreen')) return;
-  const zones = [...grille.querySelectorAll('.be-zone')];
+  let zones = [...grille.querySelectorAll('.be-zone')];
   zones.forEach(z=>{ z.style.flex = ''; });
   // Téléphone / petite tablette : zones l'une sous l'autre, 2 colonnes (règle CSS ≤ 860 px).
   if(window.innerWidth <= 860){ grille.classList.remove('be-defile','be-compact','be-mini'); return; }
+  // Avec la case « Information générale » : Au garage / En prêt passent dans la colonne de
+  // droite (au-dessus de la case) ; seules les centrales se partagent le reste de la largeur.
+  const avecInfo = grille.classList.contains('be-avec-info');
+  const droite = grille.querySelector('.be-droite'), haut = grille.querySelector('.be-droite-haut');
+  if(haut) haut.style.height = '';
+  const W0 = grille.clientWidth - 20, H = grille.clientHeight - 20;
+  const infoL = avecInfo ? Math.round(Math.min(460, Math.max(300, W0*0.24))) : 0;
+  if(avecInfo && droite) droite.style.setProperty('--be-info-l', infoL + 'px');
+  const autres = avecInfo ? zones.filter(z=>z.dataset.zone!=='centrale') : [];
+  if(avecInfo) zones = zones.filter(z=>z.dataset.zone==='centrale');
   const nb = zones.map(z=>Number(z.dataset.n)||0);
-  const W = grille.clientWidth - 20, H = grille.clientHeight - 20;
+  const W = avecInfo ? W0 - infoL - BE_GAP_ZONE : W0;
   const d = beDispositionZones(nb, W, H);
+  if(avecInfo){
+    const kmax = Math.max(0, ...autres.map(z=>Number(z.dataset.n)||0));
+    autres.forEach(z=>{ const k = Number(z.dataset.n)||0; z.style.setProperty('--zcols', Math.max(1,k)); z.style.setProperty('--be-rows', 1); z.style.flex = `${k ? k*2 : 1} 1 0`; });
+    if(haut && kmax && d && d.ch >= 110) haut.style.height = Math.round(BE_ZONE_BORD_H + Math.min(d.ch, 200)) + 'px';
+  }
   const defile = !d || d.ch < 110;
   grille.classList.toggle('be-defile', defile);
   grille.classList.toggle('be-compact', !defile && d.ch >= 150 && d.ch < 230);
@@ -6556,7 +6619,7 @@ function renderBoardTactile(){
       </div>
     </div>
   `;
-  }).join('');
+  }).join('') + boardInfoTactileHtml();
   wireBoardTactileDrag();
   // Si une fiche était ouverte, on la garde à jour (ex. après une modification
   // ailleurs qui déclenche renderAll) sans forcer l'utilisateur à re-toucher l'icône.
@@ -6662,12 +6725,14 @@ document.getElementById('btnBoardModeTactile').onclick = () => {
   document.getElementById('btnBoardModeTableau').classList.remove('active');
   document.getElementById('boardTactileWrap').classList.remove('hidden');
   document.getElementById('boardColumns').classList.add('hidden');
+  document.getElementById('view-board').classList.remove('board-mode-tableau');
 };
 document.getElementById('btnBoardModeTableau').onclick = () => {
   document.getElementById('btnBoardModeTableau').classList.add('active');
   document.getElementById('btnBoardModeTactile').classList.remove('active');
   document.getElementById('boardColumns').classList.remove('hidden');
   document.getElementById('boardTactileWrap').classList.add('hidden');
+  document.getElementById('view-board').classList.add('board-mode-tableau');
 };
 
 /* ---------- Matériel médical (brancard/scope/aspiration + incidents/manques) ----------
@@ -14069,6 +14134,7 @@ const AIDE_FICHES = [
   {titre:'Prêts de véhicule', q:['preter une ambulance','formation exercice'], mots:'pret preter formation exercice mise disposition', r:'Onglet <b>Prêts</b> : le véhicule passe indisponible pendant la période du prêt, et l\'indisponibilité est annoncée quelques jours avant.', vue:'prets', guide:'gestion'},
   {titre:'Échéances des véhicules', q:['controle bureau des autos','expertise','changement de pneus','convocation'], mots:'echeance controle bureau autos dgs rag pneu service expertise convocation', r:'Onglet <b>Véhicules & échéances</b> : contrôle Bureau des Autos, DGS, RAG, pneus, service. Le bouton enveloppe importe une convocation et crée la fiche travaux.', vue:'vehicules', guide:'gestion'},
   {titre:'Factures', q:['ajouter une facture','importer une facture pdf'], mots:'facture pdf importer montant prestataire rapprochement', r:'Onglet <b>Factures</b> : import PDF avec lecture automatique, rattachement aux travaux ou sinistres.', vue:'factures', guide:'gestion'},
+  {titre:'Information générale (message de la direction)', q:['information generale','message de la direction','ecrire un message sur l etat de la flotte'], mots:'information generale message direction annonce communique etat flotte plein ecran nouveau', r:'Les messages d\'information générale s\'affichent dans une case orange sous « Au garage » et « En prêt », en plein écran comme dans la vue tactile (sur téléphone, tout en haut). Un message créé ou modifié depuis moins de 24 h porte un badge rouge « Nouveau ». La direction et le responsable de flotte les écrivent avec « ✏️ Gérer les messages » (sous la case, ou en haut du tableau détaillé) : texte, signature, date de début et de fin ; après la date de fin, le message disparaît seul. Sans message en cours, la case disparaît du plein écran.', vue:'board'},
   {titre:'Messages en bas de l\'écran', q:['message orange','message gris','fenetre qui disparait'], mots:'message gris orange bas ecran notification disparait', r:'<b>Gris</b> : information, disparaît seul (un clic le ferme). <b>Orange</b> : il manque quelque chose (cadre, initiales, champ obligatoire) ; complétez et renvoyez.', guide:'depannage'},
   {titre:'« Pas pu être enregistrée »', q:['ma modification n a pas ete enregistree','bandeau rouge enregistrement','reessayer maintenant'], mots:'enregistre enregistrement echec erreur reseau connexion reessayer bandeau rouge', r:'Problème de connexion : la modification est gardée sur le poste. Ne fermez pas la page ; cliquez « Réessayer maintenant » quand internet revient.', guide:'depannage'},
   {titre:'« Impossible de lire les données »', q:['impossible de lire les donnees','rien ne s affiche'], mots:'impossible lire donnees serveur charger recharger', r:'L\'application n\'a pas pu charger les données ; par sécurité, rien ne sera enregistré. Vérifiez internet, puis « Recharger la page ».', guide:'depannage'},
@@ -14402,7 +14468,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261203-132316';
+const VERSION_LOGICIEL = '20261203-135359';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
