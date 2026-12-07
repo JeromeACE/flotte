@@ -690,6 +690,9 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 .carro-veh-preview .carro-veh-thumb{flex:1;border-radius:8px;overflow:hidden;background:#eef0f4;position:relative;min-width:0;}
 .carro-veh-preview .carro-veh-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
 .carro-veh-preview .carro-veh-thumb-more{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--grey);font-weight:700;}
+.carro-vues{background:#fffbeb;border:1px solid #fcd34d;color:#78350f;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:10px;line-height:1.9;}
+.carro-vues-ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46;}
+.carro-vue-manque{display:inline-block;background:#fff;border:1px solid #fcd34d;border-radius:999px;padding:0 8px;margin:0 2px;font-size:12px;white-space:nowrap;}
 .carro-veh-empty-preview{height:64px;border-radius:8px;background:#eef0f4;display:flex;align-items:center;justify-content:center;color:var(--grey);font-size:12px;margin-bottom:10px;}
 .carro-thumb{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--border);cursor:pointer;background:#111;aspect-ratio:4/3;}
 .carro-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -1846,7 +1849,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
       <span id="fDiAmbLockNote" class="hidden" style="display:block;font-size:11px;font-weight:400;color:var(--grey);margin-top:4px;">🔒 Véhicule déjà déterminé par le contexte d'ouverture — non modifiable ici.</span>
     </label>
     <label>Vue / angle concerné
-      <select id="fDiVue"><option>Avant</option><option>Arrière</option><option>Latéral gauche</option><option>Latéral droit</option><option>Dessus</option><option>Intérieur</option><option>Autre</option></select>
+      <select id="fDiVue"><option>Avant</option><option>Arrière</option><option>Latéral gauche</option><option>Latéral droit</option><option>3/4 avant gauche</option><option>3/4 avant droit</option><option>3/4 arrière gauche</option><option>3/4 arrière droit</option><option>Dessus</option><option>Intérieur</option><option>Autre</option></select>
     </label>
     <label class="full">Description <textarea id="fDiDescription" placeholder="Position de l'impact sur le véhicule, ce que vous avez constaté..."></textarea></label>
     <label class="full">Photo(s) <input type="file" id="fDiFichiers" multiple accept="image/*"></label>
@@ -2318,6 +2321,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <div class="spacer"></div>
     <button class="btn btn-primary gest-only hidden" id="btnCarroVehAddPhoto">+ Ajouter une photo</button>
   </div>
+  <div id="carroVehVues"></div>
   <div class="carro-photo-grid" id="carroVehPhotoGrid"></div>
   <div class="empty hidden" id="carroVehEmpty">Aucune photo pour ce véhicule pour le moment.</div>
   <div class="modal-actions">
@@ -2330,7 +2334,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
   <div class="form-grid">
     <label>Ambulance <select id="fCaVeh"></select></label>
     <label id="fCaVueSingleLabel">Vue / angle
-      <select id="fCaVue"><option>Avant</option><option>Arrière</option><option>Latéral gauche</option><option>Latéral droit</option><option>3/4 avant gauche</option><option>3/4 avant droit</option><option>3/4 arrière gauche</option><option>3/4 arrière droit</option><option>Dessus</option><option>Intérieur</option><option>Autre</option></select>
+      <select id="fCaVue"><option value="">— Choisir la vue —</option><option>Avant</option><option>Arrière</option><option>Latéral gauche</option><option>Latéral droit</option><option>3/4 avant gauche</option><option>3/4 avant droit</option><option>3/4 arrière gauche</option><option>3/4 arrière droit</option><option>Dessus</option><option>Intérieur</option><option>Autre</option></select>
     </label>
     <label class="full">Photo(s) <input type="file" id="fCaFiles" accept="image/*" multiple></label>
     <div class="full hidden" id="fCaFilesVues"></div>
@@ -2347,7 +2351,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
   <div class="gest-only hidden" style="margin-bottom:8px;">
     <label style="font-size:12.5px;color:#4b5563;">Vue / angle de cette photo
       <select id="caViewerVue" style="margin-left:6px;">
-        <option>Avant</option><option>Arrière</option><option>Latéral gauche</option><option>Latéral droit</option><option>Dessus</option><option>Intérieur</option><option>Autre</option>
+        <option>Avant</option><option>Arrière</option><option>Latéral gauche</option><option>Latéral droit</option><option>3/4 avant gauche</option><option>3/4 avant droit</option><option>3/4 arrière gauche</option><option>3/4 arrière droit</option><option>Dessus</option><option>Intérieur</option><option>Autre</option>
       </select>
     </label>
   </div>
@@ -10024,6 +10028,7 @@ function renderCarrosserie(){
       ${preview}
       <div class="meta">
         <div><b>Photos :</b> ${vehPhotos.length}</div>
+        ${(isGestion||isDirection) && !v.archive ? (()=>{ const m = carroVuesManquantes(v.nom).length, t = CARRO_VUES_REFERENCE.length; return `<div><b>Vues de référence :</b> ${m ? `<span class="badge badge-orange">${t-m}/${t}</span>` : `<span class="badge badge-green">${t}/${t} ✅</span>`}</div>`; })() : ''}
         ${nbNouveau ? `<div><span class="badge badge-red">🆕 ${nbNouveau} impact${nbNouveau>1?'s':''} à vérifier</span></div>` : ''}
       </div>
       <button type="button" class="btn btn-outline btn-sm" style="width:100%;">📷 Voir / compléter la carrosserie</button>
@@ -10041,7 +10046,7 @@ const CARRO_VUE_OPTIONS = ['Avant','Arrière','Latéral gauche','Latéral droit'
 function openAddCarrosseriePhotoModal(presetVeh){
   const vehs = state.vehicules.filter(v=>!v.archive).map(v=>v.nom).sort();
   document.getElementById('fCaVeh').innerHTML = vehs.map(a=>`<option ${a===presetVeh?'selected':''}>${escapeHtml(a)}</option>`).join('');
-  document.getElementById('fCaVue').value = 'Avant';
+  document.getElementById('fCaVue').value = '';
   document.getElementById('fCaFiles').value = '';
   document.getElementById('fCaFilesVues').innerHTML = '';
   document.getElementById('fCaFilesVues').classList.add('hidden');
@@ -10062,13 +10067,21 @@ document.getElementById('fCaFiles').addEventListener('change', (e) => {
   const multiBox = document.getElementById('fCaFilesVues');
   const singleLabel = document.getElementById('fCaVueSingleLabel');
   if(files.length > 1){
-    multiBox.innerHTML = files.map((f,i)=>`
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
-        <span style="flex:1;font-size:12.5px;color:#374151;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📷 ${escapeHtml(f.name)}</span>
+    // Aucune vue choisie d'avance (07.12.2026 : à l'import des 8 photos de l'ACE 705, les
+    // vues proposées dans l'ordre de la liste avaient été gardées → 7 vues fausses).
+    // Miniature de chaque photo pour choisir la vue sans deviner d'après le nom du fichier.
+    caLibererMiniatures();
+    multiBox.innerHTML = `<div style="font-size:12.5px;color:#92400e;margin-bottom:6px;">Choisissez la vue de chaque photo :</div>` + files.map((f,i)=>{
+      const u = URL.createObjectURL(f); caMiniaturesUrls.push(u);
+      return `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <img src="${u}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:4px;border:1px solid var(--border);flex:none;">
+        <span style="flex:1;font-size:12.5px;color:#374151;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(f.name)}</span>
         <select class="fca-file-vue" data-idx="${i}">
-          ${CARRO_VUE_OPTIONS.map((o,oi)=>`<option ${oi===(i%CARRO_VUE_OPTIONS.length)?'selected':''}>${o}</option>`).join('')}
+          <option value="">— Choisir la vue —</option>
+          ${CARRO_VUE_OPTIONS.map(o=>`<option>${o}</option>`).join('')}
         </select>
-      </div>`).join('');
+      </div>`; }).join('');
     multiBox.classList.remove('hidden');
     singleLabel.classList.add('hidden');
   } else {
@@ -10081,8 +10094,13 @@ document.getElementById('btnSaveCarrosseriePhoto').onclick = async () => {
   const veh = document.getElementById('fCaVeh').value;
   const files = Array.from(document.getElementById('fCaFiles').files||[]);
   const perFileSelects = document.querySelectorAll('.fca-file-vue');
-  const vueFor = (i) => perFileSelects.length ? (document.querySelector(`.fca-file-vue[data-idx="${i}"]`)||{}).value || 'Autre' : document.getElementById('fCaVue').value;
+  const vueFor = (i) => perFileSelects.length ? (document.querySelector(`.fca-file-vue[data-idx="${i}"]`)||{}).value || '' : document.getElementById('fCaVue').value;
   if(!veh || !files.length){ alert('Choisissez un véhicule et au moins une photo.'); return; }
+  const sansVue = files.map((f,i)=>i).filter(i=>!vueFor(i));
+  if(sansVue.length){
+    alert(files.length>1 ? `Choisissez la vue de chaque photo (${sansVue.length} sans vue).` : 'Choisissez la vue de la photo (Avant, Arrière, 3/4…).');
+    return;
+  }
   if(!supa){
     alert('Le partage en temps réel n\'est pas connecté (onglet Réglages) : la photo resterait uniquement sur cet appareil et disparaîtrait à la fermeture du navigateur. Connectez d\'abord Supabase dans Réglages.');
     return;
@@ -10106,6 +10124,7 @@ document.getElementById('btnSaveCarrosseriePhoto').onclick = async () => {
   if(ok) await pushState();
   btn.disabled = false; btn.textContent = 'Importer';
   closeModal('modalCarrosseriePhoto');
+  caLibererMiniatures();
   refreshCarrosserieAll();
   if(failed){
     alert((ok ? ok+' photo(s) importée(s).\n\n' : '') +
@@ -10114,9 +10133,29 @@ document.getElementById('btnSaveCarrosseriePhoto').onclick = async () => {
   }
 };
 
+/* ---- Vues de référence (état de la carrosserie) ---- */
+// Les 8 angles qui forment l'état de référence d'une ambulance (Dessus / Intérieur /
+// Autre sont facultatifs). Liste commune à toutes les ambulances, nouvelles comprises.
+const CARRO_VUES_REFERENCE = CARRO_VUE_OPTIONS.slice(0,8);
+let caMiniaturesUrls = [];
+function caLibererMiniatures(){ caMiniaturesUrls.forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); caMiniaturesUrls = []; }
+function carroVuesManquantes(nom){
+  const presentes = new Set((state.carrosserie_photos||[]).filter(p=>p.vehicule===nom).map(p=>p.vue));
+  return CARRO_VUES_REFERENCE.filter(v=>!presentes.has(v));
+}
+function carroOrdreVue(v){ const i = CARRO_VUE_OPTIONS.indexOf(v); return i<0 ? 99 : i; }
+function carroVuesHtml(nom){
+  if(!(isGestion || isDirection)) return '';
+  const manque = carroVuesManquantes(nom);
+  const n = CARRO_VUES_REFERENCE.length - manque.length;
+  if(!manque.length) return `<div class="carro-vues carro-vues-ok">✅ Les ${CARRO_VUES_REFERENCE.length} vues de référence sont présentes.</div>`;
+  return `<div class="carro-vues"><b>📷 Vues de référence : ${n}/${CARRO_VUES_REFERENCE.length}</b> — à photographier : ${manque.map(v=>`<span class="carro-vue-manque">${escapeHtml(v)}</span>`).join(' ')}</div>`;
+}
+
 /* ---- Page dédiée à un véhicule (ouverte depuis une carte de la grille) ---- */
 function renderCarroVehPhotoGrid(){
-  const photos = (state.carrosserie_photos||[]).filter(p=>p.vehicule===caPageVeh).sort((a,b)=>(a.vue||'').localeCompare(b.vue||''));
+  const photos = (state.carrosserie_photos||[]).filter(p=>p.vehicule===caPageVeh).sort((a,b)=>(carroOrdreVue(a.vue)-carroOrdreVue(b.vue)) || (a.uploaded_at||'').localeCompare(b.uploaded_at||''));
+  document.getElementById('carroVehVues').innerHTML = carroVuesHtml(caPageVeh);
   document.getElementById('carroVehEmpty').classList.toggle('hidden', photos.length>0);
   document.getElementById('carroVehPhotoGrid').innerHTML = photos.map(carroThumbHtml).join('');
   document.querySelectorAll('#carroVehPhotoGrid .carro-thumb').forEach(el=>{
@@ -14720,6 +14759,7 @@ const AIDE_FICHES = [
   {titre:'Panne d\'une radio ou d\'un téléphone', q:['la radio 2 ne marche plus','telephone casse','tablette en panne'], mots:'radio polycom telephone tablette appareil precis panne casse ne marche plus', r:'Sur l\'État de la flotte, touchez l\'ambulance, « Afficher » sur la ligne Matériel embarqué, puis l\'icône de l\'appareil (le chiffre indique 1 ou 2) → « Signaler une panne sur cet appareil » (en mode collaborateur). L\'appareil est déjà sélectionné. Sinon : onglet Contrôles & matériel, puis « Quel appareil ? ».', vue:'board', guide:'signaler'},
   {titre:'Déclarer un sinistre', q:['j ai eu un accident','declarer un accident','constat amiable','bris de glace'], mots:'sinistre accident collision constat amiable bris glace vol vandalisme assurance tiers', r:'Mode collaborateur → <b>Signalements véhicules</b> → « Déclarer un sinistre ». Ambulance, date, circonstances, tiers, photos ou constat, votre nom et e-mail. Si le véhicule est immobilisé ou limité aux relèves, l\'accord d\'un cadre est obligatoire.', vue:'suivi', guide:'signaler'},
   {titre:'Signaler un impact carrosserie', q:['rayure','impact carrosserie','choc sans accident'], mots:'carrosserie impact rayure bosse choc photo', r:'Onglet <b>Carrosserie</b> → « Signaler un impact » : photo et emplacement. Pour un accident avec un tiers, utilisez « Déclarer un sinistre ».', vue:'carrosserie', guide:'signaler'},
+  {titre:'Photos de référence de la carrosserie', q:['vues manquantes','photos de référence carrosserie','importer photos carrosserie','quelle vue choisir'], mots:'carrosserie photo reference vue vues angle 3/4 manquante importer', r:'Chaque ambulance doit avoir <b>8 vues de référence</b> : avant, arrière, latéral gauche, latéral droit et les 4 vues « 3/4 ». Onglet <b>Carrosserie</b> : la carte de chaque ambulance indique « Vues de référence : n/8 » et sa fiche liste les vues <b>à photographier</b> (gestion et direction). Pour importer (gestion) : « + Ajouter une photo », choisir une ou plusieurs photos, puis <b>choisir la vue de chaque photo</b> à l\'aide de sa miniature — aucune vue n\'est choisie d\'avance, l\'import est refusé tant qu\'une vue manque. Une nouvelle ambulance a automatiquement la même liste de vues.', vue:'carrosserie'},
   {titre:'Qui sont les cadres ?', q:['qui appeler pour immobiliser','liste des cadres','qui peut donner l accord'], mots:'cadre garde accord telephone appeler qui liste autoriser', r:'Les cadres de garde : <b>{{CADRES}}</b>. Appelez l\'un d\'eux avant d\'immobiliser un véhicule ou de le limiter aux relèves, puis indiquez son nom dans le formulaire.', guide:'cadre'},
   {titre:'Relèves uniquement', q:['vehicule seulement pour les releves','que veut dire releves uniquement'], mots:'releve uniquement limite restriction orange accord', r:'Le véhicule peut encore servir, mais seulement pour les relèves. Accord d\'un cadre obligatoire ; il apparaît en <b>orange</b> avec la bande « Relèves uniquement » jusqu\'à la fin du dossier.', vue:'board', guide:'cadre'},
   {titre:'Immobiliser un véhicule', q:['immobiliser une ambulance','qui peut immobiliser','vehicule bloque','panne bloquante'], mots:'immobiliser immobilise bloquant bloque hors service rouge indisponible accord', r:'Choisissez « Non, immobilisé » (panne, sinistre) ou la gravité « Bloquant » (matériel), après l\'accord téléphonique d\'un cadre dont vous indiquez le nom. Le véhicule passe en <b>rouge</b>.', guide:'cadre'},
@@ -15073,7 +15113,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261203-182021';
+const VERSION_LOGICIEL = '20261207-104126';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
