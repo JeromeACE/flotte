@@ -635,6 +635,8 @@ body.ma-tablette-fiche #boardColumns{display:none !important;}
 .modal-bg.open{display:flex;}
 .modal{background:#fff;border-radius:14px;max-width:640px;width:100%;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.25);}
 .modal h3{margin:0 0 16px;color:var(--navy);}
+.modal-retour{display:inline-block;margin:-6px 0 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.q-precedente{margin-top:4px;}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;}
 .form-grid label{display:flex;flex-direction:column;font-size:12.5px;color:#4b5563;gap:4px;font-weight:600;min-width:0;}
 .form-grid label.full,.form-grid .full{grid-column:1/-1;}
@@ -767,6 +769,55 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
 .maj-banner .btn{background:#fff;color:#1f2a44;}
 .maj-banner .btn:hover{background:#f3f4f6;}
 .status-pill.sync-error{background:#fecaca;color:#7f1d1d;font-weight:700;}
+/* Coûts et statistiques + filtres communs (08.12.2026) */
+.kpi-lite.kl-clic{cursor:pointer;} .kpi-lite.kl-clic:hover{border-color:var(--blue,#378ADD);}
+.kpi-lite .kl-sub{font-size:11.5px;color:var(--grey);margin-top:3px;font-weight:400;}
+.kpi-lite .kl-val .up{color:var(--red);} .kpi-lite .kl-val .down{color:#166534;}
+.fc-periode{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.fc-periode input[type=date]{width:auto;}
+.fc-compte{font-size:12px;color:var(--grey);white-space:nowrap;}
+.fc-compte b{color:var(--navy);}
+th.fc-triable{cursor:pointer;user-select:none;white-space:nowrap;}
+th.fc-triable:hover{background:#eef2f7;}
+th.fc-triable::after{content:' ⇅';color:#b8bec8;font-size:11px;}
+th.fc-triable.fc-asc::after{content:' ▲';color:var(--navy);}
+th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
+.co-cat{margin-bottom:10px;}
+.co-cat-head{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;}
+.co-cat-head:hover .co-lib{text-decoration:underline;}
+.co-cat-head .co-lib{flex:1;font-weight:700;color:var(--navy);}
+.co-cat-head .co-amt{font-weight:700;white-space:nowrap;}
+.co-barre{height:8px;background:#f1f2f4;border-radius:4px;overflow:hidden;margin:4px 0 4px;}
+.co-barre > div{height:100%;}
+.co-sous{display:flex;gap:8px;font-size:12px;padding:2px 0 2px 22px;color:#374151;cursor:pointer;}
+.co-sous:hover span:first-child{text-decoration:underline;}
+.co-sous span:first-child{flex:1;}
+.co-sous .co-pct{color:var(--grey);width:42px;text-align:right;}
+.co-mois{display:flex;align-items:flex-end;gap:4px;height:190px;padding-top:8px;overflow-x:auto;}
+.co-mois-col{flex:1;min-width:26px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.co-mois-pile{width:100%;max-width:38px;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden;}
+.co-mois-lib{font-size:10.5px;color:var(--grey);margin-top:4px;white-space:nowrap;}
+.co-mois-val{font-size:10px;color:var(--grey);margin-bottom:2px;white-space:nowrap;}
+.co-legende{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;margin-top:8px;}
+.co-legende .dot,.cost-legend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;}
+.co-pile-h{display:flex;height:18px;border-radius:6px;overflow:hidden;background:#f1f2f4;flex:1;}
+.co-amb-ligne{display:flex;align-items:center;gap:10px;margin-bottom:8px;cursor:pointer;}
+.co-amb-ligne:hover .co-amb-nom{text-decoration:underline;}
+.co-amb-nom{width:120px;font-size:12.5px;}
+.co-amb-val{width:110px;text-align:right;font-size:12.5px;font-weight:700;}
+.co-total td{font-weight:800;border-top:2px solid var(--border);}
+.co-verif li{margin-bottom:5px;font-size:12.5px;}
+.co-types{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12.5px;}
+.co-types th{text-align:left;font-size:11.5px;color:var(--grey);border-bottom:1px solid var(--border);padding:4px 6px;}
+.co-types td{border-bottom:1px solid #f1f2f4;padding:6px;vertical-align:top;}
+.co-types td .btn{margin-top:4px;}
+.cost-legend .co-leg-sous{padding-left:18px;color:var(--grey);font-size:11.5px;}
+.co-source{font-size:11px;}
+.co-up{color:var(--red);font-weight:700;} .co-down{color:#166534;font-weight:700;}
+.co-cmp td,.co-cmp th{white-space:nowrap;} .co-cmp td:not(:first-child),.co-cmp th:not(:first-child){text-align:right;}
+.co-cmp tr.n1 td:first-child{font-weight:700;color:var(--navy);} .co-cmp tr.n2 td{font-size:12px;color:#374151;} .co-cmp tr.n2 td:first-child{padding-left:26px;}
+.co-cmp-outils{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;font-size:12.5px;}
+.co-cmp-outils select,.co-cmp-outils input{width:auto;}
 </style>
 </head>
 <body>
@@ -851,6 +902,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
   <div class="nav-group">
     <span class="nav-group-label">⚙️ Administration</span>
     <button data-view="factures" class="priv-only hidden">📄 Factures</button>
+    <button data-view="couts" class="priv-only hidden">💰 Coûts &amp; statistiques</button>
     <button data-view="prestataires" class="priv-only hidden">🏢 Prestataires</button>
     <button data-view="reglages" class="gest-only hidden">⚙️ Réglages</button>
     <button data-view="aide">❓ Aide <span id="propNavBadge" class="nav-badge hidden">0</span></button>
@@ -907,7 +959,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
   </div>
 
   <div class="section">
-    <h2>💰 Coûts totaux par véhicule (travaux + sinistres)</h2>
+    <h2>💰 Coûts par ambulance (12 derniers mois)</h2>
     <div id="dashCosts"></div>
   </div>
 </section>
@@ -1122,6 +1174,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
   <div class="toolbar">
     <select id="prFilterAmb"><option value="">Toutes les ambulances</option></select>
     <select id="prFilterEtat"><option value="">Tous les états</option></select>
+    <input type="text" id="prSearch" placeholder="Rechercher (motif, pris en charge par...)">
     <div class="spacer"></div>
     <button class="btn btn-primary gest-only hidden" id="btnAddPret">+ Ajouter un prêt</button>
     <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('prets')" title="Télécharger toutes les fiches de cet onglet dans un fichier Excel">📥 Excel</button>
@@ -1194,6 +1247,7 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
       <option value="a_verifier">À vérifier</option>
       <option value="sans_lien">Sans lien</option>
     </select>
+    <select id="faFilterCat" title="Catégorie de coût (comme dans « Coûts &amp; statistiques »)"><option value="">Toutes les catégories de coût</option></select>
     <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('factures')" title="Télécharger toutes les fiches de cet onglet dans un fichier Excel">📥 Excel</button>
     <input type="text" id="faSearch" placeholder="Rechercher (n° facture, prestataire...)">
     <div class="spacer"></div>
@@ -1211,6 +1265,77 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
       <tbody id="faBody"></tbody>
     </table>
     <div class="empty hidden" id="faEmpty">Aucune facture importée pour le moment.</div>
+  </div>
+</section>
+
+<!-- COÛTS ET STATISTIQUES (08.12.2026) -->
+<section class="view" id="view-couts">
+  <p style="font-size:12.5px;color:#4b5563;margin:0 0 10px;">Toutes les dépenses de la flotte, calculées d'une seule façon : <b>les factures</b> (montant et date de la facture) sauf celles payées directement par l'assurance, <b>la part des sinistres à charge de l'entreprise</b> (franchise, ou coût total − part de l'assurance), et le coût saisi sur une intervention ou une panne qui n'a pas encore de facture. Ce que l'assurance a payé est indiqué à part (🛡️). Choisissez une période, filtrez, cliquez sur une catégorie ou une ambulance pour zoomer, et triez les tableaux en cliquant sur les titres des colonnes. Rien n'est modifié dans les fiches : ce sont des calculs.</p>
+  <div class="toolbar">
+    <select id="coPeriode" title="Période"></select>
+    <span id="coDates" class="hidden" style="display:inline-flex;align-items:center;gap:4px;"><input type="date" id="coDu" title="Du"> → <input type="date" id="coAu" title="Au"></span>
+    <select id="coBase" title="Date utilisée pour ranger une dépense dans la période">
+      <option value="facture">Selon la date de la facture</option>
+      <option value="fiche">Selon la date de l'intervention / de l'événement</option>
+    </select>
+    <select id="coAmb"></select>
+    <select id="coCat"></select>
+    <select id="coSous"></select>
+    <select id="coPrest"></select>
+    <input type="text" id="coSearch" placeholder="Rechercher (libellé, n° facture...)">
+    <label style="flex-direction:row;align-items:center;gap:5px;font-size:12.5px;font-weight:normal;">
+      <input type="checkbox" id="coArchivees" style="width:15px;height:15px;"> Inclure les ambulances archivées
+    </label>
+    <button type="button" class="btn btn-outline btn-sm hidden" id="coReset">✕ Effacer les filtres</button>
+    <div class="spacer"></div>
+    <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterCouts()" title="Télécharger ce qui est affiché (période et filtres compris) dans un fichier Excel">📥 Excel</button>
+  </div>
+  <div class="grid-cards-lite" id="coKpi"></div>
+  <div class="section">
+    <h2>↔️ Comparer deux périodes</h2>
+    <div class="co-cmp-outils">
+      <span>La période choisie en haut est comparée avec</span>
+      <select id="coCmp">
+        <option value="prec">la période précédente (même durée)</option>
+        <option value="an">la même période un an avant</option>
+        <option value="perso">une autre période (du… au…)</option>
+        <option value="">— pas de comparaison —</option>
+      </select>
+      <span id="coCmpDates" class="hidden" style="display:inline-flex;align-items:center;gap:4px;"><input type="date" id="coCmpDu" title="Du"> → <input type="date" id="coCmpAu" title="Au"></span>
+      <select id="coCmpPar" title="Détail de la comparaison">
+        <option value="cat">détail par catégorie</option>
+        <option value="amb">détail par ambulance</option>
+        <option value="prest">détail par prestataire</option>
+      </select>
+    </div>
+    <div id="coCmpRes" style="overflow:auto;"></div>
+  </div>
+  <div class="dash-2col dash-2col-wrap">
+    <div class="section">
+      <h2>🗂️ Par catégorie et sous-catégorie</h2>
+      <div id="coRepart"></div>
+    </div>
+    <div class="section">
+      <h2>📈 Évolution</h2>
+      <div id="coMois"></div>
+    </div>
+  </div>
+  <div class="section">
+    <h2>🚑 Par ambulance</h2>
+    <div style="overflow:auto;"><table id="coAmbTable"><thead></thead><tbody></tbody></table></div>
+    <div style="font-size:11.5px;color:var(--grey);margin-top:6px;">Km parcourus : calculés avec les relevés km (suivi hebdomadaire et relevés de la gestion) au début et à la fin de la période. Coût au km affiché à partir de 100 km parcourus.</div>
+  </div>
+  <div class="section">
+    <h2>🧾 Détail des dépenses</h2>
+    <div style="overflow:auto;"><table id="coTable">
+      <thead><tr><th>Date</th><th>Ambulance</th><th>Catégorie</th><th>Sous-catégorie</th><th>Prestataire</th><th>Libellé</th><th>N° facture / sinistre</th><th>Origine</th><th>Montant CHF</th><th></th></tr></thead>
+      <tbody id="coBody"></tbody>
+    </table></div>
+    <div class="empty hidden" id="coEmpty">Aucune dépense ne correspond aux filtres.</div>
+  </div>
+  <div class="section">
+    <h2>⚠️ À vérifier</h2>
+    <div id="coVerif"></div>
   </div>
 </section>
 
@@ -1651,15 +1776,16 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     </label>
     <label>Type d'intervention
       <select id="fTrType">
-        <option value="">🤖 Détection automatique</option>
+        <option value="">— Choisir le type —</option>
         <option>Maintenance préventive / contrôle officiel</option>
         <option>Réparation mécanique</option>
-        <option>Panne ou casse accessoire</option>
         <option>Carrosserie / sinistre</option>
         <option>Pneus</option>
-        <option>Esthétique / signalétique</option>
+        <option>Aménagement du véhicule</option>
         <option>Autre</option>
       </select>
+      <select id="fTrAmenagement" class="hidden" style="margin-top:6px;" title="Partie de l'ambulance aménagée (statistiques de coûts)"><option value="">🤖 Partie aménagée : détection automatique</option><option>Électricité et éclairage</option><option>Cellule sanitaire (cellule arrière)</option><option>Cabine de conduite (cellule avant)</option><option>Autre aménagement</option></select>
+      <div id="fTrTypeCout" style="font-size:11.5px;color:var(--grey);font-weight:normal;margin-top:3px;"></div>
     </label>
     <label>Priorité
       <select id="fTrPriorite"><option>URGENT</option><option>NON URGENT</option></select>
@@ -1756,14 +1882,19 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     </label>
     <label>Type de problème
       <select id="fTkType">
-        <option value="Panne mécanique">Panne mécanique</option>
-        <option value="Panne ou casse accessoire">Panne ou casse accessoire</option>
+        <option value="Panne mécanique">Panne ou casse</option>
         <option value="Défaut constaté">Défaut constaté (à surveiller)</option>
         <option value="Autre">Autre</option>
       </select>
     </label>
     <label class="full hidden" id="fTkElementWrap">Élément concerné
       <select id="fTkElement">
+        <option value="">Je ne sais pas / plusieurs éléments</option>
+        <option>Moteur / démarrage</option>
+        <option>Freins</option>
+        <option>Direction / suspension</option>
+        <option>Batterie</option>
+        <option>Voyant allumé au tableau de bord</option>
         <option>Clignotants</option>
         <option>Fusibles</option>
         <option>Éclairage / feux</option>
@@ -2215,7 +2346,9 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
     <label>Coût réparation total (CHF) <input type="number" step="0.05" id="fSiCout"></label>
     <label>Montant pris en charge par l'assurance (CHF) <input type="number" step="0.05" id="fSiMontantAssurance"></label>
     <label>Franchise (CHF) — à charge de l'entreprise <input type="number" step="0.05" id="fSiFranchise" placeholder="1000"></label>
-    <div class="lock-note" style="grid-column:1/-1;">💡 Le coût réparation total et le montant pris en charge par l'assurance restent des informations du dossier. Seule la <b>franchise</b> est comptabilisée comme coût du sinistre dans le tableau de bord et les totaux par véhicule, puisque c'est le montant réellement payé par l'entreprise. Franchise standard : 1000 CHF pour un sinistre où notre véhicule est responsable (pré-rempli automatiquement, modifiable).</div>
+    <label style="flex-direction:row;align-items:center;gap:8px;"><input type="checkbox" id="fSiFranchiseOfferte" style="width:16px;height:16px;"> Franchise offerte par l'assurance</label>
+    <div id="fSiBilan" style="grid-column:1/-1;font-size:13px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:8px 10px;"></div>
+    <div class="lock-note" style="grid-column:1/-1;">💡 L'assurance paie directement le garage : ses montants ne sont pas des coûts de l'entreprise. Est compté dans les coûts : <b>coût total − part de l'assurance</b> quand les deux sont connus (ou calculés d'après les factures du sinistre), sinon la <b>franchise</b> (0 si elle est offerte). Les montants payés par l'assurance apparaissent à part dans « Coûts &amp; statistiques ». Franchise standard : 1000 CHF pour un sinistre où notre véhicule est responsable (pré-remplie, modifiable).</div>
     <label>Date de clôture <input type="date" id="fSiDateCloture"></label>
     <label class="full">Commentaires <textarea id="fSiCommentaires"></textarea></label>
   </div>
@@ -2295,11 +2428,16 @@ footer.appfoot{text-align:center;font-size:11.5px;color:#9ca3af;padding:20px;}
       Fournitures et divers (pneus, AdBlue, liquides, consommables...)
     </label>
     <label>Montant (CHF) <input type="number" step="0.05" id="fFaMontant"></label>
+    <label>Catégorie de coût (statistiques) <select id="fFaCategorie"></select><span id="fFaCategorieNote" style="font-size:11.5px;color:var(--grey);font-weight:normal;margin-top:3px;"></span></label>
     <label class="full">Fiche liée (intervention véhicule ou panne / réparation de matériel)
       <select id="fFaTravaux"><option value="">— Aucune —</option></select>
     </label>
     <label class="full">Sinistre à lier (si la facture concerne un sinistre en cours)
       <select id="fFaSinistre"><option value="">— Aucun —</option></select>
+    </label>
+    <label class="full hidden" id="fFaPayeParWrap">Payée par
+      <select id="fFaPayePar"><option value="assurance">🛡️ L'assurance (directement au garage) — pas un coût de l'entreprise</option><option value="entreprise">💰 L'entreprise — comptée dans les coûts</option></select>
+      <span id="fFaPayeParNote" style="font-size:11.5px;color:var(--grey);font-weight:normal;margin-top:3px;"></span>
     </label>
     <label class="full">Fichier <span id="faFileLink" style="font-weight:400;"></span></label>
     <label class="full">Texte détecté sur la facture (lecture automatique — sert à vérifier la fiabilité de la détection)
@@ -2821,13 +2959,13 @@ function ambOptionLabel(nom){
    ce classement déduit une catégorie à partir de la description et du prestataire,
    pour garder la fiche simple à remplir tout en permettant de filtrer/analyser
    les coûts par type d'intervention. */
-const TYPES_INTERVENTION = ['Maintenance préventive / contrôle officiel','Réparation mécanique','Panne ou casse accessoire','Carrosserie / sinistre','Pneus','Esthétique / signalétique','Autre'];
+const TYPES_INTERVENTION = ['Maintenance préventive / contrôle officiel','Réparation mécanique','Carrosserie / sinistre','Pneus','Aménagement du véhicule','Autre'];
 function classifyTypeIntervention(travauxText, prestataireNom){
   const d = (travauxText||'').toLowerCase();
   const p = (prestataireNom||'').toLowerCase();
-  if(d.includes('flocage')) return 'Esthétique / signalétique';
+  if(d.includes('flocage') || d.includes('lettrage') || d.includes('signalétique')) return 'Carrosserie / sinistre';
+  if(d.includes('aménag') || d.includes('amenag') || d.includes('transformation')) return 'Aménagement du véhicule';
   if(d.includes('carross') || d.includes('sinistre') || d.includes('accident') || d.includes('redress') || d.includes('renforcer')) return 'Carrosserie / sinistre';
-  if(d.includes('accessoire')) return 'Panne ou casse accessoire';
   if(d.includes('pneu') || d.includes('parallélisme') || d.includes('parallelisme')) return 'Pneus';
   if(d.includes('visite technique') || d.includes('contrôle technique') || d.includes('controle technique') || d.includes('inspection dgs') || d.includes('contrôle rag') || d.includes('controle rag') || d.includes('révision') || d.includes('revision') || d.trim()==='service' || p.includes('bureau des autos') || p.includes('service médecin cantonal')) return 'Maintenance préventive / contrôle officiel';
   if(d.includes('présentation') || d.includes('presentation') || d.includes('prêt canton') || d.includes('pret canton') || d.includes('salon') || d.includes('formasim') || d.includes('esamb')) return 'Autre';
@@ -2837,10 +2975,9 @@ function typeBadgeClass(type){
   return {
     'Maintenance préventive / contrôle officiel':'badge-green',
     'Réparation mécanique':'badge-orange',
-    'Panne ou casse accessoire':'badge-grey',
     'Carrosserie / sinistre':'badge-red',
     'Pneus':'badge-blue',
-    'Esthétique / signalétique':'badge-grey',
+    'Aménagement du véhicule':'badge-blue',
     'Autre':'badge-grey',
   }[type] || 'badge-grey';
 }
@@ -3592,7 +3729,7 @@ const VIEWS_PUBLIC = ['board','carrosserie','materiel','suivi','accident','aide'
 // deux listes quand un nouvel onglet est ajouté (bug corrigé au passage : materiel-
 // reserve/materiel-reparation manquaient ici, ce qui renvoyait la gestion vers le
 // tableau de bord si un renderAll() survenait pendant qu'elle consultait ces onglets).
-const VIEWS_GESTION = ['dashboard','vehicules','board','carrosserie','materiel','suivi','materiel-travaux','materiel-fiches','prets','sinistres','accident','prestataires','factures','carnet','reglages','aide'];
+const VIEWS_GESTION = ['dashboard','vehicules','board','carrosserie','materiel','suivi','materiel-travaux','materiel-fiches','prets','sinistres','accident','prestataires','factures','couts','carnet','reglages','aide'];
 const VIEWS_DIRECTION = VIEWS_GESTION.filter(v=>v!=='reglages');
 function allowedViews(){
   if(isGestion) return VIEWS_GESTION;
@@ -4623,8 +4760,8 @@ function exportFeuille(cle){
     lignes:(state.travaux||[]).slice().sort(parDate('date_debut')).map(t=>[t.ambulance, t.date_debut, t.date_fin, t.type_intervention, t.travaux, t.etat, t.dossier, t.priorite, t.prestataire, t.lieu, !!t.immobilise, t.roulant==='releve', t.cout_chf, t.garantie, t.ticket ? 'oui' : 'non', t.declarant, t.km, t.commentaires])};
   if(cle === 'factures') return {nom:'Factures', colonnes:[T('Date facture','date'), T('N° facture'), T('Prestataire'), T('Ambulance'), T('Montant CHF','chf'), T('Intervention liée','texte',40), T('Fournitures et divers'), T('Fichier','texte',40)],
     lignes:(state.factures||[]).slice().sort(parDate('date_facture')).map(f=>[f.date_facture, f.numero_facture, f.prestataire, f.sans_vehicule ? 'Générale (sans véhicule)' : f.vehicule_nom, f.montant, f.travaux_id ? libTravail(f.travaux_id) : (f.materiel_incident_id ? 'Panne / réparation de matériel' : ''), !!f.fournitures_diverses, f.filename])};
-  if(cle === 'sinistres') return {nom:'Sinistres', colonnes:[T('Date','date'), T('Heure'), T('Ambulance'), T('Type'), T('N° sinistre'), T('Conducteur'), T('Circonstances','texte',45), T('Dégâts','texte',35), T('Responsabilité'), T('Tiers impliqué'), T('Peut rouler'), T('Statut'), T('Assurance'), T('Franchise CHF','chf'), T('Coût réparation CHF','chf'), T('Montant assurance CHF','chf'), T('Date de clôture','date'), T('Commentaires','texte',40)],
-    lignes:(state.sinistres||[]).slice().sort(parDate('date_evenement')).map(s=>[s.date_evenement, s.heure_evenement, s.ambulance, s.type, s.n_sinistre, s.conducteur, s.circonstances, s.degats, s.responsabilite, s.tiers_implique, s.roulant==='releve' ? 'relèves uniquement' : s.roulant==='non' ? 'non (immobilisé)' : s.roulant==='oui' ? 'oui' : '', s.statut, s.compagnie_assurance, s.franchise_chf, s.cout_reparation, s.montant_assurance, s.date_cloture, s.commentaires])};
+  if(cle === 'sinistres') return {nom:'Sinistres', colonnes:[T('Date','date'), T('Heure'), T('Ambulance'), T('Type'), T('N° sinistre'), T('Conducteur'), T('Circonstances','texte',45), T('Dégâts','texte',35), T('Responsabilité'), T('Tiers impliqué'), T('Peut rouler'), T('Statut'), T('Assurance'), T('Franchise CHF','chf'), T('Coût réparation CHF','chf'), T('Montant assurance CHF','chf'), T('Franchise offerte'), T('Payé par l\'assurance CHF','chf'), T('À charge de l\'entreprise CHF','chf'), T('Date de clôture','date'), T('Commentaires','texte',40)],
+    lignes:(state.sinistres||[]).slice().sort(parDate('date_evenement')).map(s=>[s.date_evenement, s.heure_evenement, s.ambulance, s.type, s.n_sinistre, s.conducteur, s.circonstances, s.degats, s.responsabilite, s.tiers_implique, s.roulant==='releve' ? 'relèves uniquement' : s.roulant==='non' ? 'non (immobilisé)' : s.roulant==='oui' ? 'oui' : '', s.statut, s.compagnie_assurance, s.franchise_chf, s.cout_reparation, s.montant_assurance, s.franchise_offerte ? 'oui' : '', (b=>b.assurance)(sinistreBilan(s)), sinistreBilan(s).part, s.date_cloture, s.commentaires])};
   if(cle === 'prets') return {nom:'Prêts', colonnes:[T('Ambulance'), T('Date début','date'), T('Date fin','date'), T('Motif','texte',40), T('État'), T('Pris en charge par')],
     lignes:(state.prets||[]).slice().sort(parDate('date_debut')).map(p=>[p.ambulance, p.date_debut, p.date_fin, p.motif, p.etat, p.pris_en_charge_par])};
   if(cle === 'pannes') return {nom:'Pannes matériel', colonnes:[T('Déclaré le','date'), T('Ambulance'), T('Équipement'), T('Appareil'), T('Type'), T('Gravité'), T('État'), T('Description','texte',45), T('Prestataire'), T('Parti en réparation','date'), T('Retour prévu','date'), T('Terminé le','date'), T('Déclarant'), T('Coût CHF','chf')],
@@ -4689,9 +4826,123 @@ document.getElementById('btnCbActualiser').addEventListener('click', ()=>{ cbDer
 document.querySelector('nav.tabs button[data-view="reglages"]').addEventListener('click', ()=>setTimeout(renderCorbeille, 0));
 
 /* ---------- Modales ---------- */
-function openModal(id){ document.getElementById(id).classList.add('open'); }
-function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); }));
+/* ---------- Bouton « ← Retour » entre fenêtres (08.12.2026, demande du propriétaire) ----------
+   Quand une fenêtre en ferme une autre pour s'ouvrir (facture → intervention, Coûts → fiche,
+   appareil → dossier de panne…), la fenêtre de départ est mémorisée dans modalPile et un
+   bouton « ← Retour » apparaît. Retour : fenêtre de départ rouverte avec ses données à jour,
+   ou telle qu'on l'avait laissée si on avait commencé à la modifier (saisie conservée).
+   Détection : fermeture puis ouverture pendant le même clic (window.event) ou dans les 50 ms. */
+let modalPile = [];
+let modalDernierFerme = null;
+let modalOuvreurEnCours = null;   // fonction qui rouvre la fiche (posée par les fonctions edit…)
+let modalRetourEnCours = false;
+function modalTitre(m){ const h = m && m.querySelector('h3'); return h ? h.textContent.trim().slice(0, 60) : 'fenêtre précédente'; }
+function modalUneOuverte(){ return !!document.querySelector('.modal-bg.open'); }
+function openModal(id){
+  const m = document.getElementById(id);
+  const navigation = !modalRetourEnCours && modalDernierFerme
+    && ((window.event && modalDernierFerme.ev === window.event) || Date.now() - modalDernierFerme.t < 50);
+  if(navigation){
+    const p = modalDernierFerme;
+    // Même fenêtre réutilisée : son contenu va être remplacé, il faut pouvoir la recréer.
+    if(p.id !== id || p.rouvrir) modalPile.push(p);
+  } else if(!modalRetourEnCours && !modalUneOuverte()){
+    modalPile = [];
+  }
+  modalDernierFerme = null;
+  m._rouvrir = modalOuvreurEnCours;
+  m.dataset.modifie = '';
+  const ancien = m.querySelector(':scope > .modal > .modal-retour');
+  if(ancien) ancien.remove();
+  if((navigation || modalRetourEnCours) && modalPile.length){
+    const prec = modalPile[modalPile.length - 1];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn btn-outline btn-sm modal-retour';
+    b.textContent = '← Retour : ' + prec.titre;
+    b.title = 'Revenir à la fenêtre précédente';
+    b.onclick = () => modalRetour();
+    const boite = m.querySelector(':scope > .modal');
+    if(boite) boite.insertBefore(b, boite.firstChild);
+  }
+  m.classList.add('open');
+}
+function closeModal(id){
+  const m = document.getElementById(id);
+  if(!m) return;
+  if(m.classList.contains('open')){
+    modalDernierFerme = {id, ev: window.event || null, t: Date.now(), modifie: m.dataset.modifie === '1', rouvrir: m._rouvrir || null, titre: modalTitre(m)};
+  }
+  m.classList.remove('open');
+}
+function modalRetour(sansConfirmer){
+  const ouvertes = [...document.querySelectorAll('.modal-bg.open')];
+  const cur = ouvertes.reverse().find(x=>x.querySelector(':scope > .modal > .modal-retour')) || ouvertes[0];
+  if(!modalPile.length){ if(cur) closeModal(cur.id); return; }
+  if(cur && cur.dataset.modifie === '1' && !sansConfirmer && !confirm('Revenir à la fenêtre précédente sans enregistrer vos modifications ?')) return;
+  const p = modalPile.pop();
+  if(cur) cur.classList.remove('open');
+  modalDernierFerme = null;
+  modalRetourEnCours = true;
+  try {
+    if(p.rouvrir && !p.modifie) p.rouvrir();
+    else {
+      const m = document.getElementById(p.id);
+      if(m){ m.dataset.modifie = p.modifie ? '1' : ''; m.classList.add('open'); }
+    }
+  } finally { modalRetourEnCours = false; }
+}
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) closeModal(m.id); });
+  // Fenêtre modifiée par l'utilisateur (pas par le logiciel) : demande avant de la quitter.
+  ['input','change'].forEach(ev=>m.addEventListener(ev, e => { if(e.isTrusted) m.dataset.modifie = '1'; }));
+});
+// Les fonctions qui ouvrent une fiche existante indiquent comment la rouvrir (données à jour).
+['editTravail','editSinistre','editFacture','editMaterielIncident','editMaterielAsset','openMaterielAssetView','openBoardIncidentView','editPret','editVehicule','editPrestataire'].forEach(nom=>{
+  const orig = window[nom];
+  if(typeof orig !== 'function') return;
+  window[nom] = function(...args){
+    const avant = modalOuvreurEnCours;
+    modalOuvreurEnCours = () => window[nom](...args);
+    try { return orig.apply(this, args); } finally { modalOuvreurEnCours = avant; }
+  };
+});
+
+/* ---------- Bouton retour du téléphone / de la tablette / du navigateur (08.12.2026) ----------
+   Une fenêtre ouverte = une étape dans l'historique du navigateur : le bouton retour ferme
+   la fenêtre (ou revient à la précédente) au lieu de quitter le logiciel. */
+let histModal = false, histIgnorer = false;
+function histAuMoinsUneFenetre(){
+  return modalUneOuverte() || !!document.querySelector('#beDetail.open');
+}
+function histSynchroniser(){
+  const ouvert = histAuMoinsUneFenetre();
+  if(ouvert && !histModal){
+    try { history.pushState({flotteFenetre: 1}, ''); histModal = true; } catch(e){}
+  } else if(!ouvert && histModal && history.state && history.state.flotteFenetre){
+    histModal = false; histIgnorer = true;
+    try { history.back(); } catch(e){ histIgnorer = false; }
+  } else if(!ouvert){
+    histModal = false;
+  }
+}
+(function(){
+  const obs = new MutationObserver(()=>histSynchroniser());
+  document.querySelectorAll('.modal-bg, #beDetail').forEach(el=>obs.observe(el, {attributes:true, attributeFilter:['class']}));
+})();
+window.addEventListener('popstate', () => {
+  histModal = false;
+  if(histIgnorer){ histIgnorer = false; histSynchroniser(); return; }
+  const ouvertes = [...document.querySelectorAll('.modal-bg.open')];
+  const haut = ouvertes[ouvertes.length - 1];
+  if(haut){
+    if(haut.dataset.modifie === '1' && !confirm('Fermer cette fenêtre sans enregistrer vos modifications ?')){ histSynchroniser(); return; }
+    if(modalPile.length && haut.querySelector(':scope > .modal > .modal-retour')) modalRetour(true);
+    else closeModal(haut.id);
+  } else if(document.querySelector('#beDetail.open')){
+    fermerBeDetail();
+  }
+  histSynchroniser();
+});
 
 /* ---------- Navigation ---------- */
 document.querySelectorAll('nav.tabs button').forEach(btn=>{
@@ -4797,6 +5048,7 @@ function renderAccidentQuestions(){
     h += `<div class="acc-q"><p>${escapeHtml(q.t)}</p>${q.o.map(o=>`<button type="button" class="${accRep[q.k] === o[0] ? 'on' : ''}" onclick="accRepondre('${q.k}', ${typeof o[0] === 'string' ? `'${o[0]}'` : o[0]})">${escapeHtml(o[1])}</button>`).join('')}</div>`;
     if(accRep[q.k] === undefined) break;
   }
+  if(Object.keys(accRep).length) h += '<button type="button" class="btn btn-outline btn-sm q-precedente" onclick="accPrecedente()">← Question précédente</button>';
   zq.innerHTML = h;
   const c = accConsignes();
   zc.innerHTML = c ? c.map(([coul, titre, lignes])=>`<div class="acc-carte ${coul}"><h3>${escapeHtml(titre)}</h3>${lignes.map(l=>`<label><input type="checkbox" onchange="this.parentNode.classList.toggle('fait', this.checked)"> <span>${escapeHtml(l)}</span></label>`).join('')}</div>`).join('')
@@ -4806,6 +5058,13 @@ function accRepondre(k, v){
   const i = ACC_QUESTIONS.findIndex(q=>q.k === k);
   ACC_QUESTIONS.slice(i).forEach(q=>delete accRep[q.k]);
   accRep[k] = v;
+  renderAccidentQuestions();
+}
+// Annule la dernière réponse donnée (08.12.2026).
+function accPrecedente(){
+  const repondues = ACC_QUESTIONS.filter(q=>accRep[q.k] !== undefined);
+  if(!repondues.length) return;
+  delete accRep[repondues[repondues.length - 1].k];
   renderAccidentQuestions();
 }
 document.getElementById('btnAccRecommencer').onclick = () => { accRep = {}; renderAccidentQuestions(); };
@@ -4966,6 +5225,753 @@ function renderAccident(){
   if(sig !== accDocsSignature){ accDocsSignature = sig; renderAccidentDocs(); }
 }
 
+/* ===== Coûts et statistiques (08.12.2026) =====
+   Une seule façon de compter, utilisée par le tableau de bord ET l'onglet « Coûts &
+   statistiques » : les FACTURES (montant, date de la facture), les FRANCHISES des
+   sinistres, et le coût saisi à la main sur une intervention ou une panne qui n'a
+   encore aucune facture (sinon ce serait compté deux fois). Rien n'est enregistré :
+   tout est recalculé à l'affichage (aucune facture ni aucun coût n'est modifié).
+   Chaque dépense reçoit une catégorie et une sous-catégorie, déduites de la fiche liée
+   (type d'intervention, panne de matériel, sinistre…) ou choisies à la main sur la
+   facture (champ facultatif « categorie_cout » = « cat|sous-catégorie »). */
+const COUT_CATS = [
+  {k:'entretien', lib:'🛠️ Entretien prévu', color:'#1D9E75', sous:['Contrat d\'entretien','Service et contrôles officiels','Pneus']},
+  {k:'reparation', lib:'🔧 Réparations', color:'#378ADD', sous:['Mécanique','Autre réparation']},
+  {k:'amenagement', lib:'🚐 Aménagement du véhicule', color:'#D4537E', sous:['Électricité et éclairage','Cellule sanitaire (cellule arrière)','Cabine de conduite (cellule avant)','Autre aménagement']},
+  {k:'sinistre', lib:'🚨 Sinistres et carrosserie', color:'#D85A30', sous:['Réparation carrosserie / sinistre','Esthétique / signalétique','Franchise / part à charge']},
+  {k:'materiel', lib:'🩺 Matériel médical', color:'#7F56D9', sous:['Réparation d\'appareil','Manque de matériel','Manque de médicament']},
+  {k:'fournitures', lib:'🛒 Fournitures', color:'#BA7517', sous:['Pneus et montage','Liquides (AdBlue, huile…)','Pièces et divers']},
+  {k:'generaux', lib:'📁 Frais généraux', color:'#888780', sous:['Frais généraux']},
+  {k:'aclasser', lib:'❔ À classer', color:'#B4B2A9', sous:['Facture sans fiche liée']}
+];
+const COUT_SOURCES = {facture:'Facture', franchise:'Franchise / part sinistre', saisie:'Coût saisi (sans facture)'};
+function coutCat(k){ return COUT_CATS.find(c=>c.k===k) || COUT_CATS[COUT_CATS.length-1]; }
+function coutCatNom(k){ return coutCat(k).lib.replace(/^\S+\s/,''); }
+function coutNum(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function chf(n){ return (Number(n)||0).toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function chfCourt(n){ return (Number(n)||0).toLocaleString('fr-CH',{maximumFractionDigits:0}); }
+function coutClasserTravail(t){
+  if(t.sinistre_id) return ['sinistre','Réparation carrosserie / sinistre'];
+  const type = typeTravail(t);
+  if(type==='Aménagement du véhicule') return ['amenagement', amenagementZone(t)];
+  if(type==='Carrosserie / sinistre' && /flocage|lettrage|signal[ée]tique|autocollant|logo/i.test(t.travaux||'')) return ['sinistre','Esthétique / signalétique'];
+  return (TYPE_INTERVENTION_COUT[type] || ['reparation','Mécanique']).slice();
+}
+// Aménagement du véhicule (cellule sanitaire = compartiment patient, cabine de conduite,
+// électricité embarquée) : partie choisie dans la fiche Travaux, sinon déduite de la description.
+const AMENAGEMENT_ZONES = ['Électricité et éclairage','Cellule sanitaire (cellule arrière)','Cabine de conduite (cellule avant)','Autre aménagement'];
+function amenagementZone(t){
+  if(t.amenagement_zone && AMENAGEMENT_ZONES.includes(t.amenagement_zone)) return t.amenagement_zone;
+  const d = (t.travaux||'').toLowerCase();
+  if(/[ée]lectri|[ée]clairage|prise|chargeur|c[âa]bl|\bled\b|onduleur|convertisseur|batterie auxiliaire|220 ?v|230 ?v|12 ?v/.test(d)) return 'Électricité et éclairage';
+  if(/cabine|tableau de bord|console|si[eè]ge conducteur|poste de conduite/.test(d)) return 'Cabine de conduite (cellule avant)';
+  if(/cellule|placard|rangement|casier|armoire|arri[eè]re|compartiment/.test(d)) return 'Cellule sanitaire (cellule arrière)';
+  return 'Autre aménagement';
+}
+function coutClasserPanne(m){
+  if(m.type==='Manque matériel') return ['materiel','Manque de matériel'];
+  if(m.type==='Manque médicament') return ['materiel','Manque de médicament'];
+  return ['materiel','Réparation d\'appareil'];
+}
+function coutClasserFactureAuto(f){
+  const txt = (String(f.texte_extrait||'').slice(0,4000)+' '+(f.prestataire||'')+' '+(f.filename||'')).toLowerCase();
+  if(f.travaux_id){ const t = state.travaux.find(x=>x.id===f.travaux_id); if(t) return coutClasserTravail(t); }
+  if(f.sinistre_id) return ['sinistre','Réparation carrosserie / sinistre'];
+  if(f.materiel_incident_id){ const m = (state.materiel_incidents||[]).find(x=>x.id===f.materiel_incident_id); return m ? coutClasserPanne(m) : ['materiel','Réparation d\'appareil']; }
+  if(f.fournitures_diverses){
+    if(/pneu|euromaster|jante/.test(txt)) return ['fournitures','Pneus et montage'];
+    if(/adblue|huile|liquide|lave-glace|antigel/.test(txt)) return ['fournitures','Liquides (AdBlue, huile…)'];
+    return ['fournitures','Pièces et divers'];
+  }
+  if(/contrat de service|contrat d.entretien|msi plus/.test(txt)) return ['entretien','Contrat d\'entretien'];
+  if(f.sans_vehicule) return ['generaux','Frais généraux'];
+  return ['aclasser','Facture sans fiche liée'];
+}
+// [catégorie, sous-catégorie, choisie à la main ?]
+// Facture reliée à une fiche (intervention existante, panne, sinistre) : la catégorie vient
+// de la fiche, jamais du choix manuel (évite deux classements différents pour une même dépense).
+function coutFactureLiee(f){
+  return !!((f.travaux_id && (state.travaux||[]).some(x=>x.id===f.travaux_id)) || f.materiel_incident_id || f.sinistre_id);
+}
+function coutClasserFacture(f){
+  if(f.categorie_cout && !coutFactureLiee(f)){
+    const [k, sous] = String(f.categorie_cout).split('|');
+    if(COUT_CATS.some(c=>c.k===k)) return [k, sous || coutCat(k).sous[0], true];
+  }
+  return coutClasserFactureAuto(f).concat(false);
+}
+/* ---------- Cohérence type d'intervention ↔ factures (08.12.2026) ----------
+   Une facture liée à une intervention prend TOUJOURS la catégorie de coût du type de
+   l'intervention (TYPE_INTERVENTION_COUT) : un seul endroit à corriger, la fiche Travaux.
+   incoherencesTravail signale ce qui ne colle pas (type jamais choisi, prestataire
+   spécialisé, sinistre, description) ; rien n'est corrigé sans un clic. */
+const TYPE_INTERVENTION_COUT = {
+  'Maintenance préventive / contrôle officiel': ['entretien','Service et contrôles officiels'],
+  'Pneus': ['entretien','Pneus'],
+  'Réparation mécanique': ['reparation','Mécanique'],
+  'Aménagement du véhicule': ['amenagement','Autre aménagement'],
+  'Autre': ['reparation','Autre réparation'],
+  'Carrosserie / sinistre': ['sinistre','Réparation carrosserie / sinistre']
+};
+const SPECIALITE_TYPE = [
+  [/pneu/i, 'Pneus'],
+  [/am[ée]nag|transformation de v[ée]hicule/i, 'Aménagement du véhicule'],
+  [/carrosserie|autoglass|vitrage|pare-brise|flocage|signal[ée]tique/i, 'Carrosserie / sinistre'],
+  [/contr[oô]le technique|visite officielle|inspection|organisme officiel/i, 'Maintenance préventive / contrôle officiel'],
+];
+function typeSuggereParPrestataire(nom){
+  if(!nom) return null;
+  const p = (state.prestataires||[]).find(x=>x.nom===nom);
+  const txt = nom + ' ' + ((p && p.specialite) || '');
+  const r = SPECIALITE_TYPE.find(([re])=>re.test(txt));
+  return r ? {type: r[1], aussi: r[2] || [], specialite: (p && p.specialite) || nom} : null;
+}
+function typeTravail(t){ return t.type_intervention || classifyTypeIntervention(t.travaux, t.prestataire); }
+function coutLibelleType(type, t){ const m = t ? coutClasserTravail(Object.assign({}, t, {type_intervention:type})) : (TYPE_INTERVENTION_COUT[type] || ['reparation','Mécanique']); return coutCatNom(m[0]) + ' › ' + m[1]; }
+// Liste des incohérences d'une intervention (vide = cohérent ou type confirmé à la main).
+function incoherencesTravail(t){
+  if(!t || t.type_verifie) return [];
+  const out = [];
+  const type = typeTravail(t);
+  const facs = (state.factures||[]).filter(f=>f.travaux_id===t.id);
+  if(t.type_ancien && TYPES_SUPPRIMES[t.type_ancien]===t.type_intervention) out.push({code:'ancien', txt:'ancien type « ' + t.type_ancien + ' » regroupé dans « ' + t.type_intervention + ' » — à confirmer', suggere:t.type_intervention});
+  if(!t.type_intervention) out.push({code:'deduit', txt:'type jamais choisi (déduit de la description : « ' + type + ' »)', suggere:type});
+  const prestas = [...new Set([t.prestataire].concat(facs.map(f=>f.prestataire)).filter(Boolean))];
+  for(const p of prestas){
+    const s = typeSuggereParPrestataire(p);
+    if(s && s.type!==type && !s.aussi.includes(type)){ out.push({code:'prestataire', txt:'prestataire « ' + p + ' » (' + s.specialite + ') : type attendu « ' + s.type + ' »', suggere:s.type}); break; }
+  }
+  if(t.sinistre_id && type!=='Carrosserie / sinistre') out.push({code:'sinistre', txt:'intervention programmée depuis un sinistre', suggere:'Carrosserie / sinistre'});
+  else if(facs.some(f=>f.sinistre_id) && type!=='Carrosserie / sinistre') out.push({code:'facsin', txt:'une facture liée est aussi rattachée à un sinistre', suggere:'Carrosserie / sinistre'});
+  const d = classifyTypeIntervention(t.travaux, '');
+  if(t.type_intervention && d!=='Réparation mécanique' && d!==type) out.push({code:'desc', txt:'la description évoque « ' + d + ' »', suggere:d});
+  if(type==='Autre' && t.type_intervention && (facs.length || coutNum(t.cout_chf)>0)) out.push({code:'autre', txt:'type « Autre » : ses factures sont comptées en « Réparations › Autre réparation » — un type précis serait plus parlant', suggere:(()=>{ const d = classifyTypeIntervention(t.travaux, t.prestataire); return d!=='Autre' ? d : 'Réparation mécanique'; })()});
+  if(facs.some(f=>f.fournitures_diverses)) out.push({code:'fourn', txt:'une facture liée est cochée « Fournitures et divers » : elle est quand même comptée avec le type de l\'intervention', suggere:null});
+  return out;
+}
+// Interventions qui pèsent dans les coûts (facture liée ou coût saisi) et qui ont une incohérence.
+function travauxIncoherents(){
+  const avecFacture = new Set((state.factures||[]).map(f=>f.travaux_id).filter(Boolean));
+  return (state.travaux||[]).filter(t=>(avecFacture.has(t.id) || coutNum(t.cout_chf)>0) && incoherencesTravail(t).length)
+    .sort((a,b)=>(b.date_debut||'').localeCompare(a.date_debut||''));
+}
+function peutModifierTravaux(){ return isGestion || isDirection || isDirectionOp; }
+function typesInterventionHtml(){
+  const liste = travauxIncoherents();
+  if(!liste.length) return '<div style="font-size:12.5px;color:#166534;margin-bottom:10px;">🔗 Types d\'intervention et factures : tout est cohérent 👍</div>';
+  const modif = peutModifierTravaux();
+  return `<div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:4px;">🔗 Types d'intervention et factures — ${liste.length} intervention${liste.length>1?'s':''} à vérifier</div>
+    <div style="font-size:11.5px;color:var(--grey);margin-bottom:6px;">Le type de l'intervention décide de la catégorie de coût de ses factures. Choisissez le bon type puis « Appliquer », ou « ✓ Le type est juste » pour ne plus le signaler.</div>
+    <div style="overflow:auto;"><table class="co-types"><thead><tr><th>Intervention</th><th>Factures</th><th>Type actuel → coûts</th><th>Pourquoi vérifier</th>${modif?'<th>Type à garder</th>':''}</tr></thead><tbody>
+    ${liste.map(t=>{
+      const inc = incoherencesTravail(t), type = typeTravail(t);
+      const facs = (state.factures||[]).filter(f=>f.travaux_id===t.id);
+      const sugg = (inc.find(i=>i.suggere && i.code!=='deduit') || inc.find(i=>i.suggere) || {}).suggere || type;
+      const selId = 'coTy_' + t.id.replace(/[^A-Za-z0-9_-]/g,'');
+      return `<tr><td><a href="#" onclick="event.preventDefault();editTravail('${jsq(t.id)}')">${escapeHtml(t.ambulance||'')} — ${escapeHtml((t.travaux||'').slice(0,60))}</a><div style="font-size:11px;color:var(--grey);">${fmtDate(t.date_debut)}${t.prestataire?' · '+escapeHtml(t.prestataire):''}</div></td>
+        <td style="white-space:nowrap;">${facs.length ? `${facs.length} facture${facs.length>1?'s':''} · ${chf(facs.reduce((s,f)=>s+coutNum(f.montant),0))} CHF` : `coût saisi ${chf(t.cout_chf)} CHF`}</td>
+        <td><span class="badge ${typeBadgeClass(type)}">${escapeHtml(type)}</span>${t.type_intervention?'':' <span title="Type déduit de la description, jamais choisi">🤖</span>'}<div style="font-size:11px;color:var(--grey);">${escapeHtml(coutLibelleType(type, t))}</div></td>
+        <td style="font-size:12px;">${inc.map(i=>'⚠️ '+escapeHtml(i.txt)).join('<br>')}</td>
+        ${modif?`<td style="white-space:nowrap;"><select id="${selId}" style="width:auto;max-width:230px;">${TYPES_INTERVENTION.map(ty=>`<option ${ty===sugg?'selected':''}>${escapeHtml(ty)}</option>`).join('')}</select>
+          <button class="btn btn-primary btn-sm" onclick="appliquerTypeIntervention('${jsq(t.id)}','${selId}')">Appliquer</button>
+          <button class="btn btn-outline btn-sm" title="Garder « ${escapeHtml(type)} » et ne plus signaler" onclick="appliquerTypeIntervention('${jsq(t.id)}','')">✓ Le type est juste</button></td>`:''}</tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+function appliquerTypeIntervention(id, selId){
+  if(!peutModifierTravaux()) return;
+  const t = (state.travaux||[]).find(x=>x.id===id);
+  if(!t) return;
+  const type = selId ? document.getElementById(selId).value : typeTravail(t);
+  if(!TYPES_INTERVENTION.includes(type)) return;
+  t.type_intervention = type;
+  t.type_verifie = true;
+  pushState('Type d\'intervention confirmé (cohérence des factures)');
+  renderAll();
+  renderCouts();
+  showToast(`✅ ${t.ambulance||''} — type « ${type} » enregistré ; ses factures sont comptées en « ${coutLibelleType(type, t)} ».`);
+}
+// Fiche Travaux : catégorie de coût qui découle du type choisi + incohérences, en direct.
+function majTrTypeCout(){
+  const el = document.getElementById('fTrTypeCout');
+  if(!el) return;
+  const id = document.getElementById('btnSaveTravail').dataset.editId;
+  const avant = id ? (state.travaux||[]).find(x=>x.id===id) : null;
+  const choisi = document.getElementById('fTrType').value;
+  const prest = typeof resolveTrPrestataire === 'function' ? resolveTrPrestataire() : '';
+  const desc = document.getElementById('fTrTravaux').value;
+  const type = choisi || classifyTypeIntervention(desc, prest);
+  const zoneSel = document.getElementById('fTrAmenagement');
+  zoneSel.classList.toggle('hidden', type!=='Aménagement du véhicule');
+  const facs = id ? (state.factures||[]).filter(f=>f.travaux_id===id) : [];
+  const essai = Object.assign({}, avant || {}, {id: id || '__nouvelle', type_intervention: choisi || '', travaux: desc, prestataire: prest, amenagement_zone: zoneSel.value, type_verifie: avant && avant.type_verifie && avant.type_intervention===choisi});
+  const inc = incoherencesTravail(essai).filter(i=>i.code!=='deduit');
+  const propose = document.getElementById('fTrType').dataset.propose === '1';
+  if(!choisi){ el.innerHTML = '<span style="color:#c2410c;">⚠️ Choisissez le type d\'intervention (obligatoire) : il décide de la catégorie de coût.</span>'; return; }
+  el.innerHTML = (propose ? '<div style="color:#c2410c;">🤖 Type proposé d\'après la description — vérifiez-le avant d\'enregistrer.</div>' : '')
+    + `💰 Coûts : <b>${escapeHtml(coutLibelleType(type, essai))}</b>`
+    + (facs.length ? ` — ${facs.length} facture${facs.length>1?'s':''} liée${facs.length>1?'s':''} (${chf(facs.reduce((s,f)=>s+coutNum(f.montant),0))} CHF) ${facs.length>1?"suivent":"suit"} ce type` : '')
+    + inc.map(i=>`<div style="color:#c2410c;">⚠️ ${escapeHtml(i.txt)}</div>`).join('');
+}
+/* ---------- Sinistres : part de l'assurance (08.12.2026) ----------
+   L'assurance paie directement le garage : une facture d'un sinistre (reliée au sinistre ou
+   à une intervention du sinistre) est « payée par l'assurance » par défaut si le sinistre est
+   déclaré, et n'entre alors pas dans les coûts de l'entreprise. Ce qui reste à charge =
+   coût total − part de l'assurance si les deux sont connus, sinon la franchise
+   (0 si l'assurance l'a offerte). */
+function factureSinistreId(f){
+  if(!f) return null;
+  if(f.sinistre_id) return f.sinistre_id;
+  const t = f.travaux_id ? (state.travaux||[]).find(x=>x.id===f.travaux_id) : null;
+  return (t && t.sinistre_id) || null;
+}
+function facturePayeeParAssurance(f){
+  const sid = factureSinistreId(f);
+  const s = sid ? (state.sinistres||[]).find(x=>x.id===sid) : null;
+  if(!s) return false;
+  if(f.paye_par === 'assurance') return true;
+  if(f.paye_par === 'entreprise') return false;
+  return s.declare_assurance !== 'non';
+}
+function sinistreBilan(s){
+  const facs = (state.factures||[]).filter(f=>factureSinistreId(f)===s.id);
+  let facAss = 0, facEnt = 0;
+  facs.forEach(f=>{ const m = coutNum(f.montant); if(facturePayeeParAssurance(f)) facAss += m; else facEnt += m; });
+  const saisieTrav = (state.travaux||[]).filter(t=>t.sinistre_id===s.id && !(state.factures||[]).some(f=>f.travaux_id===t.id)).reduce((a,t)=>a+coutNum(t.cout_chf),0);
+  const totalCalc = facAss + facEnt + saisieTrav;
+  const total = (s.cout_reparation!=null && s.cout_reparation!=='') ? coutNum(s.cout_reparation) : (totalCalc || null);
+  const assCalc = s.declare_assurance === 'non' ? 0 : (facAss || null);
+  const assurance = (s.montant_assurance!=null && s.montant_assurance!=='') ? coutNum(s.montant_assurance) : assCalc;
+  const franchise = s.franchise_offerte ? 0 : coutNum(s.franchise_chf);
+  const parFranchise = !(total!=null && assurance!=null);
+  const part = parFranchise ? franchise : Math.max(0, Math.round((total - assurance)*100)/100);
+  return {total, totalCalc, assurance, assCalc, franchise, part, parFranchise, facAss, facEnt, nbFac: facs.length};
+}
+function coutLignes(){
+  const L = [];
+  const avecFacture = new Set();
+  (state.factures||[]).forEach(f=>{
+    if(f.travaux_id) avecFacture.add('T:'+f.travaux_id);
+    if(f.materiel_incident_id) avecFacture.add('M:'+f.materiel_incident_id);
+    const montant = coutNum(f.montant);
+    if(!montant) return;
+    // Payée directement par l'assurance : pas un coût de l'entreprise (voir sinistreBilan).
+    if(facturePayeeParAssurance(f)) return;
+    const [cat, sous, manuel] = coutClasserFacture(f);
+    const t = f.travaux_id ? state.travaux.find(x=>x.id===f.travaux_id) : null;
+    const mi = f.materiel_incident_id ? (state.materiel_incidents||[]).find(x=>x.id===f.materiel_incident_id) : null;
+    const si = f.sinistre_id ? state.sinistres.find(x=>x.id===f.sinistre_id) : null;
+    L.push({id:'F:'+f.id, source:'facture', ref:f.id, montant, cat, sous, manuel,
+      ambulance: f.sans_vehicule ? '' : (f.vehicule_nom || (t&&t.ambulance) || (mi&&mi.ambulance) || (si&&si.ambulance) || ''),
+      date_facture: f.date_facture || String(f.uploaded_at||'').slice(0,10),
+      date_fiche: t ? (t.date_debut||'') : mi ? (mi.date_creation||'') : si ? (si.date_evenement||'') : '',
+      prestataire: f.prestataire || '', numero: f.numero_facture || '',
+      libelle: t ? (t.travaux||'') : mi ? (mi.description || mi.equipement_concerne || mi.type || 'Panne de matériel') : si ? ('Sinistre ' + (si.degats || si.type || '')) : (f.fournitures_diverses ? 'Fournitures et divers' : f.sans_vehicule ? 'Facture générale' : 'Facture sans fiche liée')});
+  });
+  // Part à charge de l'entreprise pour chaque sinistre, moins ses factures payées par
+  // l'entreprise (déjà comptées ci-dessus).
+  (state.sinistres||[]).forEach(s=>{
+    const b = sinistreBilan(s);
+    // Négatif = l'entreprise a payé le garage et l'assurance la rembourse (montant connu).
+    const montant = Math.round((b.part - b.facEnt)*100)/100;
+    if(!(montant > 0) && !(montant < 0 && !b.parFranchise)) return;
+    L.push({id:'S:'+s.id, source:'franchise', ref:s.id, montant, cat:'sinistre', sous:'Franchise / part à charge', ambulance: s.ambulance||'',
+      date_facture: s.date_evenement||'', date_fiche: s.date_evenement||'', prestataire: s.compagnie_assurance||'', numero: s.n_sinistre||'',
+      libelle: (montant < 0 ? 'Remboursement de l\'assurance — ' : b.parFranchise ? 'Franchise — ' : (s.declare_assurance==='non' ? 'Non déclaré à l\'assurance — ' : 'Part non couverte par l\'assurance — ')) + (s.degats || s.type || 'sinistre')});
+  });
+  (state.travaux||[]).forEach(t=>{
+    const montant = coutNum(t.cout_chf);
+    // Intervention d'un sinistre : son coût est couvert par le bilan du sinistre.
+    if(!montant || avecFacture.has('T:'+t.id) || (t.sinistre_id && (state.sinistres||[]).some(x=>x.id===t.sinistre_id))) return;
+    const [cat, sous] = coutClasserTravail(t, '');
+    L.push({id:'T:'+t.id, source:'saisie', ref:t.id, montant, cat, sous, ambulance: t.ambulance||'',
+      date_facture: t.date_debut||'', date_fiche: t.date_debut||'', prestataire: t.prestataire||'', numero:'', libelle: t.travaux||''});
+  });
+  (state.materiel_incidents||[]).forEach(m=>{
+    const montant = coutNum(m.cout_chf);
+    if(!montant || avecFacture.has('M:'+m.id)) return;
+    const [cat, sous] = coutClasserPanne(m);
+    L.push({id:'M:'+m.id, source:'saisie', ref:m.id, montant, cat, sous, ambulance: m.ambulance||'',
+      date_facture: m.date_creation||'', date_fiche: m.date_creation||'', prestataire: m.prestataire||'', numero:'', libelle: m.description || m.equipement_concerne || m.type || 'Panne de matériel'});
+  });
+  return L;
+}
+function coutDate(l, base){ return String((base==='fiche' ? (l.date_fiche || l.date_facture) : l.date_facture) || '').slice(0,10); }
+function coutOuvrir(id){
+  const src = id.slice(0,1), ref = id.slice(2);
+  if(src==='F') editFacture(ref);
+  else if(src==='S') editSinistre(ref);
+  else if(src==='T') editTravail(ref);
+  else if(src==='M') editMaterielIncident(ref);
+}
+
+/* ---------- Périodes (communes à tous les filtres par date) ---------- */
+const PERIODE_OPTIONS = [['','Toutes les dates'],['30j','30 derniers jours'],['mois','Ce mois'],['mois_prec','Mois dernier'],['trimestre','Ce trimestre'],['trimestre_prec','Trimestre précédent'],['annee','Cette année'],['debut_annee','Depuis le 1er janvier (à ce jour)'],['annee_prec','Année précédente'],['12m','12 derniers mois'],['perso','Période choisie (du… au…)']];
+function periodeBornes(code, du, au){
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(), iso = toISODate;
+  switch(code){
+    case '30j': return {du: todayISO_minus(30), au: todayISO()};
+    case 'mois': return {du: iso(new Date(y,m,1)), au: iso(new Date(y,m+1,0))};
+    case 'mois_prec': return {du: iso(new Date(y,m-1,1)), au: iso(new Date(y,m,0))};
+    case 'trimestre': { const q = Math.floor(m/3)*3; return {du: iso(new Date(y,q,1)), au: iso(new Date(y,q+3,0))}; }
+    case 'trimestre_prec': { const q = Math.floor(m/3)*3 - 3; return {du: iso(new Date(y,q,1)), au: iso(new Date(y,q+3,0))}; }
+    case 'annee': return {du: y+'-01-01', au: y+'-12-31'};
+    case 'debut_annee': return {du: y+'-01-01', au: todayISO()};
+    case 'annee_prec': return {du: (y-1)+'-01-01', au: (y-1)+'-12-31'};
+    case '12m': return {du: todayISO_minus(365), au: todayISO()};
+    case 'perso': return (du || au) ? {du: du||'', au: au||''} : null;
+    default: return null;
+  }
+}
+function periodePrecedente(b){
+  if(!b || !b.du || !b.au) return null;
+  const d = new Date(b.du+'T00:00:00'), a = new Date(b.au+'T00:00:00');
+  const jours = Math.round((a - d)/86400000);
+  const fin = new Date(d.getTime() - 86400000);
+  return {du: toISODate(new Date(fin.getTime() - jours*86400000)), au: toISODate(fin)};
+}
+function periodeTexte(b){
+  if(!b) return 'toutes les dates';
+  if(b.du && b.au) return 'du ' + fmtDate(b.du) + ' au ' + fmtDate(b.au);
+  return b.du ? 'depuis le ' + fmtDate(b.du) : 'jusqu\'au ' + fmtDate(b.au);
+}
+function dansPeriode(d, b){
+  if(!b) return true;
+  d = String(d||'').slice(0,10);
+  if(!d) return false;
+  return (!b.du || d >= b.du) && (!b.au || d <= b.au);
+}
+
+/* ---------- Tri par colonne (commun) ---------- */
+function fcComparer(x, y){
+  if(typeof x==='number' && typeof y==='number') return x - y;
+  return String(x).localeCompare(String(y), 'fr', {numeric:true, sensitivity:'base'});
+}
+function trierPar(liste, f, sens){
+  const vide = v => v==null || v==='' || (typeof v==='number' && isNaN(v));
+  return liste.slice().sort((a,c)=>{
+    const x = f(a), y = f(c), ex = vide(x), ey = vide(y);
+    if(ex || ey) return ex===ey ? 0 : (ex ? 1 : -1);   // les cases vides toujours à la fin
+    return fcComparer(x, y) * sens;
+  });
+}
+// Rend les en-têtes d'un tableau cliquables : 1er clic = croissant, 2e = décroissant,
+// 3e = ordre habituel de l'onglet. etat = {tri:{col, sens}} ; cols[i] = fonction ou null.
+function activerTriEntetes(table, etat, cols, rendu){
+  table.querySelectorAll('thead th').forEach((th, i)=>{
+    if(!cols[i] || th.dataset.fcTri) return;
+    th.dataset.fcTri = '1';
+    th.classList.add('fc-triable');
+    th.title = 'Cliquer pour trier';
+    th.addEventListener('click', ()=>{
+      const tr = etat.tri;
+      etat.tri = (!tr || tr.col!==i) ? {col:i, sens:1} : (tr.sens===1 ? {col:i, sens:-1} : null);
+      rendu();
+    });
+  });
+}
+function majEntetesTri(table, etat){
+  table.querySelectorAll('thead th').forEach((th, i)=>{
+    th.classList.toggle('fc-asc', !!(etat.tri && etat.tri.col===i && etat.tri.sens===1));
+    th.classList.toggle('fc-desc', !!(etat.tri && etat.tri.col===i && etat.tri.sens===-1));
+  });
+}
+
+/* ---------- Filtres communs des listes (période + tri + effacer) ----------
+   Ajoutés aux onglets Signalements véhicules, Prêts, Sinistres, Factures et Pannes &
+   réparations : un menu de période (avec « du… au… »), le tri en cliquant sur les titres
+   de colonnes, un bouton « Effacer les filtres » et le nombre de résultats. */
+const FILTRES_COMMUNS = {};
+function filtreCommunInstaller(prefix, cfg){
+  const table = document.getElementById(cfg.table);
+  if(!table) return;
+  const etat = FILTRES_COMMUNS[prefix] = Object.assign({tri:null}, cfg);
+  const toolbar = table.closest('section.view').querySelector('.toolbar');
+  const box = document.createElement('span');
+  box.className = 'fc-periode';
+  box.innerHTML = `<select id="${prefix}FcPeriode" title="Période (${escapeHtml(cfg.dateLib)})">${PERIODE_OPTIONS.map(o=>`<option value="${o[0]}">📅 ${escapeHtml(o[0] ? o[1] : cfg.toutes)}</option>`).join('')}</select>
+    <span class="fc-dates hidden" style="display:inline-flex;align-items:center;gap:4px;"><input type="date" id="${prefix}FcDu" title="Du"> → <input type="date" id="${prefix}FcAu" title="Au"></span>
+    <button type="button" class="btn btn-outline btn-sm hidden" id="${prefix}FcReset" title="Remettre tous les filtres de cet onglet à zéro">✕ Effacer les filtres</button>
+    <span class="fc-compte" id="${prefix}FcCompte"></span>`;
+  toolbar.insertBefore(box, toolbar.querySelector('.spacer'));
+  const relancer = ()=>{ if(cfg.page) cfg.page(); cfg.render(); };
+  const sel = document.getElementById(prefix+'FcPeriode');
+  sel.addEventListener('change', ()=>{
+    box.querySelector('.fc-dates').classList.toggle('hidden', sel.value!=='perso');
+    relancer();
+  });
+  [prefix+'FcDu', prefix+'FcAu'].forEach(id=>document.getElementById(id).addEventListener('change', relancer));
+  document.getElementById(prefix+'FcReset').addEventListener('click', ()=>{
+    toolbar.querySelectorAll('select').forEach(s=>{ s.selectedIndex = 0; });
+    toolbar.querySelectorAll('input').forEach(i=>{ if(i.type==='checkbox') i.checked = false; else if(i.type!=='file') i.value = ''; });
+    box.querySelector('.fc-dates').classList.add('hidden');
+    etat.tri = null;
+    relancer();
+  });
+  activerTriEntetes(table, etat, cfg.cols, relancer);
+}
+function fcAppliquer(prefix, liste){
+  const etat = FILTRES_COMMUNS[prefix];
+  if(!etat) return liste;
+  const b = periodeBornes(document.getElementById(prefix+'FcPeriode').value, document.getElementById(prefix+'FcDu').value, document.getElementById(prefix+'FcAu').value);
+  let out = b ? liste.filter(x=>dansPeriode(etat.date(x), b)) : liste;
+  if(etat.tri) out = trierPar(out, etat.cols[etat.tri.col], etat.tri.sens);
+  const table = document.getElementById(etat.table);
+  majEntetesTri(table, etat);
+  // « Effacer les filtres » visible dès qu'un filtre, une recherche ou un tri est actif.
+  const toolbar = table.closest('section.view').querySelector('.toolbar');
+  const actif = !!etat.tri || [...toolbar.querySelectorAll('select')].some(s=>s.selectedIndex>0 && !s.classList.contains('hidden') && !s.closest('.hidden'))
+    || [...toolbar.querySelectorAll('input')].some(i=>i.type==='checkbox' ? i.checked : (i.type!=='file' && i.value));
+  document.getElementById(prefix+'FcReset').classList.toggle('hidden', !actif);
+  document.getElementById(prefix+'FcCompte').innerHTML = etat.resume ? etat.resume(out, b) : `<b>${out.length}</b> résultat${out.length>1?'s':''}`;
+  return out;
+}
+
+/* ---------- Onglet « Coûts & statistiques » ---------- */
+const coEtat = {tri:{col:0, sens:-1}, triAmb:{tri:{col:1, sens:-1}}};
+let coDernier = null;
+function coBornes(){ return periodeBornes(document.getElementById('coPeriode').value, document.getElementById('coDu').value, document.getElementById('coAu').value); }
+function coFiltres(){
+  return {
+    base: document.getElementById('coBase').value,
+    amb: document.getElementById('coAmb').value,
+    cat: document.getElementById('coCat').value,
+    sous: document.getElementById('coSous').value,
+    prest: document.getElementById('coPrest').value,
+    q: (document.getElementById('coSearch').value||'').toLowerCase().trim(),
+    archivees: document.getElementById('coArchivees').checked
+  };
+}
+// Lignes filtrées (sauf la période, appliquée à part pour pouvoir comparer avec la précédente).
+function coLignesFiltrees(F){
+  return coutLignes().filter(l=>{
+    if(!F.archivees && l.ambulance && isArchivedAmbulance(l.ambulance) && F.amb!==l.ambulance) return false;
+    if(F.amb === '__generale' ? l.ambulance : (F.amb && l.ambulance!==F.amb)) return false;
+    if(F.cat && l.cat!==F.cat) return false;
+    if(F.sous && l.sous!==F.sous) return false;
+    if(F.prest && l.prestataire!==F.prest) return false;
+    if(F.q && !(l.libelle+' '+l.numero+' '+l.prestataire+' '+l.ambulance+' '+l.sous).toLowerCase().includes(F.q)) return false;
+    return true;
+  });
+}
+function renderCoutsFiltres(){
+  const L = coutLignes();
+  const remplir = (id, premier, valeurs)=>{
+    const el = document.getElementById(id), cur = el.value;
+    el.innerHTML = `<option value="">${premier}</option>` + valeurs.map(([v,t])=>`<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`).join('');
+    el.value = valeurs.some(([v])=>v===cur) ? cur : '';
+  };
+  const ambs = [...new Set(state.vehicules.map(v=>v.nom).concat(L.map(l=>l.ambulance)))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+  remplir('coAmb', 'Toutes les ambulances', ambs.map(a=>[a, a + (isArchivedAmbulance(a) ? ' (archivée)' : '')]).concat([['__generale','Générale (sans véhicule)']]));
+  remplir('coCat', 'Toutes les catégories', COUT_CATS.map(c=>[c.k, c.lib]));
+  const cat = document.getElementById('coCat').value;
+  remplir('coSous', 'Toutes les sous-catégories', (cat ? coutCat(cat).sous : COUT_CATS.flatMap(c=>c.sous)).map(s=>[s,s]));
+  remplir('coPrest', 'Tous les prestataires', [...new Set(L.map(l=>l.prestataire).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr')).map(p=>[p,p]));
+}
+// Km parcourus par une ambulance sur une période, d'après les relevés km (suivi
+// hebdomadaire, relevés de la gestion) et le dernier km connu de la fiche véhicule.
+function kmParcourus(amb, b){
+  const v = state.vehicules.find(x=>x.nom===amb);
+  const R = (state.releves_km||[]).filter(r=>r.ambulance===amb && r.date && coutNum(r.km)>0).map(r=>({d:String(r.date).slice(0,10), km:coutNum(r.km)}));
+  if(v && v.km && v.km_date) R.push({d:String(v.km_date).slice(0,10), km:coutNum(v.km)});
+  if(R.length < 2) return null;
+  R.sort((a,c)=>a.d.localeCompare(c.d) || a.km - c.km);
+  const du = (b && b.du) || R[0].d, au = (b && b.au) || R[R.length-1].d;
+  const avant = R.filter(r=>r.d <= du), dans = R.filter(r=>r.d >= du && r.d <= au);
+  const debut = avant.length ? avant[avant.length-1] : dans[0];
+  const finListe = R.filter(r=>r.d <= au), fin = finListe[finListe.length-1];
+  if(!debut || !fin || fin.km <= debut.km) return null;
+  return {km: fin.km - debut.km, du: debut.d, au: fin.d};
+}
+function coKpiHtml(k){
+  return `<div class="kpi-lite${k.clic?' kl-clic':''}" ${k.clic?`onclick="${k.clic}"`:''} ${k.title?`title="${escapeHtml(k.title)}"`:''}><div class="kl-head"><span class="kl-icon">${k.icon}</span>${k.label}</div><div class="kl-val">${k.html}</div>${k.sub?`<div class="kl-sub">${k.sub}</div>`:''}</div>`;
+}
+// Catégories avec leurs sous-catégories (barres). zoom = fonction appelée au clic (texte JS) ou ''.
+function coRepartHtml(lignes, total, zoom){
+  if(!total) return '<div class="empty">Aucune dépense sur cette période.</div>';
+  return COUT_CATS.map(c=>{
+    const lc = lignes.filter(l=>l.cat===c.k), tc = lc.reduce((s,l)=>s+l.montant,0);
+    if(!tc) return '';
+    const sous = c.sous.concat([...new Set(lc.map(l=>l.sous))].filter(s=>!c.sous.includes(s))).map(s=>{
+      const ts = lc.filter(l=>l.sous===s).reduce((a,l)=>a+l.montant,0);
+      return ts ? `<div class="co-sous" ${zoom?`onclick="${zoom}('${jsq(c.k)}','${jsq(s)}')"`:''} title="${zoom?'Afficher seulement « '+escapeHtml(s)+' »':''}"><span>${escapeHtml(s)}</span><span>${chf(ts)}</span><span class="co-pct">${Math.round(ts/tc*100)}%</span></div>` : '';
+    }).join('');
+    return `<div class="co-cat"><div class="co-cat-head" ${zoom?`onclick="${zoom}('${jsq(c.k)}','')"`:''} title="${zoom?'Afficher seulement cette catégorie':''}"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${c.color};"></span><span class="co-lib">${escapeHtml(c.lib)}</span><span class="co-amt">${chf(tc)} CHF</span><span style="width:42px;text-align:right;color:var(--grey);font-size:12px;">${Math.round(tc/total*100)}%</span></div>
+      <div class="co-barre"><div style="width:${(tc/total*100).toFixed(1)}%;background:${c.color};"></div></div>${sous}</div>`;
+  }).join('');
+}
+function coBornesComparaison(b){
+  const m = document.getElementById('coCmp').value;
+  if(m==='prec') return periodePrecedente(b);
+  if(m==='an'){
+    if(!b || !b.du || !b.au) return null;
+    const moinsUnAn = d=>{ const x = new Date(d+'T00:00:00'); x.setFullYear(x.getFullYear()-1); return toISODate(x); };
+    return {du: moinsUnAn(b.du), au: moinsUnAn(b.au)};
+  }
+  if(m==='perso'){
+    const du = document.getElementById('coCmpDu').value, au = document.getElementById('coCmpAu').value;
+    return (du || au) ? {du, au} : null;
+  }
+  return null;
+}
+// Tableau « période choisie / période comparée / écart », par catégorie (avec
+// sous-catégories), par ambulance ou par prestataire. Écart positif = plus de dépenses.
+function coComparaison(A, B, b, bc, par){
+  const mode = document.getElementById('coCmp').value;
+  if(!bc){
+    const msg = !mode ? 'Pas de comparaison.'
+      : mode==='perso' ? 'Choisissez les dates de la période à comparer (du… au…).'
+      : 'Pour comparer, choisissez d\'abord en haut une période avec un début et une fin (par exemple « Cette année », « Ce trimestre » ou « Période choisie »).';
+    return {html:`<div class="empty">${msg}</div>`, rows:[]};
+  }
+  const somme = ls=>ls.reduce((s,l)=>s+l.montant,0);
+  const rows = [];
+  if(par==='cat'){
+    COUT_CATS.forEach(c=>{
+      const a = A.filter(l=>l.cat===c.k), bb = B.filter(l=>l.cat===c.k);
+      if(!a.length && !bb.length) return;
+      rows.push({lib:c.lib, a:somme(a), b:somme(bb), niveau:1, zoom:[c.k,'']});
+      const sous = c.sous.concat([...new Set(a.concat(bb).map(l=>l.sous))].filter(x=>!c.sous.includes(x)));
+      sous.forEach(sc=>{
+        const sa = somme(a.filter(l=>l.sous===sc)), sb = somme(bb.filter(l=>l.sous===sc));
+        if(sa || sb) rows.push({lib:sc, a:sa, b:sb, niveau:2, zoom:[c.k, sc]});
+      });
+    });
+  } else {
+    const cle = par==='amb' ? (l=>l.ambulance || 'Générale (sans véhicule)') : (l=>l.prestataire || '(sans prestataire)');
+    const cles = [...new Set(A.concat(B).map(cle))];
+    cles.map(k=>({lib:k, a:somme(A.filter(l=>cle(l)===k)), b:somme(B.filter(l=>cle(l)===k)), niveau:1}))
+      .sort((x,y)=>Math.max(y.a,y.b) - Math.max(x.a,x.b)).forEach(r=>rows.push(r));
+  }
+  const tA = somme(A), tB = somme(B);
+  const ecartChf = (a, bb)=>{ const d = a - bb; if(Math.abs(d) < 0.005) return '<span style="color:var(--grey);">0,00</span>'; return `<span class="${d>0?'co-up':'co-down'}">${d>0?'+':'−'}${chf(Math.abs(d))}</span>`; };
+  const ecartPct = (a, bb)=>{ if(!bb) return a ? '<span class="co-up">nouveau</span>' : '—'; const p = (a-bb)/bb*100; if(Math.abs(p) < 0.5) return '<span style="color:var(--grey);">=</span>'; return `<span class="${p>0?'co-up':'co-down'}">${p>0?'+':'−'}${Math.abs(p).toFixed(0)} %</span>`; };
+  const libPar = {cat:'Catégorie', amb:'Ambulance', prest:'Prestataire'}[par];
+  const html = `<table class="co-cmp"><thead><tr><th>${libPar}</th><th>Période choisie<br><span style="font-weight:400;font-size:11px;">${escapeHtml(periodeTexte(b))}</span></th><th>Période comparée<br><span style="font-weight:400;font-size:11px;">${escapeHtml(periodeTexte(bc))}</span></th><th>Écart CHF</th><th>Écart</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr class="n${r.niveau}" ${r.zoom ? `style="cursor:pointer;" onclick="coZoom('${jsq(r.zoom[0])}','${jsq(r.zoom[1])}')" title="Afficher seulement cette catégorie"` : ''}><td>${escapeHtml(r.lib)}</td><td>${chf(r.a)}</td><td>${chf(r.b)}</td><td>${ecartChf(r.a, r.b)}</td><td>${ecartPct(r.a, r.b)}</td></tr>`).join('')}
+    <tr class="co-total"><td>Total</td><td>${chf(tA)}</td><td>${chf(tB)}</td><td>${ecartChf(tA, tB)}</td><td>${ecartPct(tA, tB)}</td></tr></tbody></table>
+    <div style="font-size:11.5px;color:var(--grey);margin-top:6px;">Mêmes filtres pour les deux périodes (ambulance, catégorie, prestataire…). En rouge : plus de dépenses que dans la période comparée ; en vert : moins.</div>`;
+  return {html, rows: rows.concat([{lib:'Total', a:tA, b:tB, niveau:1}])};
+}
+function coZoom(cat, sous){
+  document.getElementById('coCat').value = cat;
+  renderCoutsFiltres();
+  document.getElementById('coSous').value = sous || '';
+  renderCouts();
+}
+function coMoisHtml(lignes, b, base){
+  if(!lignes.length) return '<div class="empty">Aucune dépense sur cette période.</div>';
+  const dates = lignes.map(l=>coutDate(l, base)).filter(Boolean).sort();
+  const du = (b && b.du) || dates[0], au = (b && b.au) || dates[dates.length-1];
+  let cles = [];
+  const d1 = new Date(au.slice(0,7)+'-01T00:00:00');
+  for(let d = new Date(du.slice(0,7)+'-01T00:00:00'); d <= d1 && cles.length < 400; d.setMonth(d.getMonth()+1)) cles.push(toISODate(d).slice(0,7));
+  const parAn = cles.length > 24;
+  if(parAn) cles = [...new Set(cles.map(c=>c.slice(0,4)))];
+  const cle = l=>{ const d = coutDate(l, base); return parAn ? d.slice(0,4) : d.slice(0,7); };
+  const totaux = cles.map(k=>{ const lk = lignes.filter(l=>cle(l)===k); return {k, total: lk.reduce((s,l)=>s+l.montant,0), parCat: COUT_CATS.map(c=>lk.filter(l=>l.cat===c.k).reduce((s,l)=>s+l.montant,0))}; });
+  const max = Math.max(1, ...totaux.map(t=>t.total));
+  const lib = k=>{ if(parAn) return k; const d = new Date(k+'-01T00:00:00'); return d.toLocaleDateString('fr-CH',{month:'short'}) + ' ' + String(d.getFullYear()).slice(2); };
+  return `<div class="co-mois">${totaux.map(t=>`<div class="co-mois-col" title="${escapeHtml(lib(t.k) + ' : ' + chf(t.total) + ' CHF' + t.parCat.map((v,i)=>v ? '\n' + coutCatNom(COUT_CATS[i].k) + ' : ' + chf(v) : '').join(''))}">
+      <div class="co-mois-val">${t.total ? chfCourt(t.total) : ''}</div>
+      <div class="co-mois-pile" style="height:${(t.total/max*150).toFixed(0)}px;">${t.parCat.map((v,i)=>v?`<div style="height:${(v/t.total*100).toFixed(1)}%;background:${COUT_CATS[i].color};"></div>`:'').join('')}</div>
+      <div class="co-mois-lib">${escapeHtml(lib(t.k))}</div></div>`).join('')}</div>
+    <div class="co-legende">${COUT_CATS.filter((c,i)=>totaux.some(t=>t.parCat[i])).map(c=>`<span><span class="dot" style="background:${c.color};"></span>${escapeHtml(c.lib)}</span>`).join('')}</div>${parAn ? '<div style="font-size:12px;color:var(--grey);margin-top:6px;">Plus de 24 mois : regroupé par année.</div>' : ''}`;
+}
+function coVerifHtml(){
+  const items = [];
+  const ouvrir = (id, txt)=>`<a href="#" onclick="event.preventDefault();coutOuvrir('${jsq(id)}')">${txt}</a>`;
+  (state.travaux||[]).forEach(t=>{
+    const fac = (state.factures||[]).filter(f=>f.travaux_id===t.id);
+    if(!fac.length) return;
+    const tot = fac.reduce((s,f)=>s+coutNum(f.montant),0), c = coutNum(t.cout_chf);
+    if(Math.abs(tot - c) > 0.05) items.push(`💱 ${ouvrir('T:'+t.id, escapeHtml((t.ambulance||'')+' — '+(t.travaux||'intervention')+' ('+fmtDate(t.date_debut)+')'))} : coût saisi <b>${chf(c)}</b>, total des factures <b>${chf(tot)} CHF</b> — les statistiques utilisent le total des factures.`);
+  });
+  (state.sinistres||[]).forEach(s=>{
+    const b = sinistreBilan(s);
+    if(b.parFranchise || s.declare_assurance==='non' || Math.abs(b.part - b.franchise) <= 0.05) return;
+    items.push(`🛡️ ${ouvrir('S:'+s.id, escapeHtml((s.ambulance||'')+' — sinistre du '+fmtDate(s.date_evenement)))} : coût total <b>${chf(b.total)}</b> − assurance <b>${chf(b.assurance)}</b> = <b>${chf(b.part)} CHF</b> à charge (compté), alors que la franchise indiquée est de ${chf(b.franchise)} CHF${s.franchise_offerte?' (offerte)':''}. Vérifiez les montants ou la franchise dans la fiche du sinistre.`);
+  });
+  (state.materiel_incidents||[]).forEach(m=>{
+    const fac = (state.factures||[]).filter(f=>f.materiel_incident_id===m.id);
+    if(!fac.length) return;
+    const tot = fac.reduce((s,f)=>s+coutNum(f.montant),0), c = coutNum(m.cout_chf);
+    if(Math.abs(tot - c) > 0.05) items.push(`💱 ${ouvrir('M:'+m.id, escapeHtml((m.ambulance||'Base')+' — '+(m.description||m.type||'panne')))} : coût saisi <b>${chf(c)}</b>, total des factures <b>${chf(tot)} CHF</b>.`);
+  });
+  (state.factures||[]).forEach(f=>{
+    const nom = escapeHtml((f.prestataire||'Facture')+' n° '+(f.numero_facture||'—')+' ('+chf(f.montant)+' CHF)');
+    if(f.montant==null || f.montant==='') items.push(`❓ ${ouvrir('F:'+f.id, nom)} : montant manquant — la facture n'est pas comptée.`);
+    if(!f.date_facture) items.push(`📅 ${ouvrir('F:'+f.id, nom)} : date de facture manquante (date d'import utilisée).`);
+    else {
+      const t = f.travaux_id ? state.travaux.find(x=>x.id===f.travaux_id) : null;
+      if(f.date_facture > todayISO()) items.push(`📅 ${ouvrir('F:'+f.id, nom)} : date dans le futur (${fmtDate(f.date_facture)}).`);
+      else if(t && t.date_debut && daysBetween(f.date_facture, t.date_debut) > 365) items.push(`📅 ${ouvrir('F:'+f.id, nom)} : datée du ${fmtDate(f.date_facture)}, plus d'un an avant l'intervention liée (${fmtDate(t.date_debut)}) — date mal lue sur le PDF ?`);
+    }
+    if(coutClasserFacture(f)[0]==='aclasser') items.push(`🗂️ ${ouvrir('F:'+f.id, nom)} : reliée à aucune fiche — choisissez une fiche liée ou une catégorie de coût dans la facture.`);
+  });
+  return typesInterventionHtml() + (items.length
+    ? `<ul class="co-verif" style="margin:0;padding-left:18px;">${items.map(i=>`<li>${i}</li>`).join('')}</ul><div style="font-size:11.5px;color:var(--grey);margin-top:6px;">Signalé seulement : rien n'est corrigé automatiquement.</div>`
+    : '<div class="empty">Rien d\'autre à vérifier 👍</div>');
+}
+function renderCouts(){
+  if(!document.getElementById('coPeriode')) return;
+  renderCoutsFiltres();
+  const F = coFiltres(), b = coBornes();
+  const tous = coLignesFiltrees(F);
+  const lignes = tous.filter(l=>dansPeriode(coutDate(l, F.base), b));
+  const total = lignes.reduce((s,l)=>s+l.montant,0);
+  // Comparaison (choisie dans « Comparer deux périodes ») : période précédente de même
+  // durée, même période un an avant, ou une autre période au choix.
+  const bp = coBornesComparaison(b);
+  const lignesCmp = bp ? tous.filter(l=>dansPeriode(coutDate(l, F.base), bp)) : [];
+  const totalPrec = bp ? lignesCmp.reduce((s,l)=>s+l.montant,0) : null;
+  const ecart = totalPrec ? (total - totalPrec) / totalPrec * 100 : null;
+  // Coût au km : seulement les ambulances dont les km parcourus sont connus (≥ 100 km).
+  const ambs = [...new Set(lignes.map(l=>l.ambulance).filter(Boolean))];
+  const bKm = b && b.au && b.au > todayISO() ? {du:b.du, au:todayISO()} : b;
+  const kmPar = {};
+  ambs.forEach(a=>{ kmPar[a] = kmParcourus(a, bKm); });
+  let kmTot = 0, coutKm = 0;
+  ambs.forEach(a=>{ const k = kmPar[a]; if(k && k.km >= 100){ kmTot += k.km; coutKm += lignes.filter(l=>l.ambulance===a).reduce((s,l)=>s+l.montant,0); } });
+  const ent = lignes.filter(l=>l.cat==='entretien').reduce((s,l)=>s+l.montant,0), rep = lignes.filter(l=>l.cat==='reparation').reduce((s,l)=>s+l.montant,0);
+  const ds = lignes.map(l=>coutDate(l,F.base)).filter(Boolean).sort();
+  const mDu = (b&&b.du)||ds[0], mAu0 = (b&&b.au)||ds[ds.length-1], mAu = mAu0 && mAu0 > todayISO() ? todayISO() : mAu0;
+  const nbMois = mDu && mAu ? Math.max(1, Math.round(daysBetween(mDu, mAu)/30.44)) : 0;
+  const parSource = k=>lignes.filter(l=>l.source===k).length;
+  document.getElementById('coKpi').innerHTML = [
+    {icon:'💰', label:'Total de la période', html:`${chf(total)} CHF`, sub: escapeHtml(periodeTexte(b))},
+    {icon:'↔️', label:'Comparaison', html: totalPrec==null ? '<span style="font-size:14px;color:var(--grey);">—</span>' : (totalPrec ? `<span class="${ecart>0?'up':'down'}">${ecart>0?'+':''}${ecart.toFixed(0)} %</span>` : '<span style="font-size:14px;color:var(--grey);">aucune dépense</span>'), sub: bp ? `${chf(totalPrec)} CHF ${escapeHtml(periodeTexte(bp))}` : 'voir « Comparer deux périodes » ci-dessous', clic:"document.getElementById('coCmp').scrollIntoView({behavior:'smooth',block:'center'})", title:'Changer la période de comparaison'},
+    {icon:'🧾', label:'Dépenses', html:`${lignes.length}`, sub:`${parSource('facture')} facture(s) · ${parSource('franchise')} franchise(s) · ${parSource('saisie')} sans facture`},
+    {icon:'📆', label:'Moyenne par mois', html: nbMois ? `${chf(total/nbMois)} CHF` : '—', sub: nbMois ? `sur ${nbMois} mois` : ''},
+    {icon:'🛣️', label:'Coût au km', html: kmTot ? `${(coutKm/kmTot).toLocaleString('fr-CH',{minimumFractionDigits:2,maximumFractionDigits:2})} CHF` : '<span style="font-size:14px;color:var(--grey);">—</span>', sub: kmTot ? `${chfCourt(kmTot)} km parcourus (ambulances avec relevés)` : 'pas assez de relevés km sur la période', title:'Dépenses des ambulances dont les km parcourus sont connus, divisées par ces km'},
+    (()=>{ const sins = (state.sinistres||[]).filter(x=>dansPeriode(x.date_evenement||'', b) && (F.amb==='__generale' ? false : (!F.amb || x.ambulance===F.amb)) && (F.archivees || F.amb===x.ambulance || !isArchivedAmbulance(x.ambulance)));
+      let ass = 0, n = 0; sins.forEach(x=>{ const bb = sinistreBilan(x); if(bb.assurance){ ass += bb.assurance; n++; } });
+      return {icon:'🛡️', label:'Payé par l\'assurance', html:`${chf(ass)} CHF`, sub: n ? `${n} sinistre(s) — non compté dans le total` : 'aucun sinistre pris en charge sur la période', title:'Montants payés directement par l\'assurance (date du sinistre). Information seulement : ils ne sont pas des coûts de l\'entreprise.'}; })(),
+    {icon:'🛠️', label:'Part de l\'entretien prévu', html: (ent+rep) ? `${Math.round(ent/(ent+rep)*100)} %` : '—', sub: (ent+rep) ? `entretien ${chfCourt(ent)} / réparations ${chfCourt(rep)} CHF` : '', title:'Entretien prévu ÷ (entretien prévu + réparations). Plus il est élevé, moins il y a de réparations imprévues.'}
+  ].map(coKpiHtml).join('');
+  const cmp = coComparaison(lignes, lignesCmp, b, bp, document.getElementById('coCmpPar').value);
+  document.getElementById('coCmpRes').innerHTML = cmp.html;
+  document.getElementById('coRepart').innerHTML = coRepartHtml(lignes, total, 'coZoom');
+  document.getElementById('coMois').innerHTML = coMoisHtml(lignes, b, F.base);
+  // Par ambulance
+  const groupes = {};
+  lignes.forEach(l=>{ const k = l.ambulance || '__generale'; (groupes[k] = groupes[k] || []).push(l); });
+  const catsPresentes = COUT_CATS.filter(c=>lignes.some(l=>l.cat===c.k));
+  const rowsAmb = Object.entries(groupes).map(([k, ls])=>{
+    const t = ls.reduce((s,l)=>s+l.montant,0), km = k==='__generale' ? null : kmPar[k];
+    return {k, nom: k==='__generale' ? 'Générale (sans véhicule)' : k, total:t, n:ls.length, parCat: catsPresentes.map(c=>ls.filter(l=>l.cat===c.k).reduce((s,l)=>s+l.montant,0)), km: km ? km.km : null, chfKm: km && km.km>=100 ? t/km.km : null};
+  });
+  const colsAmb = [r=>r.nom, r=>r.total].concat(catsPresentes.map((c,i)=>r=>r.parCat[i])).concat([r=>r.n, r=>r.km, r=>r.chfKm]);
+  const tAmb = document.getElementById('coAmbTable');
+  const enteteAmb = `<tr><th>Ambulance</th><th>Total CHF</th>${catsPresentes.map(c=>`<th>${escapeHtml(c.lib)}</th>`).join('')}<th>Dépenses</th><th>Km parcourus</th><th>CHF / km</th></tr>`;
+  if(tAmb.dataset.entete !== enteteAmb){
+    tAmb.querySelector('thead').innerHTML = enteteAmb;
+    tAmb.dataset.entete = enteteAmb;
+    if(coEtat.triAmb.tri && coEtat.triAmb.tri.col >= colsAmb.length) coEtat.triAmb.tri = {col:1, sens:-1};
+  }
+  activerTriEntetes(tAmb, coEtat.triAmb, colsAmb, renderCouts);
+  majEntetesTri(tAmb, coEtat.triAmb);
+  const rowsAmbTries = coEtat.triAmb.tri ? trierPar(rowsAmb, colsAmb[coEtat.triAmb.tri.col], coEtat.triAmb.tri.sens) : rowsAmb;
+  tAmb.querySelector('tbody').innerHTML = rowsAmbTries.length ? rowsAmbTries.map(r=>`<tr style="cursor:pointer;" onclick="document.getElementById('coAmb').value='${jsq(r.k)}';renderCouts();" title="Afficher seulement ${escapeHtml(r.nom)}">
+      <td><b>${escapeHtml(r.nom)}</b>${r.k!=='__generale' && isArchivedAmbulance(r.k) ? ' <span class="badge badge-grey">archivée</span>' : ''}</td><td><b>${chf(r.total)}</b></td>
+      ${r.parCat.map(v=>`<td>${v ? chf(v) : '<span style="color:var(--grey);">—</span>'}</td>`).join('')}
+      <td>${r.n}</td><td>${r.km!=null ? chfCourt(r.km)+' km' : '<span style="color:var(--grey);">—</span>'}</td><td>${r.chfKm!=null ? r.chfKm.toLocaleString('fr-CH',{minimumFractionDigits:2,maximumFractionDigits:2}) : '<span style="color:var(--grey);">—</span>'}</td></tr>`).join('')
+    + `<tr class="co-total"><td>Total</td><td>${chf(total)}</td>${catsPresentes.map((c,i)=>`<td>${chf(rowsAmb.reduce((s,r)=>s+r.parCat[i],0))}</td>`).join('')}<td>${lignes.length}</td><td></td><td></td></tr>`
+    : `<tr><td colspan="${5+catsPresentes.length}" class="empty">Aucune dépense sur cette période.</td></tr>`;
+  // Détail
+  const colsDet = [l=>coutDate(l,F.base), l=>l.ambulance || 'Générale', l=>coutCatNom(l.cat), l=>l.sous, l=>l.prestataire, l=>l.libelle, l=>l.numero, l=>COUT_SOURCES[l.source], l=>l.montant, null];
+  const tDet = document.getElementById('coTable');
+  activerTriEntetes(tDet, coEtat, colsDet, renderCouts);
+  majEntetesTri(tDet, coEtat);
+  const det = coEtat.tri ? trierPar(lignes, colsDet[coEtat.tri.col], coEtat.tri.sens) : lignes;
+  document.getElementById('coEmpty').classList.toggle('hidden', det.length>0);
+  document.getElementById('coBody').innerHTML = det.map(l=>{
+    const c = coutCat(l.cat);
+    return `<tr><td>${fmtDate(coutDate(l,F.base))}</td><td>${l.ambulance ? escapeHtml(l.ambulance) : '<span style="color:var(--grey);">Générale</span>'}</td>
+      <td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c.color};margin-right:4px;"></span>${escapeHtml(coutCatNom(l.cat))}</td>
+      <td>${escapeHtml(l.sous)}${l.manuel ? ' <span title="Catégorie choisie à la main dans la facture">✋</span>' : ''}</td><td>${escapeHtml(l.prestataire||'—')}</td><td>${escapeHtml(l.libelle||'—')}</td><td>${escapeHtml(l.numero||'—')}</td>
+      <td class="co-source">${l.source==='facture' ? '📄' : l.source==='franchise' ? '🛡️' : '✍️'} ${escapeHtml(COUT_SOURCES[l.source])}</td>
+      <td style="text-align:right;white-space:nowrap;"><b>${chf(l.montant)}</b></td>
+      <td><button class="icon-btn" title="Ouvrir la fiche" onclick="coutOuvrir('${jsq(l.id)}')">${(l.source!=='facture' || canEditFactures()) ? '✏️' : '👁️'}</button></td></tr>`;
+  }).join('') + (det.length ? `<tr class="co-total"><td colspan="8">Total (${det.length} dépense${det.length>1?'s':''})</td><td style="text-align:right;white-space:nowrap;">${chf(total)}</td><td></td></tr>` : '');
+  document.getElementById('coVerif').innerHTML = coVerifHtml();
+  const actif = document.getElementById('coPeriode').value!=='12m' || F.base!=='facture' || F.amb || F.cat || F.sous || F.prest || F.q || F.archivees || document.getElementById('coCmp').value!=='prec' || document.getElementById('coCmpPar').value!=='cat';
+  document.getElementById('coReset').classList.toggle('hidden', !actif);
+  coDernier = {lignes: det, b, F, rowsAmb: rowsAmbTries, catsPresentes, cmp, bp};
+}
+function exporterCouts(){
+  if(!(isGestion || isDirection || isDirectionOp)){ showToast('Export réservé à la gestion et à la direction.'); return; }
+  if(!coDernier) renderCouts();
+  const T = (titre, type, largeur)=>({titre, type: type||'texte', largeur});
+  const {lignes, b, F, rowsAmb, catsPresentes} = coDernier;
+  const r2 = v=>v==null ? null : Math.round(v*100)/100;
+  const feuilles = [
+    {nom:'Dépenses', colonnes:[T('Date','date'), T('Ambulance'), T('Catégorie'), T('Sous-catégorie'), T('Prestataire'), T('Libellé','texte',45), T('N° facture / sinistre'), T('Origine'), T('Montant CHF','chf')],
+      lignes: lignes.map(l=>[coutDate(l,F.base), l.ambulance || 'Générale (sans véhicule)', coutCatNom(l.cat), l.sous, l.prestataire, l.libelle, l.numero, COUT_SOURCES[l.source], l.montant])},
+    {nom:'Par ambulance', colonnes:[T('Ambulance'), T('Total CHF','chf')].concat(catsPresentes.map(c=>T(coutCatNom(c.k)+' CHF','chf'))).concat([T('Dépenses','nombre'), T('Km parcourus','nombre'), T('CHF par km','chf')]),
+      lignes: rowsAmb.map(r=>[r.nom, r2(r.total)].concat(r.parCat.map(r2)).concat([r.n, r.km, r2(r.chfKm)]))},
+    ...(coDernier.cmp && coDernier.cmp.rows.length ? [{nom:'Comparaison', colonnes:[T('Élément','texte',40), T('Période choisie CHF','chf'), T('Période comparée CHF','chf'), T('Écart CHF','chf'), T('Écart %','nombre')],
+      lignes: [['Période choisie : ' + periodeTexte(b), null, null, null, null], ['Période comparée : ' + periodeTexte(coDernier.bp), null, null, null, null]].concat(coDernier.cmp.rows.map(r=>[(r.niveau===2?'   ':'') + r.lib, r2(r.a), r2(r.b), r2(r.a - r.b), r.b ? Math.round((r.a-r.b)/r.b*100) : null]))}] : []),
+    {nom:'Par catégorie', colonnes:[T('Catégorie'), T('Sous-catégorie'), T('Total CHF','chf'), T('Dépenses','nombre')],
+      lignes: COUT_CATS.flatMap(c=>[...new Set(lignes.filter(l=>l.cat===c.k).map(l=>l.sous))].map(s=>{ const ls = lignes.filter(l=>l.cat===c.k && l.sous===s); return [coutCatNom(c.k), s, r2(ls.reduce((a,l)=>a+l.montant,0)), ls.length]; }))}
+  ];
+  const nom = `Flotte_couts_${b && b.du ? b.du : 'debut'}_${b && b.au ? b.au : todayISO()}.xlsx`;
+  try{ telechargerBlob(xlsxFichier(feuilles), nom); showToast(`📥 Fichier Excel téléchargé : ${nom}`); }
+  catch(e){ console.error('export couts', e); showToast('⚠️ Export Excel impossible : ' + (e.message||e)); }
+}
+// Ouvre l'onglet Coûts sur une période (et éventuellement une ambulance / une catégorie).
+function ouvrirCouts(periode, amb, cat, sous){
+  const b = document.querySelector('nav.tabs button[data-view="couts"]');
+  if(!b) return;
+  document.getElementById('coPeriode').value = periode==null ? '12m' : periode;
+  document.getElementById('coDates').classList.toggle('hidden', document.getElementById('coPeriode').value!=='perso');
+  renderCoutsFiltres();
+  document.getElementById('coAmb').value = amb || '';
+  document.getElementById('coCat').value = cat || '';
+  renderCoutsFiltres();
+  document.getElementById('coSous').value = sous || '';
+  b.click();
+  renderCouts();
+}
+function dashZoomCout(cat, sous){ ouvrirCouts('12m', '', cat, sous); }
+(function initCouts(){
+  const sel = document.getElementById('coPeriode');
+  sel.innerHTML = PERIODE_OPTIONS.map(o=>`<option value="${o[0]}">📅 ${escapeHtml(o[1])}</option>`).join('');
+  sel.value = '12m';
+  sel.addEventListener('change', ()=>{ document.getElementById('coDates').classList.toggle('hidden', sel.value!=='perso'); renderCouts(); });
+  ['coDu','coAu','coBase','coAmb','coSous','coPrest','coSearch','coArchivees','coCmpDu','coCmpAu','coCmpPar'].forEach(id=>document.getElementById(id).addEventListener('input', renderCouts));
+  document.getElementById('coCmp').addEventListener('change', ()=>{ document.getElementById('coCmpDates').classList.toggle('hidden', document.getElementById('coCmp').value!=='perso'); renderCouts(); });
+  document.getElementById('coCat').addEventListener('input', ()=>{ document.getElementById('coSous').value = ''; renderCouts(); });
+  document.getElementById('coReset').addEventListener('click', ()=>{
+    sel.value = '12m'; document.getElementById('coDates').classList.add('hidden');
+    ['coDu','coAu','coSearch'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('coBase').value = 'facture';
+    ['coAmb','coCat','coSous','coPrest'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('coArchivees').checked = false;
+    document.getElementById('coCmp').value = 'prec'; document.getElementById('coCmpPar').value = 'cat'; document.getElementById('coCmpDates').classList.add('hidden');
+    ['coCmpDu','coCmpAu'].forEach(id=>document.getElementById(id).value='');
+    coEtat.tri = {col:0, sens:-1}; coEtat.triAmb.tri = {col:1, sens:-1};
+    renderCouts();
+  });
+  document.querySelector('nav.tabs button[data-view="couts"]').addEventListener('click', ()=>setTimeout(renderCouts, 0));
+})();
+
+
+/* Installation des filtres communs (période + tri + effacer) sur les listes. */
+(function installerFiltresCommuns(){
+  const num = v => (v===null || v===undefined || v==='') ? null : parseFloat(v);
+  filtreCommunInstaller('sv', {table:'svTable', dateLib:'date de début', toutes:'Toutes les dates', date:t=>t.date_debut, page:()=>{ trPage = 1; }, render:()=>renderSuivi(),
+    cols:[t=>t.ambulance, t=>t.date_debut, t=>t.travaux, t=>t.type_intervention || classifyTypeIntervention(t.travaux, t.prestataire), t=>t.priorite, t=>t.etat, t=>t.lieu, t=>t.prestataire, null, null, t=>num(t.cout_chf), t=>t.statut_paiement, null]});
+  filtreCommunInstaller('pr', {table:'prTable', dateLib:'date de début du prêt', toutes:'Toutes les dates', date:p=>p.date_debut, page:()=>{ prPage = 1; }, render:()=>renderPrets(),
+    cols:[p=>p.ambulance, p=>p.date_debut, p=>p.date_fin, p=>p.etat, p=>p.motif, p=>p.pris_en_charge_par, null]});
+  filtreCommunInstaller('si', {table:'siTable', dateLib:'date de l\'événement', toutes:'Toutes les dates', date:x=>x.date_evenement, page:()=>{ siPage = 1; }, render:()=>renderSinistres(),
+    cols:[x=>x.ambulance, x=>x.date_evenement, x=>x.type, x=>x.n_sinistre, x=>x.compagnie_assurance, x=>x.statut, x=>x.responsabilite, x=>x.conducteur, null]});
+  filtreCommunInstaller('fa', {table:'faTable', dateLib:'date de la facture', toutes:'Toutes les dates', date:f=>f.date_facture || String(f.uploaded_at||'').slice(0,10), render:()=>renderFactures(),
+    cols:[f=>f.date_facture, f=>f.numero_facture, f=>f.prestataire, f=>f.sans_vehicule ? 'Générale' : f.vehicule_nom, f=>num(f.montant), null, null, f=>factureStatut(f), null, null],
+    resume:(liste)=>`<b>${liste.length}</b> facture${liste.length>1?'s':''} — total <b>${chf(liste.reduce((s,f)=>s+coutNum(f.montant),0))} CHF</b>`});
+  filtreCommunInstaller('mt', {table:'mtTable', dateLib:'date de déclaration', toutes:'Toutes les dates', date:m=>m.date_creation, render:()=>renderMaterielTravaux(),
+    cols:[m=>m.ambulance || 'Général / Base', m=>m.date_creation, m=>m.type, m=>m.equipement_concerne, m=>m.gravite, m=>m.description, m=>m.priorite, m=>materielStatutLibelle(m.statut), m=>m.prestataire, m=>num(m.cout_chf), m=>m.facture_ref, m=>m.statut_paiement, null]});
+})();
+
 function renderDashboard(){
   // Les véhicules archivés (sortis de la flotte active) et tout ce qui leur est
   // rattaché sont exclus du tableau de bord — leur historique reste disponible
@@ -4980,68 +5986,16 @@ function renderDashboard(){
   const sinistresOuverts = state.sinistres.filter(s => s.statut !== 'Clôturé' && !isArchivedAmbulance(s.ambulance)).length;
   const now = new Date();
   const yearAgo = new Date(now.getTime() - 365*86400000);
-  let coutAn=0, coutTotal=0;
-  state.travaux.forEach(t=>{
-    if(isArchivedAmbulance(t.ambulance)) return;
-    const c = parseFloat(t.cout_chf);
-    if(!isNaN(c)){
-      coutTotal += c;
-      if(t.date_debut && new Date(t.date_debut) >= yearAgo) coutAn += c;
-    }
-  });
-  // Coût sinistres = franchise (montant réellement payé par l'entreprise), pas le
-  // coût de réparation total : celui-ci reste une information du dossier, mais la
-  // part remboursée par l'assurance ne doit pas gonfler les coûts comptabilisés.
-  let coutSinAn=0, coutSinTotal=0;
-  state.sinistres.forEach(s=>{
-    if(isArchivedAmbulance(s.ambulance)) return;
-    const c = parseFloat(s.franchise_chf);
-    if(!isNaN(c)){
-      coutSinTotal += c;
-      if(s.date_evenement && new Date(s.date_evenement) >= yearAgo) coutSinAn += c;
-    }
-  });
-  // Coûts matériel médical (incidents/manques, onglet Travaux matériel) : compté à
-  // part du "Coût total enregistré (par véhicule)" ci-dessus, qui ne porte que sur les
-  // interventions Travaux/sinistres — une fiche matériel peut concerner un véhicule
-  // précis ou être "Général / Base", donc pas systématiquement rattachable à un seul.
-  let coutMatAn=0, coutMatTotal=0;
-  (state.materiel_incidents||[]).forEach(m=>{
-    if(m.ambulance && isArchivedAmbulance(m.ambulance)) return;
-    const c = parseFloat(m.cout_chf);
-    if(!isNaN(c)){
-      coutMatTotal += c;
-      if(m.date_creation && new Date(m.date_creation) >= yearAgo) coutMatAn += c;
-    }
-  });
-  // Compte à part, volontairement exclu du "Coût total enregistré" ci-dessus (qui ne
-  // porte que sur les coûts rattachés à un véhicule précis) : les factures générales
-  // (contrats d'entretien, assurance flotte...) concernent la flotte dans son
-  // ensemble, pas un véhicule en particulier, donc pas de dilution du coût par
-  // véhicule pour ces montants.
-  let nbFacGenerales = 0, coutFacGenAn = 0, coutFacGenTotal = 0;
-  (state.factures||[]).forEach(f=>{
-    if(!f.sans_vehicule) return;
-    nbFacGenerales++;
-    const c = parseFloat(f.montant);
-    if(!isNaN(c)){
-      coutFacGenTotal += c;
-      if(f.date_facture && new Date(f.date_facture) >= yearAgo) coutFacGenAn += c;
-    }
-  });
-  // Idem pour les fournitures et divers (pneus, AdBlue, liquides...) : catégorie à
-  // part, comptée quel que soit son lien à un véhicule ou non (une facture de
-  // fournitures peut être liée à une ambulance précise, voir factureFournituresBadge).
-  let nbFacFournitures = 0, coutFacFournituresAn = 0, coutFacFournituresTotal = 0;
-  (state.factures||[]).forEach(f=>{
-    if(!f.fournitures_diverses) return;
-    nbFacFournitures++;
-    const c = parseFloat(f.montant);
-    if(!isNaN(c)){
-      coutFacFournituresTotal += c;
-      if(f.date_facture && new Date(f.date_facture) >= yearAgo) coutFacFournituresAn += c;
-    }
-  });
+  // Coûts (08.12.2026) : même calcul que l'onglet « Coûts & statistiques » (coutLignes :
+  // factures + franchises des sinistres + coûts saisis sans facture), sur les 12 derniers
+  // mois selon la date de la facture, hors ambulances archivées (comme le reste du
+  // tableau de bord ; leur montant est indiqué à part).
+  const coutsTous = coutLignes();
+  const bDash = periodeBornes('12m'), bDashPrec = periodePrecedente(bDash);
+  const horsArchive = l => !(l.ambulance && isArchivedAmbulance(l.ambulance));
+  const coutsAn = coutsTous.filter(l=>horsArchive(l) && dansPeriode(l.date_facture, bDash));
+  const coutsArchivees = coutsTous.filter(l=>!horsArchive(l) && dansPeriode(l.date_facture, bDash)).reduce((s,l)=>s+l.montant,0);
+  const coutPrecAn = coutsTous.filter(l=>horsArchive(l) && dansPeriode(l.date_facture, bDashPrec)).reduce((s,l)=>s+l.montant,0);
   // Alerte signalements non pris en compte — calculée avant les cartes KPI ci-dessous
   // (la carte "Signalements" regroupe véhicule + matériel), et réutilisée aussi pour
   // les 2 bandeaux visuels cliquables plus bas.
@@ -5056,16 +6010,17 @@ function renderDashboard(){
   // des coûts par catégorie reste disponible juste en dessous, dans le graphique de
   // répartition (voir dashCoutRepartition) plutôt que dans des cartes séparées — aucun
   // chiffre n'est supprimé, seulement réorganisé.
-  const coutTotalAn = coutAn + coutSinAn + coutMatAn + coutFacGenAn + coutFacFournituresAn;
+  const coutTotalAn = coutsAn.reduce((s,l)=>s+l.montant,0);
+  const coutEvol = coutPrecAn ? (coutTotalAn - coutPrecAn) / coutPrecAn * 100 : null;
   const kpisLite = [
     {icon:'🚑', label:'Véhicules actifs', html: `${vehicules.length}`},
     {icon:'⏰', label:'Échéances', html: `<span class="${overdue>0?'alert':''}">${overdue}</span><span class="sep">/</span><span class="${soon>0?'warn':''}">${soon}</span>`},
     {icon:'🔧', label:'Travaux en cours', html: `<span class="${enCours>0?'warn':''}">${enCours}</span>`},
     {icon:'🚨', label:'Sinistres ouverts', html: `<span class="${sinistresOuverts>0?'alert':''}">${sinistresOuverts}</span>`},
     {icon:'🆕', label:'Signalements à traiter', html: `<span class="${nbSignalementsTotal>0?'alert':''}">${nbSignalementsTotal}</span>`},
-    {icon:'💰', label:'Coût total (12 mois)', html: `${coutTotalAn.toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})} CHF`},
+    {icon:'💰', label:'Coût total (12 mois)', html: `${chf(coutTotalAn)} CHF`, sub: coutEvol==null ? 'cliquer pour le détail' : `${coutEvol>0?'+':''}${coutEvol.toFixed(0)} % par rapport aux 12 mois d'avant`, clic:"ouvrirCouts('12m')", title:'Ouvrir « Coûts & statistiques »'},
   ];
-  document.getElementById('kpiCards').innerHTML = kpisLite.map(k=>`<div class="kpi-lite"><div class="kl-head"><span class="kl-icon">${k.icon}</span>${k.label}</div><div class="kl-val">${k.html}</div></div>`).join('');
+  document.getElementById('kpiCards').innerHTML = kpisLite.map(coKpiHtml).join('');
 
   // Bandeaux d'alerte signalements — cartes visuelles cliquables (icône + texte),
   // remplaçant l'ancien bandeau texte plat. Visible dès l'arrivée sur le tableau de
@@ -5104,37 +6059,25 @@ function renderDashboard(){
     dashSiAlert.innerHTML = '';
   }
 
-  // Répartition des coûts (12 mois) — remplace les 8 cartes KPI de détail par un
-  // donut CSS (conic-gradient) + légende, sur le même principe visuel que les barres
-  // de dashDispo/dashCosts déjà présentes. Le total sur toute la durée (au-delà des 12
-  // derniers mois) reste indiqué en une ligne, pour ne rien perdre de l'ancienne vue.
-  const coutAutresAn = coutFacGenAn + coutFacFournituresAn;
-  const coutTotalToujours = coutTotal + coutSinTotal + coutMatTotal + coutFacGenTotal + coutFacFournituresTotal;
-  const repartition = [
-    {label:'Interventions', montant: coutAn, color:'#378ADD'},
-    {label:'Sinistres (franchise)', montant: coutSinAn, color:'#D85A30'},
-    {label:'Matériel médical', montant: coutMatAn, color:'#1D9E75'},
-    {label:'Autres (factures générales, fournitures)', montant: coutAutresAn, color:'#888780'},
-  ].filter(r=>r.montant>0);
+  // Répartition des coûts (12 mois) par catégorie ET sous-catégorie (08.12.2026) ; un
+  // clic sur une catégorie ou une sous-catégorie ouvre l'onglet Coûts filtré dessus.
   const dashRepartEl = document.getElementById('dashCoutRepartition');
   if(coutTotalAn<=0){
     dashRepartEl.innerHTML = '<div class="empty">Aucun coût enregistré sur les 12 derniers mois.</div>';
   } else {
     let acc = 0;
-    const stops = repartition.map(r=>{
-      const pctStart = acc / coutTotalAn * 100;
-      acc += r.montant;
-      const pctEnd = acc / coutTotalAn * 100;
-      return `${r.color} ${pctStart.toFixed(2)}% ${pctEnd.toFixed(2)}%`;
-    }).join(', ');
+    const stops = COUT_CATS.map(c=>{
+      const m = coutsAn.filter(l=>l.cat===c.k).reduce((s,l)=>s+l.montant,0);
+      if(!m) return '';
+      const a = acc / coutTotalAn * 100; acc += m;
+      return `${c.color} ${a.toFixed(2)}% ${(acc / coutTotalAn * 100).toFixed(2)}%`;
+    }).filter(Boolean).join(', ');
     dashRepartEl.innerHTML = `
-      <div class="cost-repartition">
-        <div class="cost-donut" style="background:conic-gradient(${stops});"></div>
-        <div class="cost-legend">
-          ${repartition.map(r=>`<span><span class="dot" style="background:${r.color};"></span>${escapeHtml(r.label)} — ${(r.montant/coutTotalAn*100).toFixed(0)}% <span class="amt">(${r.montant.toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})} CHF)</span></span>`).join('')}
-        </div>
+      <div class="cost-repartition" style="align-items:flex-start;">
+        <div class="cost-donut" style="background:conic-gradient(${stops});margin-top:4px;"></div>
+        <div style="flex:1;">${coRepartHtml(coutsAn, coutTotalAn, 'dashZoomCout')}</div>
       </div>
-      <div style="margin-top:10px;font-size:12px;color:var(--grey);">Total sur toute la durée enregistrée : <b style="color:var(--navy);">${coutTotalToujours.toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})} CHF</b></div>`;
+      <div style="margin-top:6px;font-size:12px;color:var(--grey);">Factures (hors payées par l'assurance), part des sinistres à charge et coûts saisis sans facture, selon la date de la facture${coutsArchivees ? ` — hors ambulances archivées (${chf(coutsArchivees)} CHF)` : ''}. <a href="#" onclick="event.preventDefault();ouvrirCouts('12m')">Détail, autres périodes et export →</a></div>`;
   }
 
   // echeances a surveiller — reprend les échéances en retard/proches de l'onglet
@@ -5268,30 +6211,19 @@ function renderDashboard(){
     </div>`;
   }).join('') : '<div class="empty">Aucun véhicule enregistré.</div>';
 
-  // couts par vehicule (bar chart CSS) — travaux + franchise des sinistres cumulés,
-  // pour refléter le coût réel à charge de l'entreprise pour chaque véhicule (la
-  // part remboursée par l'assurance n'est pas comptée).
-  const byVeh = {};
-  state.travaux.forEach(t=>{
-    if(isArchivedAmbulance(t.ambulance)) return;
-    const c = parseFloat(t.cout_chf);
-    if(!isNaN(c)){ byVeh[t.ambulance] = (byVeh[t.ambulance]||0) + c; }
-  });
-  state.sinistres.forEach(s=>{
-    if(isArchivedAmbulance(s.ambulance)) return;
-    const c = parseFloat(s.franchise_chf);
-    if(!isNaN(c)){ byVeh[s.ambulance] = (byVeh[s.ambulance]||0) + c; }
-  });
-  const entries = Object.entries(byVeh).sort((a,b)=>b[1]-a[1]);
-  const max = entries.length ? entries[0][1] : 0;
-  document.getElementById('dashCosts').innerHTML = entries.length ? entries.map(([veh,total])=>`
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-      <div style="width:80px;font-size:12.5px;">${escapeHtml(veh)}</div>
-      <div style="flex:1;background:#f1f2f4;border-radius:6px;overflow:hidden;height:18px;">
-        <div style="width:${max?Math.max(3,total/max*100):0}%;background:var(--red);height:100%;"></div>
-      </div>
-      <div style="width:110px;text-align:right;font-size:12.5px;" class="cost-total">${total.toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})} CHF</div>
-    </div>`).join('') : '<div class="empty">Aucun coût enregistré pour le moment. Ajoutez le coût de vos interventions dans l\'onglet Travaux, ou de vos sinistres dans l\'onglet Sinistres.</div>';
+  // Coûts par ambulance (12 mois, 08.12.2026) : barres découpées par catégorie, même
+  // calcul que l'onglet Coûts ; un clic ouvre l'onglet filtré sur l'ambulance.
+  const parAmb = {};
+  coutsAn.forEach(l=>{ const k = l.ambulance || '__generale'; (parAmb[k] = parAmb[k] || []).push(l); });
+  const entries = Object.entries(parAmb).map(([k, ls])=>[k, ls, ls.reduce((s,l)=>s+l.montant,0)]).sort((a,b)=>b[2]-a[2]);
+  const max = entries.length ? entries[0][2] : 0;
+  document.getElementById('dashCosts').innerHTML = entries.length ? entries.map(([k, ls, total])=>`
+    <div class="co-amb-ligne" onclick="ouvrirCouts('12m','${jsq(k)}')" title="Voir le détail de ${escapeHtml(k==='__generale' ? 'la flotte (sans véhicule)' : k)}">
+      <div class="co-amb-nom">${k==='__generale' ? '<span style="color:var(--grey);">Générale (sans véhicule)</span>' : escapeHtml(k)}</div>
+      <div class="co-pile-h"><div style="display:flex;width:${max ? Math.max(3, total/max*100) : 0}%;">${COUT_CATS.map(c=>{ const m = ls.filter(l=>l.cat===c.k).reduce((s,l)=>s+l.montant,0); return m ? `<div title="${escapeHtml(c.lib)} : ${chf(m)} CHF" style="width:${(m/total*100).toFixed(1)}%;background:${c.color};"></div>` : ''; }).join('')}</div></div>
+      <div class="co-amb-val">${chf(total)} CHF</div>
+    </div>`).join('') + `<div class="co-legende">${COUT_CATS.filter(c=>coutsAn.some(l=>l.cat===c.k)).map(c=>`<span><span class="dot" style="background:${c.color};"></span>${escapeHtml(c.lib)}</span>`).join('')}</div>`
+    : '<div class="empty">Aucun coût sur les 12 derniers mois.</div>';
 }
 
 let showArchivedVeh = false;
@@ -7544,6 +8476,7 @@ function refreshMiAssetChoice(suffix, keepId){
   else if(sansAmb) sel.value = '';
   wrap.classList.toggle('hidden', sansAmb ? list.length === 0 : (list.length < 2 && !(list.length === 1 && materielMaxParVehicule(equip) > 1)));
 }
+document.getElementById('fMiAsset2').addEventListener('change', ()=>{ document.getElementById('fMiAsset2').dataset.touche = '1'; });
 function selectedMiAsset(suffix){
   const wrap = document.getElementById('fMiAssetWrap'+suffix);
   const v = document.getElementById('fMiAsset'+suffix).value;
@@ -7901,14 +8834,14 @@ function filteredCarnetHistorique(v){
 // à l'écran, pour rester une référence fiable ("fiche de vie" du véhicule).
 function travailHistoryStats(vehNom){
   const all = vehiculeTravauxHistorique(vehNom);
-  const yearAgo = new Date(Date.now() - 365*86400000);
+  // Coûts (08.12.2026) : même calcul que le tableau de bord et « Coûts & statistiques »
+  // (factures, franchises, coûts saisis sans facture), selon la date de la facture.
+  const b12 = periodeBornes('12m');
   let coutTotal=0, cout12m=0;
-  all.forEach(t=>{
-    const c = parseFloat(t.cout_chf);
-    if(!isNaN(c)){
-      coutTotal += c;
-      if(t.date_debut && new Date(t.date_debut) >= yearAgo) cout12m += c;
-    }
+  coutLignes().forEach(l=>{
+    if(l.ambulance !== vehNom) return;
+    coutTotal += l.montant;
+    if(dansPeriode(l.date_facture, b12)) cout12m += l.montant;
   });
   return {count: all.length, coutTotal, cout12m};
 }
@@ -8071,6 +9004,7 @@ function renderCarnet(){
             <span><b>${stats.count}</b> intervention(s)</span>
             <span>Coût cumulé : <b>${stats.coutTotal.toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})} CHF</b></span>
             <span>Coût 12 derniers mois : <b>${stats.cout12m.toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})} CHF</b></span>
+            <span><a href="#" onclick="event.preventDefault();ouvrirCouts('','${jsq(v.nom)}')" title="Factures, franchises et coûts saisis de cette ambulance, par catégorie">💰 Détail des coûts →</a></span>
           </div>
           <div class="carnet-hist-filters">
             <select onchange="updateCarnetHistFilter('${jsq(v.id)}','type',this.value)">
@@ -9024,7 +9958,8 @@ function renderMaterielTravauxFilters(){
   const curAmb = ambSel.value;
   ambSel.innerHTML = '<option value="">Toutes les ambulances</option>' + ambs.map(a=>`<option ${a===curAmb?'selected':''}>${escapeHtml(a)}</option>`).join('');
 }
-function filteredMaterielTravaux(){
+function filteredMaterielTravaux(){ return fcAppliquer('mt', filteredMaterielTravauxBase()); }
+function filteredMaterielTravauxBase(){
   const amb = document.getElementById('mtFilterAmb').value;
   const type = document.getElementById('mtFilterType').value;
   const statut = document.getElementById('mtFilterStatut').value;
@@ -9283,9 +10218,18 @@ function miArbreDepart(assetId, branche){
   }
   miArbreAfficher();
 }
+const MI_ARBRE_ORDRE = ['probleme','appareil','autreTxt','manqueQuoi','indispensable','stock','utilisable','reserve','sans'];
+// Annule la dernière réponse donnée (08.12.2026).
+function miArbrePrecedente(){
+  const r = miArbre.r || {};
+  const derniere = MI_ARBRE_ORDRE.filter(k=>r[k] !== undefined).pop();
+  if(!derniere) return;
+  delete r[derniere];
+  miArbreAfficher();
+}
 function miArbreRepondre(cle, valeur){
   // Changer une réponse efface les suivantes (comme accRepondre).
-  const ordre = ['probleme','appareil','autreTxt','manqueQuoi','indispensable','stock','utilisable','reserve','sans'];
+  const ordre = MI_ARBRE_ORDRE;
   const i = ordre.indexOf(cle);
   ordre.slice(i).forEach(k=>delete miArbre.r[k]);
   miArbre.r[cle] = valeur;
@@ -9359,7 +10303,7 @@ function miArbreAfficher(){
     if(e.saisie) return `<div class="acc-q"><p>${escapeHtml(e.texte)}</p><input type="text" id="miArbreAutre" value="${escapeHtml(miArbre.r.autreTxt||'')}" placeholder="Ex. : lampe frontale, glucomètre…" style="width:100%;max-width:420px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;"> <button type="button" onclick="const v=document.getElementById('miArbreAutre').value.trim(); if(v) miArbreRepondre('autreTxt', v);">Continuer</button></div>`;
     const choix = miArbre.r[e.cle];
     return `<div class="acc-q"><p>${escapeHtml(e.texte)}</p>${e.aide ? `<div style="font-size:12.5px;color:#475569;margin:-4px 0 8px;">${escapeHtml(e.aide)}</div>` : ''}${e.options.map(o=>`<button type="button" class="${choix===o[0]?'on':''}" data-cle="${e.cle}" data-val="${escapeHtml(o[0])}"><span class="mi-arbre-app">${o[2] ? materielTypeIcon(o[2], 20) : ''}${escapeHtml(o[1])}</span></button>`).join('')}</div>`;
-  }).join('');
+  }).join('') + (Object.keys(miArbre.r||{}).length ? '<button type="button" class="btn btn-outline btn-sm q-precedente" onclick="miArbrePrecedente()">← Question précédente</button>' : '');
   zq.querySelectorAll('button[data-cle]').forEach(b=>b.onclick = () => miArbreRepondre(b.dataset.cle, b.dataset.val));
   const suite = document.getElementById('miSuite'), btn = document.getElementById('btnSendDeclarationMateriel');
   const cadreWrap = document.getElementById('fMiAccordCadreWrap');
@@ -9511,6 +10455,7 @@ function editMaterielIncident(id, presets){
   equipAutre2.classList.toggle('hidden', !hasPrecision);
   equipAutre2.value = hasPrecision ? m.equipement_concerne : '';
   refreshMiAssetChoice('2', m.materiel_asset_id || '');
+  document.getElementById('fMiAsset2').dataset.touche = '';
   document.getElementById('fMiGravite2').innerHTML = materielGraviteOptions();
   document.getElementById('fMiGravite2').value = m.gravite || materielGraviteDefault(m.equipement_concerne, m.type);
   const miBloquant2 = materielGraviteExigeAccord(document.getElementById('fMiGravite2').value);
@@ -9811,7 +10756,14 @@ document.getElementById('btnSaveMaterielIncident').onclick = async () => {
     // dont l'appareil a depuis été réaffecté ailleurs romprait silencieusement le
     // lien vers l'historique de cet appareil (bug détecté à l'audit du 08.09).
     const choisi2 = selectedMiAsset('2');
-    if(choisi2) updated.materiel_asset_id = choisi2;
+    // Analyse du 08.12.2026 : une panne déjà terminée et jamais reliée à un appareil n'est plus
+    // reliée d'office à l'appareil ACTUELLEMENT installé (il a pu être remplacé depuis : son
+    // historique recevrait une panne qui n'est pas la sienne) — sauf choix explicite.
+    const sansLienFerme = (before.statut==='Résolu' || before.archive) && !before.materiel_asset_id
+      && before.ambulance === updated.ambulance && before.equipement_concerne === updated.equipement_concerne
+      && document.getElementById('fMiAsset2').dataset.touche !== '1';
+    if(sansLienFerme){ /* rien : reste sans appareil précis */ }
+    else if(choisi2) updated.materiel_asset_id = choisi2;
     else if(!before.materiel_asset_id || before.ambulance !== updated.ambulance || before.equipement_concerne !== updated.equipement_concerne){
       updated.materiel_asset_id = findMaterielAssetFor(updated.ambulance, updated.equipement_concerne);
     }
@@ -10807,7 +11759,8 @@ function renderSuiviFilters(){
   const curType = typeSel.value;
   typeSel.innerHTML = '<option value="">Tous les types</option>' + TYPES_INTERVENTION.map(t=>`<option ${t===curType?'selected':''}>${escapeHtml(t)}</option>`).join('');
 }
-function filteredSuivi(){
+function filteredSuivi(){ return fcAppliquer('sv', filteredSuiviBase()); }
+function filteredSuiviBase(){
   const amb = maTabletteFiltre() || document.getElementById('svFilterAmb').value;
   const etat = (isGestion||isDirection||isDirectionOp) ? document.getElementById('svFilterEtat').value : '';
   const prio = (isGestion||isDirection||isDirectionOp) ? document.getElementById('svFilterPrio').value : '';
@@ -10930,7 +11883,7 @@ function renderSuivi(){
       <td>${(t.immobilise && t.etat!=='Intervention terminée')?'<span title="Véhicule immobilisé pendant l\'intervention" style="margin-right:3px;">🔴</span>':''}${escapeHtml(t.ambulance)}</td>
       <td>${fmtDate(t.date_debut)}${t.heure_debut?'<br><span style="color:var(--grey);font-size:11px;">'+t.heure_debut+'</span>':''}</td>
       <td>${ticketTag}${watchTag}${escapeHtml(t.travaux)}</td>
-      <td><span class="badge ${typeBadgeClass(typeVal)}">${escapeHtml(typeVal)}</span></td>
+      <td><span class="badge ${typeBadgeClass(typeVal)}">${escapeHtml(typeVal)}</span>${(peutModifierTravaux() && (state.factures||[]).some(f=>f.travaux_id===t.id) && incoherencesTravail(t).length) ? ` <span style="color:#c2410c;cursor:help;" title="${escapeHtml('Type à vérifier (il décide de la catégorie de coût des factures) : '+incoherencesTravail(t).map(i=>i.txt).join(' · '))}">⚠️</span>` : ''}</td>
       <td><span class="badge ${t.priorite==='URGENT'?'badge-red':'badge-grey'}">${escapeHtml(t.priorite||'')}</span></td>
       <td><span class="badge ${etatBadgeClass(t.etat)}">${escapeHtml(t.etat||'')}</span></td>
       <td>${t.lieu ? escapeHtml(t.lieu) : '—'}</td>
@@ -11090,7 +12043,7 @@ function editTravail(id, presets){
     const statutLabel = t.ticket_statut==='nouveau' ? '🆕 Nouveau, pas encore pris en compte' : '✅ Pris en compte';
     const docs = t.documents || [];
     banner.innerHTML = `
-      <b>Signalement collaborateur</b> — ${escapeHtml(t.ticket_type||'')} · ${statutLabel}<br>
+      <b>Signalement collaborateur</b> — ${escapeHtml(ticketTypeLibelle(t.ticket_type))}${t.element_concerne ? ' · ' + escapeHtml(t.element_concerne) : ''} · ${statutLabel}<br>
       Signalé par <b>${escapeHtml(t.declarant||'—')}</b>${t.declarant_email ? ' ('+escapeHtml(t.declarant_email)+')' : ''}
       ${t.immobilise && t.cadre_garde_accord ? `<div style="margin-top:4px;">🚨 <b>Véhicule immobilisé</b> — accord donné par <b>${escapeHtml(t.cadre_garde_accord)}</b></div>` : ''}
       ${!t.immobilise && t.roulant==='releve' ? `<div style="margin-top:4px;">🔁 <b>Relèves uniquement</b>${t.cadre_garde_accord ? ` — accord donné par <b>${escapeHtml(t.cadre_garde_accord)}</b>` : ''}</div>` : ''}
@@ -11132,7 +12085,11 @@ function editTravail(id, presets){
   document.getElementById('fTrDateFin').value = t.date_fin || t.date_debut || '';
   document.getElementById('fTrHeureFin').value = t.heure_fin || '17:00';
   document.getElementById('fTrTravaux').value = t.travaux || '';
-  document.getElementById('fTrType').value = t.type_intervention || '';
+  // Type obligatoire (08.12.2026) : pré-rempli avec le type déduit de la description pour une
+  // fiche qui n'en a pas encore, à confirmer avant d'enregistrer (bandeau orange).
+  document.getElementById('fTrType').value = t.type_intervention || (id ? classifyTypeIntervention(t.travaux, t.prestataire) : '');
+  document.getElementById('fTrType').dataset.propose = (!t.type_intervention && id) ? '1' : '';
+  document.getElementById('fTrAmenagement').value = t.amenagement_zone || '';
   document.getElementById('fTrPriorite').value = t.priorite || 'URGENT';
   document.getElementById('fTrEtat').value = t.etat || 'RDV à prendre';
   document.getElementById('etatSurveillanceHint').classList.toggle('hidden', document.getElementById('fTrEtat').value !== 'À surveiller');
@@ -11169,8 +12126,11 @@ function editTravail(id, presets){
   document.getElementById('btnDelTravail').dataset.id = id||'';
   document.getElementById('btnMoveToMateriel').classList.toggle('hidden', !id);
   document.getElementById('btnMoveToMateriel').dataset.id = id||'';
+  majTrTypeCout();
   openModal('modalTravail');
 }
+document.getElementById('fTrType').addEventListener('change', ()=>{ document.getElementById('fTrType').dataset.propose = ''; });
+['fTrType','fTrTravaux','fTrPrestataire','fTrAmenagement'].forEach(fid=>{ const el = document.getElementById(fid); el.addEventListener('change', majTrTypeCout); if(fid==='fTrTravaux') el.addEventListener('input', majTrTypeCout); });
 document.getElementById('btnAddTravail').onclick = () => editTravail(null);
 // Correspondance approximative État Travaux -> Statut Matériel, pour ne pas perdre
 // la progression déjà saisie lors du déplacement d'une fiche mal classée.
@@ -11239,15 +12199,15 @@ document.getElementById('btnMoveToMateriel').onclick = async () => {
 // par le responsable de flotte lors du traitement du ticket).
 const TICKET_TYPE_TO_INTERVENTION = {
   'Panne mécanique': 'Réparation mécanique',
-  'Panne ou casse accessoire': 'Panne ou casse accessoire',
+  'Panne ou casse accessoire': 'Réparation mécanique',
   'Défaut constaté': 'Réparation mécanique',
   'Autre': 'Autre',
   // Anciens types conservés uniquement pour l'affichage correct des fiches déjà
   // créées avant la refonte du formulaire (Accident/collision → déclaration de
   // sinistre, Impact carrosserie → onglet Carrosserie ; ne sont plus proposés ici).
   'Accident': 'Carrosserie / sinistre',
-  'Impact carrosserie constaté': 'Esthétique / signalétique',
-  'Défaut ou casse accessoire': 'Panne ou casse accessoire',
+  'Impact carrosserie constaté': 'Carrosserie / sinistre',
+  'Défaut ou casse accessoire': 'Réparation mécanique',
 };
 // Types de signalement qui n'immobilisent pas le véhicule : logués et suivis
 // ("À surveiller") sans bloquer le service, contrairement à une panne. Un accessoire
@@ -11506,12 +12466,18 @@ document.getElementById('fConvocationBureauAutosImport').addEventListener('chang
 // "Autre / non listé" bascule sur une saisie libre. Liste tenue à jour avec les
 // <option> statiques de fTkElement (voir modalTicket) — sert à reconnaître, en
 // édition, une valeur déjà connue de celle à ré-ouvrir en saisie libre.
-const TK_ELEMENT_CONCERNE_OPTIONS = ['Clignotants','Fusibles','Éclairage / feux','Gyrophare ou rampe lumineuse','Avertisseur sonore (deux tons)','Climatisation / chauffage cellule sanitaire','Casse cellule sanitaire','Casier(s) plexi(s) / vitrine de rangement','Portes (charnières, vérins, joints)','Rails ou fixation brancard au sol','Prise électrique cellule sanitaire','Essuie-glace'];
+const TK_ELEMENT_CONCERNE_OPTIONS = ['Moteur / démarrage','Freins','Direction / suspension','Batterie','Voyant allumé au tableau de bord','Clignotants','Fusibles','Éclairage / feux','Gyrophare ou rampe lumineuse','Avertisseur sonore (deux tons)','Climatisation / chauffage cellule sanitaire','Casse cellule sanitaire','Casier(s) plexi(s) / vitrine de rangement','Portes (charnières, vérins, joints)','Rails ou fixation brancard au sol','Prise électrique cellule sanitaire','Essuie-glace'];
+// 08.12.2026 : « Panne mécanique » et « Panne ou casse accessoire » fusionnés en un seul
+// choix « Panne ou casse » (valeur enregistrée inchangée : 'Panne mécanique'), avec la
+// liste « Élément concerné ». Un ancien signalement « accessoire » rouvert passe dans ce choix.
+const TK_TYPES_AVEC_ELEMENT = ['Panne mécanique', 'Panne ou casse accessoire'];
+const TICKET_TYPE_LIBELLE = {'Panne mécanique':'Panne ou casse', 'Panne ou casse accessoire':'Panne ou casse (accessoire)', 'Défaut constaté':'Défaut constaté (à surveiller)'};
+function ticketTypeLibelle(v){ return TICKET_TYPE_LIBELLE[v] || v || ''; }
 function onTkTypeChange(){
-  const isAccessoire = document.getElementById('fTkType').value === 'Panne ou casse accessoire';
-  document.getElementById('fTkElementWrap').classList.toggle('hidden', !isAccessoire);
-  if(!isAccessoire){
-    document.getElementById('fTkElement').value = 'Clignotants';
+  const avecElement = TK_TYPES_AVEC_ELEMENT.includes(document.getElementById('fTkType').value);
+  document.getElementById('fTkElementWrap').classList.toggle('hidden', !avecElement);
+  if(!avecElement){
+    document.getElementById('fTkElement').value = '';
     document.getElementById('fTkElementAutre').classList.add('hidden');
     document.getElementById('fTkElementAutre').value = '';
   }
@@ -11544,7 +12510,9 @@ function openTicketModal(presetVeh, presetType, editId){
   const vehVerrouille = !!(t ? t.ambulance : presetVeh);
   document.getElementById('fTkAmb').disabled = vehVerrouille;
   document.getElementById('fTkAmbLockNote').classList.toggle('hidden', !vehVerrouille);
-  document.getElementById('fTkType').value = (t ? t.ticket_type : presetType) || 'Panne mécanique';
+  const tkTypeInit = (t ? t.ticket_type : presetType) || 'Panne mécanique';
+  document.getElementById('fTkType').value = tkTypeInit === 'Panne ou casse accessoire' ? 'Panne mécanique' : tkTypeInit;
+  if(!document.getElementById('fTkType').value) document.getElementById('fTkType').value = 'Panne mécanique';
   document.getElementById('fTkPriorite').value = t ? (t.priorite||'URGENT') : (TICKET_TYPES_NON_IMMOBILISANTS.has(document.getElementById('fTkType').value) ? 'NON URGENT' : 'URGENT');
   // "Roulant" par défaut à la création : la plupart des pannes signalées n'empêchent
   // pas le véhicule de rouler, et présumer l'immobilisation par défaut créait une
@@ -11555,6 +12523,8 @@ function openTicketModal(presetVeh, presetType, editId){
   document.getElementById('fTkAccordCadre').value = t ? (t.cadre_garde_accord||'') : '';
   document.getElementById('fTkLieu').value = t ? (t.lieu||'') : '';
   document.getElementById('fTkDescription').value = t ? (t.travaux||'') : '';
+  document.getElementById('fTkElement').value = '';
+  document.getElementById('fTkElementAutre').classList.add('hidden');
   onTkTypeChange();
   if(t && t.element_concerne){
     const knownEl = TK_ELEMENT_CONCERNE_OPTIONS.includes(t.element_concerne);
@@ -11610,7 +12580,7 @@ document.getElementById('btnSendTicket').onclick = async () => {
     alert((roulant === 'releve' ? 'Véhicule limité aux relèves' : 'Véhicule immobilisé') + ' : merci d\'indiquer quel cadre a donné son accord par téléphone avant de valider le signalement.');
     return;
   }
-  const elementConcerne = type === 'Panne ou casse accessoire' ? personnelSelectValue('fTkElement','fTkElementAutre') : '';
+  const elementConcerne = TK_TYPES_AVEC_ELEMENT.includes(type) ? personnelSelectValue('fTkElement','fTkElementAutre') : '';
   const btn = document.getElementById('btnSendTicket');
 
   if(tkEditingId){
@@ -11790,7 +12760,7 @@ async function ackTicket(id){
     const subject = encodeURIComponent('Votre signalement — ' + t.ambulance);
     const body = encodeURIComponent(
       'Bonjour ' + (t.declarant||'') + ',\n\n' +
-      'Votre signalement concernant "' + t.ambulance + '" (' + (t.ticket_type||'') + ') a bien été pris en compte et est en cours de traitement.\n\n' +
+      'Votre signalement concernant "' + t.ambulance + '" (' + ticketTypeLibelle(t.ticket_type) + ') a bien été pris en compte et est en cours de traitement.\n\n' +
       'Description initiale : ' + t.travaux + '\n\n' +
       'Merci pour votre vigilance.'
     );
@@ -12155,13 +13125,20 @@ document.getElementById('btnSaveTravail').onclick = async () => {
     statut_paiement: document.getElementById('fTrStatutPaiement').value || null,
     date_auto_verifie: true,
   };
-  data.type_intervention = document.getElementById('fTrType').value || classifyTypeIntervention(data.travaux, data.prestataire);
+  data.type_intervention = document.getElementById('fTrType').value;
+  if(!data.type_intervention){ alert('Merci de choisir le type d\'intervention : il décide de la catégorie de coût des factures liées.'); return; }
   if(!data.ambulance || !data.travaux){ alert('Ambulance et description des travaux sont requis.'); return; }
   // Relèves uniquement : accord d'un cadre obligatoire, comme dans les signalements.
   const trReleve = document.getElementById('fTrReleve').checked && !data.immobilise;
   const trCadre = document.getElementById('fTrAccordCadre').value;
   if(trReleve && !trCadre){ alert('Véhicule limité aux relèves : merci d\'indiquer quel cadre a donné son accord par téléphone avant d\'enregistrer.'); return; }
   const trAvant = id ? (state.travaux.find(x=>x.id===id) || {}) : {};
+  // Type d'intervention changé : la confirmation « le type est juste » ne vaut plus.
+  if(trAvant.type_verifie && trAvant.type_intervention !== data.type_intervention) data.type_verifie = false;
+  // Partie aménagée (statistiques de coûts) : seulement pour le type « Aménagement du véhicule ».
+  const zoneAm = document.getElementById('fTrAmenagement').value;
+  if(data.type_intervention==='Aménagement du véhicule' && zoneAm) data.amenagement_zone = zoneAm;
+  else if(trAvant.amenagement_zone) data.amenagement_zone = '';
   if(trReleve) data.roulant = 'releve';
   else if(trAvant.roulant === 'releve') data.roulant = data.immobilise ? 'non' : 'oui';
   // Le cadre est conservé s'il a autorisé une immobilisation (signalement) ou les relèves.
@@ -12224,10 +13201,13 @@ function renderPretsFilters(){
   const curEtat = etatSel.value;
   etatSel.innerHTML = '<option value="">Tous les états</option>' + etats.map(e=>`<option ${e===curEtat?'selected':''}>${escapeHtml(e)}</option>`).join('');
 }
-function filteredPrets(){
+function filteredPrets(){ return fcAppliquer('pr', filteredPretsBase()); }
+function filteredPretsBase(){
   const amb = document.getElementById('prFilterAmb').value;
   const etat = document.getElementById('prFilterEtat').value;
+  const q = (document.getElementById('prSearch').value||'').toLowerCase();
   return state.prets.filter(p=>{
+    if(q && !JSON.stringify(p).toLowerCase().includes(q)) return false;
     if(amb && p.ambulance!==amb) return false;
     if(!amb && isArchivedAmbulance(p.ambulance)) return false;
     if(etat && p.etat!==etat) return false;
@@ -12255,7 +13235,7 @@ function renderPrets(){
     <span>Page ${prPage} / ${totalPages} (${all.length} prêts)</span>
     <button ${prPage>=totalPages?'disabled':''} onclick="prPage++;renderPrets();">Suivant →</button>`;
 }
-['prFilterAmb','prFilterEtat'].forEach(id=>{
+['prFilterAmb','prFilterEtat','prSearch'].forEach(id=>{
   document.getElementById(id).addEventListener('input', ()=>{prPage=1; renderPrets();});
 });
 
@@ -12325,7 +13305,8 @@ function renderSinistresFilters(){
   const curType = typeSel.value;
   typeSel.innerHTML = '<option value="">Tous les types</option>' + types.map(t=>`<option ${t===curType?'selected':''}>${escapeHtml(t)}</option>`).join('');
 }
-function filteredSinistres(){
+function filteredSinistres(){ return fcAppliquer('si', filteredSinistresBase()); }
+function filteredSinistresBase(){
   const amb = document.getElementById('siFilterAmb').value;
   const statut = document.getElementById('siFilterStatut').value;
   const type = document.getElementById('siFilterType').value;
@@ -12591,6 +13572,9 @@ function editSinistre(id){
   document.getElementById('fSiCout').value = s.cout_reparation!=null ? s.cout_reparation : '';
   document.getElementById('fSiMontantAssurance').value = s.montant_assurance!=null ? s.montant_assurance : '';
   document.getElementById('fSiFranchise').value = s.franchise_chf!=null ? s.franchise_chf : '';
+  document.getElementById('fSiFranchiseOfferte').checked = !!s.franchise_offerte;
+  siBilanFiche = id ? s : null;
+  majSiBilan();
   document.getElementById('fSiDateCloture').value = s.date_cloture || '';
   document.getElementById('fSiCommentaires').value = s.commentaires || '';
   document.getElementById('btnSaveSinistre').dataset.editId = id||'';
@@ -12645,6 +13629,28 @@ async function demanderComplementSinistre(id){
   editSinistre(id);
 }
 document.getElementById('btnAddSinistre').onclick = () => editSinistre(null);
+// Résumé en direct de la fiche sinistre : qui paie quoi (sinistreBilan).
+let siBilanFiche = null;
+function majSiBilan(){
+  const el = document.getElementById('fSiBilan');
+  if(!el) return;
+  const val = fid=>{ const v = document.getElementById(fid).value; return v!=='' ? parseFloat(v) : null; };
+  const essai = {...(siBilanFiche||{}), id:(siBilanFiche&&siBilanFiche.id)||'__nouveau',
+    declare_assurance: document.getElementById('fSiDeclareAssurance').value || null,
+    cout_reparation: val('fSiCout'), montant_assurance: val('fSiMontantAssurance'), franchise_chf: val('fSiFranchise'),
+    franchise_offerte: document.getElementById('fSiFranchiseOfferte').checked};
+  const b = sinistreBilan(essai);
+  document.getElementById('fSiCout').placeholder = b.totalCalc ? `${chf(b.totalCalc)} (d'après les factures)` : '';
+  document.getElementById('fSiMontantAssurance').placeholder = b.assCalc ? `${chf(b.assCalc)} (d'après les factures)` : '';
+  const comptees = b.facEnt ? ` <span style="font-size:12px;">(factures payées par l'entreprise : ${chf(b.facEnt)} CHF${b.facEnt > b.part + 0.05 && !b.parFranchise ? ` — remboursement de l'assurance attendu : ${chf(b.facEnt - b.part)} CHF` : ''})</span>` : '';
+  el.innerHTML = `🛡️ Payé par l'assurance : <b>${b.assurance!=null ? chf(b.assurance)+' CHF' : '—'}</b>`
+    + ` · 💰 À charge de l'entreprise : <b>${chf(b.part)} CHF</b>${comptees}`
+    + `<div style="font-size:11.5px;color:var(--grey);margin-top:2px;">${b.parFranchise ? (b.franchise ? 'Calcul : franchise (coût total ou part de l\'assurance inconnu).' : (essai.franchise_offerte ? 'Franchise offerte par l\'assurance : rien à charge.' : 'Aucune franchise ni montant connu.')) : (essai.declare_assurance==='non' ? 'Non déclaré à l\'assurance : tout le coût est à charge.' : 'Calcul : coût total − part de l\'assurance.')}${b.nbFac ? ` ${b.nbFac} facture(s) liée(s) à ce sinistre.` : ''}</div>`;
+}
+['fSiCout','fSiMontantAssurance','fSiFranchise','fSiFranchiseOfferte','fSiDeclareAssurance'].forEach(fid=>{
+  document.getElementById(fid).addEventListener('input', majSiBilan);
+  document.getElementById(fid).addEventListener('change', majSiBilan);
+});
 // Franchise standard de l'entreprise : 1000 CHF par sinistre où notre véhicule est
 // responsable. Pré-rempli à titre de suggestion (uniquement si le champ est encore
 // vide) sans jamais écraser une franchise déjà saisie manuellement.
@@ -12683,6 +13689,7 @@ document.getElementById('btnSaveSinistre').onclick = async () => {
     cout_reparation: document.getElementById('fSiCout').value !== '' ? parseFloat(document.getElementById('fSiCout').value) : null,
     montant_assurance: document.getElementById('fSiMontantAssurance').value !== '' ? parseFloat(document.getElementById('fSiMontantAssurance').value) : null,
     franchise_chf: document.getElementById('fSiFranchise').value !== '' ? parseFloat(document.getElementById('fSiFranchise').value) : null,
+    franchise_offerte: document.getElementById('fSiFranchiseOfferte').checked,
     date_cloture: document.getElementById('fSiDateCloture').value || null,
     commentaires: document.getElementById('fSiCommentaires').value.trim(),
   };
@@ -13524,12 +14531,15 @@ function renderFacturesFilters(){
   const curPrest = prestSel.value;
   prestSel.innerHTML = '<option value="">Tous les prestataires</option>' + prests.map(p=>`<option value="${escapeHtml(p)}" ${p===curPrest?'selected':''}>${escapeHtml(p)}</option>`).join('');
 }
-function filteredFactures(){
+function filteredFactures(){ return fcAppliquer('fa', filteredFacturesBase()); }
+function filteredFacturesBase(){
   const amb = document.getElementById('faFilterAmb').value;
   const prestataire = document.getElementById('faFilterPrestataire').value;
   const statut = document.getElementById('faFilterStatut').value;
+  const cat = document.getElementById('faFilterCat').value;
   const q = (document.getElementById('faSearch').value||'').toLowerCase();
   return (state.factures||[]).filter(f=>{
+    if(cat && coutClasserFacture(f)[0]!==cat) return false;
     if(amb && f.vehicule_nom!==amb) return false;
     if(prestataire && f.prestataire!==prestataire) return false;
     if(statut){
@@ -13557,7 +14567,7 @@ function renderFactures(){
       <td>${escapeHtml(f.prestataire||'—')}</td>
       <td>${f.sans_vehicule ? '<span style="color:var(--grey);">Générale (sans véhicule)</span>' : escapeHtml(f.vehicule_nom||'—')}</td>
       <td>${f.montant!=null ? parseFloat(f.montant).toLocaleString('fr-CH',{minimumFractionDigits:2, maximumFractionDigits:2})+' CHF' : '<span style="color:var(--grey);">—</span>'}</td>
-      <td>${t ? escapeHtml(t.travaux) : (mi ? '🧰 '+escapeHtml(mi.description||mi.type||'') : '<span style="color:var(--grey);">—</span>')}</td>
+      <td>${t ? escapeHtml(t.travaux) : (mi ? '🧰 '+escapeHtml(mi.description||mi.type||'') : '<span style="color:var(--grey);">—</span>')}${(()=>{ const c = coutClasserFacture(f); const inc = t ? incoherencesTravail(t) : []; return `<div style="font-size:11px;color:var(--grey);">💰 ${escapeHtml(coutCatNom(c[0])+' › '+c[1])}${inc.length ? ` <span style="color:#c2410c;" title="${escapeHtml('Type de l\'intervention à vérifier : '+inc.map(i=>i.txt).join(' · '))}">⚠️</span>` : ''}</div>`; })()}</td>
       <td>${s ? 'N° '+escapeHtml(s.n_sinistre||'—') : '<span style="color:var(--grey);">—</span>'}</td>
       <td>${factureStatutBadge(f)}${factureFournituresBadge(f)}${factureConfianceBadge(f)}</td>
       <td>${f.file_url ? `<a href="${escapeHtml(urlSure(f.file_url))}" target="_blank" rel="noopener">📄 Voir</a>` : '<span style="color:var(--grey);">—</span>'}</td>
@@ -13565,7 +14575,8 @@ function renderFactures(){
     </tr>`;
   }).join('');
 }
-['faFilterAmb','faFilterPrestataire','faFilterStatut','faSearch'].forEach(id=>{
+document.getElementById('faFilterCat').innerHTML = '<option value="">Toutes les catégories de coût</option>' + COUT_CATS.map(c=>`<option value="${c.k}">${escapeHtml(c.lib)}</option>`).join('');
+['faFilterAmb','faFilterPrestataire','faFilterStatut','faFilterCat','faSearch'].forEach(id=>{
   document.getElementById(id).addEventListener('input', renderFactures);
 });
 // Badge de synthèse dans le tableau : signale un doublon possible, ou au moins un
@@ -13674,7 +14685,65 @@ function onFaVehiculeChange(){
   // peut arriver après la clôture du dossier.
   const sinList = (state.sinistres||[]).filter(s=>s.ambulance===veh).sort((a,b)=>(b.date_evenement||'').localeCompare(a.date_evenement||''));
   document.getElementById('fFaSinistre').innerHTML = '<option value="">— Aucun —</option>' + sinList.map(s=>`<option value="${s.id}" ${s.id===curSin?'selected':''}>${fmtDate(s.date_evenement)} — N° ${escapeHtml(s.n_sinistre||'—')} (${escapeHtml(s.statut||'')})</option>`).join('');
+  if(faCategorieFacture) remplirFaCategorie();
 }
+// Menu « Catégorie de coût » de la fiche facture (08.12.2026). Facture liée à une fiche
+// (intervention, panne, sinistre) : catégorie reprise de cette fiche, menu bloqué, avec
+// un lien pour changer le type de l'intervention (une seule vérité). Facture non liée :
+// « Automatique » (fournitures, contrat d'entretien, générale) ou choix à la main.
+let faCategorieFacture = null;
+function faFicheDuFormulaire(f){
+  const v = document.getElementById('fFaTravaux').value || '';
+  const sans = document.getElementById('fFaSansVehicule').checked;
+  return Object.assign({}, f || {}, {
+    travaux_id: (!sans && v && !v.startsWith('mi:')) ? v : null,
+    materiel_incident_id: v.startsWith('mi:') ? v.slice(3) : null,
+    sinistre_id: sans ? null : (document.getElementById('fFaSinistre').value || null),
+    fournitures_diverses: document.getElementById('fFaFournitures').checked,
+    sans_vehicule: sans,
+    prestataire: document.getElementById('fFaPrestataire').value || (f && f.prestataire) || ''
+  });
+}
+// « Payée par » : seulement pour une facture d'un sinistre (directement ou via l'intervention).
+function majFaPayePar(f){
+  const ff = faFicheDuFormulaire(faCategorieFacture);
+  const sid = factureSinistreId(ff);
+  const s = sid ? (state.sinistres||[]).find(x=>x.id===sid) : null;
+  const wrap = document.getElementById('fFaPayeParWrap'), sel = document.getElementById('fFaPayePar');
+  wrap.classList.toggle('hidden', !s);
+  if(!s) return;
+  if(f) sel.value = f.paye_par || (s.declare_assurance === 'non' ? 'entreprise' : 'assurance');
+  else if(!sel.dataset.touche) sel.value = s.declare_assurance === 'non' ? 'entreprise' : 'assurance';
+  sel.disabled = !canEditFactures();
+  document.getElementById('fFaPayeParNote').textContent = 'Sinistre du ' + fmtDate(s.date_evenement) + (s.declare_assurance === 'non' ? ' — non déclaré à l\'assurance.' : ' — déclaré à l\'assurance.');
+}
+document.getElementById('fFaPayePar').addEventListener('change', e=>{ e.target.dataset.touche = '1'; });
+function remplirFaCategorie(f){
+  if(f){ faCategorieFacture = f; document.getElementById('fFaPayePar').dataset.touche = ''; }
+  majFaPayePar(f);
+  const el = document.getElementById('fFaCategorie'), note = document.getElementById('fFaCategorieNote');
+  const garde = f ? (f.categorie_cout || '') : el.value;
+  const ff = faFicheDuFormulaire(faCategorieFacture);
+  const auto = coutClasserFactureAuto(ff);
+  const liee = coutFactureLiee(ff);
+  el.innerHTML = `<option value="">${liee ? 'Selon la fiche liée' : 'Automatique'} — ${escapeHtml(coutCatNom(auto[0]) + ' › ' + auto[1])}</option>`
+    + COUT_CATS.filter(c=>c.k!=='aclasser').map(c=>`<optgroup label="${escapeHtml(c.lib)}">${c.sous.map(sc=>`<option value="${escapeHtml(c.k+'|'+sc)}">${escapeHtml(sc)}</option>`).join('')}</optgroup>`).join('');
+  if(liee){
+    el.value = '';
+    el.disabled = true;
+    const t = ff.travaux_id ? (state.travaux||[]).find(x=>x.id===ff.travaux_id) : null;
+    const inc = t ? incoherencesTravail(t) : [];
+    note.innerHTML = t
+      ? `Reprise du type de l'intervention liée (« ${escapeHtml(typeTravail(t))} »${t.type_intervention?'':', 🤖 déduit'}). Pour la changer, <a href="#" onclick="event.preventDefault();closeModal('modalFacture');editTravail('${jsq(t.id)}')">modifiez le type de l'intervention</a>.${inc.length ? '<br><span style="color:#c2410c;">⚠️ ' + inc.map(i=>escapeHtml(i.txt)).join(' · ') + '</span>' : ''}`
+      : 'Reprise de la fiche liée (panne de matériel ou sinistre).';
+  } else {
+    el.disabled = !canEditFactures();
+    el.value = garde;
+    if(el.value !== garde) el.value = '';
+    note.innerHTML = 'Facture sans fiche liée : choisissez la catégorie si « Automatique » ne convient pas.';
+  }
+}
+['fFaTravaux','fFaSinistre','fFaFournitures','fFaSansVehicule','fFaPrestataire'].forEach(fid=>document.getElementById(fid).addEventListener('change', ()=>remplirFaCategorie()));
 function editFacture(id){
   const f = (state.factures||[]).find(x=>x.id===id);
   if(!f) return;
@@ -13708,6 +14777,7 @@ function editFacture(id){
   ['fFaDate','fFaNumero','fFaPrestataire','fFaSansVehicule','fFaFournitures','fFaMontant','fFaTravaux','fFaSinistre'].forEach(fid=>{
     document.getElementById(fid).disabled = !canEdit;
   });
+  remplirFaCategorie(f);
   document.getElementById('btnSaveFacture').dataset.editId = id;
   document.getElementById('btnDelFacture').classList.toggle('hidden', !id || !canEdit);
   document.getElementById('btnDelFacture').dataset.id = id;
@@ -13779,6 +14849,12 @@ document.getElementById('btnSaveFacture').onclick = async () => {
     if(String(before[k]??'') !== String(newVals[k]??'')) champsManuels[k] = true;
   });
   state.factures[idx] = {...before, ...newVals, champs_manuels: champsManuels};
+  // Catégorie de coût (08.12.2026) : champ facultatif, seulement si elle est choisie à la main.
+  const catCout = document.getElementById('fFaCategorie').value;
+  if(catCout) state.factures[idx].categorie_cout = catCout; else delete state.factures[idx].categorie_cout;
+  // Payée par l'assurance / l'entreprise (08.12.2026) : seulement pour une facture de sinistre.
+  if(!document.getElementById('fFaPayeParWrap').classList.contains('hidden')) state.factures[idx].paye_par = document.getElementById('fFaPayePar').value;
+  else delete state.factures[idx].paye_par;
   // Si le lien vers une fiche travaux et/ou sinistre a changé (relié ailleurs ou
   // détaché), le montant qui y avait été reporté par cette facture est retiré de
   // l'ancienne fiche : tant que le lien existe, ce montant est de toute façon
@@ -14334,11 +15410,22 @@ function backfillDernierService(){
       v.echeances.push(ech);
       changed = true;
     }
+    // Analyse du 08.12.2026 : seul un service FAIT compte (même règle que les pneus,
+    // backfillChangementPneus) — un rendez-vous encore à venir passait pour le dernier
+    // service et l'échéance paraissait en ordre (ACE 708 : 09.12, ACE 709 : 17.12).
+    const today = todayISO();
     const dates = (state.travaux||[])
-      .filter(t=>t.ambulance===v.nom && t.date_debut && SERVICE_RE.test(t.travaux||''))
+      .filter(t=>t.ambulance===v.nom && t.date_debut && t.date_debut<=today && SERVICE_RE.test(t.travaux||'')
+        && (t.etat==='Intervention terminée' || t.dossier==='Clôturé' || ['RDV programmé','Intervention en cours'].includes(t.etat)))
       .map(t=>t.date_debut)
       .sort();
-    if(!dates.length) return;
+    // Date « dernier service » dans le futur (rendez-vous pas encore fait) : remise au
+    // dernier service réellement fait.
+    const dernierFutur = ech.date_dernier && ech.date_dernier > today;
+    if(!dates.length){
+      if(dernierFutur){ ech.date_dernier = ''; ech.date_prochain = ''; changed = true; }
+      return;
+    }
     const last = dates[dates.length-1];
     if(last !== ech.date_dernier){
       ech.date_dernier = last;
@@ -14440,6 +15527,27 @@ function fixSinistresDateCloture(){
   let changed = false;
   (state.sinistres||[]).forEach(s=>{
     if(s.date_cloture && s.statut !== 'Clôturé'){ s.statut = 'Clôturé'; changed = true; }
+  });
+  return changed;
+}
+// 08.12.2026 (demande du propriétaire) : types d'intervention supprimés et regroupés —
+// « Esthétique / signalétique » → « Carrosserie / sinistre », « Panne ou casse accessoire »
+// → « Réparation mécanique ». L'ancien type est gardé dans type_ancien : ces interventions
+// apparaissent dans Coûts & statistiques → « À vérifier » pour confirmation.
+const TYPES_SUPPRIMES = {
+  'Esthétique / signalétique': 'Carrosserie / sinistre',
+  'Panne ou casse accessoire': 'Réparation mécanique'
+};
+function migrateTypesSupprimes(){
+  let changed = false;
+  (state.travaux||[]).forEach(t=>{
+    const nouveau = TYPES_SUPPRIMES[t.type_intervention];
+    if(nouveau){
+      t.type_ancien = t.type_intervention;
+      t.type_intervention = nouveau;
+      delete t.type_verifie;
+      changed = true;
+    }
   });
   return changed;
 }
@@ -14644,6 +15752,7 @@ async function init(){
   if(backfillDernierService()) needsSave = true;
   if(backfillChangementPneus()) needsSave = true;
   if(fixClotureAccentSpelling()) needsSave = true;
+  if(migrateTypesSupprimes()) needsSave = true;
   if(fixSinistresDateCloture()) needsSave = true;
   if(migrateMaterielIncidentsFromTravaux()) needsSave = true;
   if(backfillMaterielAssets()) needsSave = true;
@@ -14753,8 +15862,9 @@ const AIDE_FICHES = [
   {titre:'Icônes du matériel', q:['que signifie le point d exclamation','icone grisee','chiffre 1 2 sur la radio','tablette rouge bleue'], mots:'icone pastille point exclamation grise chiffre materiel affecte tablette 144 attrib', r:'Une icône par appareil. Pastille = état du contrôle ; <b>« ! »</b> = panne en cours ; <b>grisé</b> = aucun appareil affecté ; chiffre <b>1/2</b> = radio ou téléphone n° 1 ou 2 ; tablette <b>144 en rouge</b>, <b>Attrib en bleu</b>.', vue:'board', guide:'flotte'},
   {titre:'Radios, téléphones, tablettes', q:['controle radio','date de controle telephone','tablette controle periodique'], mots:'radio polycom telephone tablette controle periodique date remplacement', r:'Pas de contrôle périodique : en cas de panne, l\'appareil est remplacé par un appareil de réserve pendant la réparation. Ils restent verts tant qu\'aucune panne n\'est ouverte.', guide:'flotte'},
   {titre:'Changer la centrale d\'une ambulance', q:['deplacer une ambulance','changer de centrale','mettre au garage'], mots:'centrale deplacer changer perreard grangettes pdn bi garage', r:'Touchez l\'ambulance, puis choisissez la nouvelle centrale dans le menu « Centrale » de sa fiche.', vue:'board', guide:'flotte'},
-  {titre:'Signaler une panne véhicule', q:['signaler une panne','probleme moteur','voyant allume','le vehicule ne demarre pas'], mots:'panne probleme vehicule moteur frein voyant demarre casse signaler mecanique', r:'Mode collaborateur → onglet <b>Signalements véhicules</b> → « Panne / problème véhicule ». Indiquez si le véhicule peut rouler ; pour « Relèves uniquement » ou « Immobilisé », appelez d\'abord un cadre et indiquez son nom.', vue:'suivi', guide:'signaler'},
+  {titre:'Signaler une panne véhicule', q:['signaler une panne','probleme moteur','voyant allume','le vehicule ne demarre pas'], mots:'panne probleme vehicule moteur frein voyant demarre casse signaler mecanique', r:'Mode collaborateur → onglet <b>Signalements véhicules</b> → « Panne / problème véhicule ». Choisissez « Panne ou casse » puis l\'élément concerné (moteur, freins, batterie, feux, gyrophare, portes, cellule sanitaire… ou « Je ne sais pas »), ou « Défaut constaté » si c\'est seulement à surveiller. Indiquez si le véhicule peut rouler ; pour « Relèves uniquement » ou « Immobilisé », appelez d\'abord un cadre et indiquez son nom.', vue:'suivi', guide:'signaler'},
   {titre:'Modifier mon signalement', q:['modifier mon signalement','corriger une erreur dans mon signalement'], mots:'modifier corriger signalement erreur changer', r:'Tant que le responsable de flotte ne l\'a pas pris en compte, votre signalement reste modifiable depuis l\'onglet Signalements véhicules. Ensuite, contactez-le.', vue:'suivi', guide:'signaler'},
+  {titre:'Revenir en arrière (bouton Retour)', q:['revenir a la fiche precedente','bouton retour','je me suis trompe de reponse','question precedente','annuler une reponse','le bouton retour du telephone ferme le logiciel'], mots:'retour revenir arriere precedent precedente fiche fenetre question reponse annuler telephone tablette', r:'<b>Entre deux fenêtres</b> : quand une fenêtre en ouvre une autre (par exemple une facture qui ouvre son intervention, une ligne de Coûts &amp; statistiques, la fiche d\'un appareil qui ouvre le dossier de panne), un bouton <b>« ← Retour : … »</b> apparaît en haut de la nouvelle fenêtre : il ramène à la fenêtre de départ, avec ses données à jour — ou telle que vous l\'aviez laissée si vous aviez commencé à la modifier (rien n\'est perdu, mais rien n\'est enregistré tant que vous n\'avez pas cliqué « Enregistrer »). Si la fenêtre actuelle a été modifiée, le logiciel demande avant de la quitter. « Annuler » ferme toujours sans rien enregistrer. <b>Dans les questions une par une</b> (signalement d\'une panne de matériel, Procédure accident) : <b>« ← Question précédente »</b> annule la dernière réponse sans tout recommencer. <b>Sur téléphone, tablette ou navigateur</b> : le bouton (ou le geste) retour ferme la fenêtre ouverte, ou revient à la précédente, au lieu de quitter le logiciel.'},
   {titre:'Signaler un incident matériel', q:['scope en panne','aspiration ne marche pas','il manque du materiel','manque medicament'], mots:'materiel medical incident manque medicament scope brancard aspiration chaise extincteur panne', r:'Onglet <b>Contrôles & matériel</b> → « Signaler un incident / manque » (ou l\'icône de l\'appareil sur l\'État de la flotte). Choisissez l\'ambulance puis <b>répondez aux questions</b> : le logiciel en déduit la gravité et affiche les consignes. Appareil hors d\'usage et un appareil de <b>réserve</b> disponible : installez-le dans l\'ambulance et choisissez-le — l\'échange est enregistré et l\'ambulance reste disponible. Sinon, pour « Bloquant » ou « Relèves uniquement », appelez d\'abord un cadre et indiquez son nom. Appareil déjà signalé : ajoutez simplement une remarque au dossier existant. Pour remplacer plus tard un appareil en panne encore dans l\'ambulance : touchez son icône → « 🔄 Remplacer par un appareil de réserve », choisissez celui que vous avez installé et votre nom.', vue:'materiel', guide:'signaler'},
   {titre:'Panne d\'une radio ou d\'un téléphone', q:['la radio 2 ne marche plus','telephone casse','tablette en panne'], mots:'radio polycom telephone tablette appareil precis panne casse ne marche plus', r:'Sur l\'État de la flotte, touchez l\'ambulance, « Afficher » sur la ligne Matériel embarqué, puis l\'icône de l\'appareil (le chiffre indique 1 ou 2) → « Signaler une panne sur cet appareil » (en mode collaborateur). L\'appareil est déjà sélectionné. Sinon : onglet Contrôles & matériel, puis « Quel appareil ? ».', vue:'board', guide:'signaler'},
   {titre:'Déclarer un sinistre', q:['j ai eu un accident','declarer un accident','constat amiable','bris de glace'], mots:'sinistre accident collision constat amiable bris glace vol vandalisme assurance tiers', r:'Mode collaborateur → <b>Signalements véhicules</b> → « Déclarer un sinistre ». Ambulance, date, circonstances, tiers, photos ou constat, votre nom et e-mail. Si le véhicule est immobilisé ou limité aux relèves, l\'accord d\'un cadre est obligatoire.', vue:'suivi', guide:'signaler'},
@@ -14795,7 +15905,9 @@ const AIDE_FICHES = [
   {titre:'Corbeille (récupérer une fiche supprimée)', q:['recuperer une fiche supprimee','annuler une suppression','supprime par erreur','corbeille','restaurer'], mots:'corbeille restaurer recuperer supprime suppression erreur annuler effacer', r:'Une fiche supprimée (intervention, facture, sinistre, prêt, véhicule, appareil, panne, photo de carrosserie, relevé km, prestataire, collaborateur, message, proposition) n\'est pas perdue tout de suite : le serveur la garde <b>30 jours</b> avec ses documents. Compte de gestion : <b>Réglages</b> → « 🗑️ Corbeille (30 jours) » → « ♻️ Restaurer » remet la fiche à sa place. Les liens retirés au moment de la suppression (par exemple des factures détachées d\'une intervention) ne sont pas rétablis automatiquement : les refaire depuis la fiche. Après 30 jours, la fiche et ses fichiers sont effacés pour de bon. Une photo retirée d\'une fiche qui, elle, reste en place n\'est pas concernée.', vue:'reglages', guide:'profils'},
   {titre:'Tâches en retard (rappel)', q:['taches en retard','rappel lavage','quelles ambulances sont en retard','a faire aujourd hui'], mots:'tache retard rappel lavage desinfection suivi hebdo faire aujourd bouton', r:'Sur l\'<b>État de la flotte</b> (plein écran et vue tactile), le bouton rouge « ⏰ n tâches en retard » s\'ouvre d\'un toucher : il liste, tâche par tâche (suivi hebdo, désinfection complète, désinfection des sacs, lavage extérieur), les ambulances en centrale dont le contrôle est en retard ou n\'a jamais été fait, avec le nombre de jours de retard ; un second toucher le replie. Les péremptions n\'y figurent pas : elles restent signalées sur la carte de l\'ambulance (« Péremption dépassée »). Toucher une ambulance ouvre sa fiche : cocher la case, choisir ses initiales, « ✅ Fait » — elle disparaît alors de la liste. Les ambulances au garage ou en prêt ne sont pas comptées. Quand tout est à jour, le bouton disparaît.', vue:'board', guide:'ouvrir'},
   {titre:'Récupération de l\'ambulance des Grangettes', q:['qui recupere l ambulance des grangettes','planning grangettes','importer le planning','suis je designe'], mots:'recuperation recuperer grangettes planning designe collaborateur pdf importer mois borne', r:'Chaque jour, la case bleue « 🚑 Récupération ambulance Grangettes » de l\'<b>État de la flotte</b> (vue tactile et plein écran, sur toutes les bornes) indique le collaborateur désigné aujourd\'hui et demain, avec son service. Si vous êtes connecté avec votre propre compte et que vous êtes désigné, un bandeau bleu vous le rappelle en haut de l\'écran (✕ = masquer jusqu\'au lendemain). <b>Gestion</b> : « ✏️ Planning » dans la case (ou « Importer » quand le mois manque) → « 📄 Importer le PDF du mois » : le logiciel lit les jours et les noms ; vérifiez, corrigez si besoin (échange entre collaborateurs), puis « Enregistrer ». Un mois réimporté remplace l\'ancien. Les plannings de plus de 2 mois sont effacés automatiquement.', vue:'board', guide:'ouvrir'},
-  {titre:'Exporter vers Excel', q:['exporter excel','tableau excel','telecharger la liste','export'], mots:'excel export exporter telecharger tableau liste feuille fichier xlsx direction couts', r:'Gestion et direction : bouton « 📥 Excel » dans les onglets Signalements véhicules (travaux), Sinistres, Prêts, Véhicules & échéances, Factures, Prestataires, Pannes & réparations, Parc matériel et Carnet (relevés km) : un fichier Excel avec toutes les fiches de l\'onglet (archivées comprises, sans tenir compte des filtres affichés), dates et montants utilisables (tri, filtres, sommes). Sur le <b>Tableau de bord</b>, « 📥 Tout exporter vers Excel » : un seul fichier avec une feuille par partie, plus une feuille « Coûts (factures) » par ambulance et par année. Le fichier est fabriqué sur votre poste : rien n\'est envoyé ailleurs. Il contient des données personnelles : à garder dans l\'entreprise.', vue:'dashboard', guide:'profils'},
+  {titre:'Exporter vers Excel', q:['exporter excel','tableau excel','telecharger la liste','export'], mots:'excel export exporter telecharger tableau liste feuille fichier xlsx direction couts', r:'Gestion et direction : bouton « 📥 Excel » dans les onglets Signalements véhicules (travaux), Sinistres, Prêts, Véhicules & échéances, Factures, Prestataires, Pannes & réparations, Parc matériel et Carnet (relevés km) : un fichier Excel avec toutes les fiches de l\'onglet (archivées comprises, sans tenir compte des filtres affichés), dates et montants utilisables (tri, filtres, sommes). Sur le <b>Tableau de bord</b>, « 📥 Tout exporter vers Excel » : un seul fichier avec une feuille par partie, plus une feuille « Coûts (factures) » par ambulance et par année. Dans <b>Coûts &amp; statistiques</b>, « 📥 Excel » exporte au contraire exactement ce qui est affiché (période et filtres compris : dépenses, par ambulance, par catégorie). Le fichier est fabriqué sur votre poste : rien n\'est envoyé ailleurs. Il contient des données personnelles : à garder dans l\'entreprise.', vue:'dashboard', guide:'profils'},
+  {titre:'Coûts et statistiques', q:['comparer les couts entre deux periodes','comparer avec l annee derniere','combien coute une ambulance','cout par ambulance','statistiques des couts','cout au km','depenses de la flotte','pourquoi les couts ne sont pas les memes','categorie de cout d une facture','type d intervention et facture'], mots:'assurance franchise offerte paye payee garage part charge type intervention coherence incoherence cout couts depense depenses statistique statistiques budget total km kilometre categorie sous categorie entretien reparation franchise fournitures periode annee mois comparaison tableau de bord facture', r:'Onglet <b>💰 Coûts &amp; statistiques</b> (gestion et direction, groupe Administration). Toutes les dépenses sont comptées d\'une seule façon, aussi sur le <b>Tableau de bord</b> : <b>les factures</b> (montant et date de la facture), <b>les franchises des sinistres</b>, et le coût saisi sur une intervention ou une panne qui n\'a pas encore de facture (dès qu\'une facture est liée, c\'est elle qui compte). Choisissez la <b>période</b> (ce mois, trimestre, année, 12 derniers mois, année précédente ou « du… au… »), éventuellement « selon la date de l\'intervention » au lieu de la date de la facture, puis filtrez par ambulance, catégorie, sous-catégorie ou prestataire. <b>Comparer deux périodes</b> : sous les chiffres clés, choisissez avec quoi comparer la période du haut — la période précédente de même durée, la même période un an avant, ou une autre période (du… au…) — et le détail (par catégorie avec sous-catégories, par ambulance ou par prestataire) : montants des deux périodes, écart en CHF et en % (rouge = plus de dépenses, vert = moins). Vous voyez aussi : le total, la moyenne par mois, le <b>coût au km</b> (d\'après les relevés km), la part de l\'entretien prévu, la répartition par catégorie et sous-catégorie (un clic = zoom), l\'évolution par mois, un tableau par ambulance et le détail des dépenses (un clic sur le titre d\'une colonne = tri). « 📥 Excel » télécharge exactement ce qui est affiché. La catégorie est trouvée automatiquement. <b>Une facture liée à une intervention prend toujours la catégorie du type de l\'intervention</b> (Maintenance préventive → Entretien › Service et contrôles ; Pneus → Entretien › Pneus ; Réparation mécanique (y compris accessoires : feux, batterie accessoire…) → Réparations › Mécanique ; Carrosserie / sinistre (y compris flocage, lettrage, signalétique) → Sinistres et carrosserie ; Aménagement du véhicule → Aménagement du véhicule, avec la partie aménagée : électricité et éclairage, cellule sanitaire (cellule arrière : placards, rangements…), cabine de conduite (cellule avant) ou autre — à choisir sous le type dans la fiche Travaux, sinon déduite de la description) : pour la changer, modifiez le <b>type de l\'intervention</b> (ce type est obligatoire ; la fiche Travaux affiche dessous la catégorie qui en découle). Une facture liée à une panne de matériel ou à un sinistre suit cette fiche. <b>Sinistres et assurance</b> : l\'assurance paie directement le garage. Une facture d\'un sinistre (reliée au sinistre ou à une de ses interventions) est « payée par l\'assurance » par défaut si le sinistre est déclaré (choix « Payée par » dans la fiche de la facture) et n\'est alors pas comptée. Pour chaque sinistre, est compté ce qui reste à charge : coût total − part de l\'assurance quand les deux sont connus (saisis dans la fiche du sinistre, ou calculés d\'après ses factures), sinon la franchise — 0 si vous cochez « Franchise offerte par l\'assurance ». Un sinistre non déclaré est entièrement à charge. La case 🛡️ « Payé par l\'assurance » des chiffres clés montre ce que l\'assurance a pris en charge (information, pas dans le total) ; « À vérifier » signale un sinistre dont la part à charge diffère de la franchise. Seule une facture sans fiche liée (fournitures, contrat, facture générale) se classe à la main : fiche de la facture → « Catégorie de coût ». La partie « À vérifier » commence par les interventions dont le type est à confirmer (type jamais choisi, prestataire spécialisé — pneus, carrosserie ou flocage, contrôle technique, aménageur — qui ne correspond pas, intervention liée à un sinistre, description qui évoque autre chose) : choisissez le type puis « Appliquer », ou « ✓ Le type est juste » pour ne plus le signaler ; un ⚠️ apparaît aussi dans Factures et Signalements véhicules. Elle signale ensuite les interventions dont le coût saisi diffère du total des factures, les dates de facture douteuses et les factures reliées à rien — rien n\'est corrigé automatiquement. Les ambulances archivées sont exclues, sauf si vous cochez la case.', vue:'couts', guide:'gestion'},
+  {titre:'Filtrer par date et trier une liste', q:['filtrer par date','trier par date','trier une colonne','effacer les filtres','factures du mois dernier'], mots:'filtre filtres filtrer trier tri date periode mois annee colonne ordre effacer reinitialiser recherche', r:'Dans <b>Signalements véhicules</b>, <b>Sinistres</b>, <b>Prêts</b>, <b>Factures</b>, <b>Pannes &amp; réparations</b> et <b>Coûts &amp; statistiques</b> : le menu 📅 choisit une période (30 derniers jours, ce mois, mois dernier, trimestre, année, année précédente, 12 derniers mois, ou « Période choisie » avec deux dates du… au…). Un clic sur le <b>titre d\'une colonne</b> trie la liste (▲ croissant, ▼ décroissant, 3e clic = ordre habituel) ; les cases vides restent en bas. Le nombre de résultats est affiché à côté (dans Factures : avec le total en CHF des factures affichées). « ✕ Effacer les filtres » remet tout à zéro. Dans Prêts, une recherche a été ajoutée ; dans Factures, un filtre par catégorie de coût.', vue:'factures', guide:'profils'},
   {titre:'Installer une borne en centrale', q:['installer la borne','verrouiller l ecran en centrale','deverrouiller la borne','code borne'], mots:'installer verrouiller deverrouiller borne code ecran centrale poste', r:'Mode gestion → <b>Réglages</b> → « Borne en centrale » : définissez le code borne, puis, <b>sur le poste de la centrale</b>, « Verrouiller ce poste en borne ». Le poste reste en affichage borne (gestion et direction masquées), même après redémarrage ; le mode collaborateur revient seul en borne après 3 minutes sans activité. Pour déverrouiller : bouton « 🔒 Borne », puis le code borne ou le code gestion.', vue:'reglages', guide:'ouvrir'},
   {titre:'Tablette d\'une ambulance', q:['tablette ambulance','ma tablette','voir toute la flotte'], mots:'tablette ambulance fiche flotte retour', r:'Une tablette rattachée à une ambulance (compte « tablette-ace705… », créé dans Réglages → Comptes utilisateurs → Accès techniques) ouvre directement la fiche de SON ambulance dans l\'État de la flotte. « 🚑 Voir toute la flotte » montre toutes les ambulances ; toucher une ambulance ouvre sa fiche par-dessus. Le même choix vaut pour les autres onglets : Carrosserie, Contrôles & matériel et Signalements véhicules (en mode collaborateur) ne montrent que son ambulance (toutes en mode « toute la flotte »), les formulaires de signalement la choisissent d\'office, et la Procédure accident la choisit pour le constat. « ↩ Retour » revient à la fiche de l\'ambulance, et la tablette y revient toute seule après 3 minutes sans utilisation.', vue:'board', guide:'ouvrir'},
   {titre:'Plein écran sur la borne', q:['plein ecran','affichage borne'], mots:'plein ecran borne affichage centrale tactile', r:'Bouton « Plein écran » en haut de l\'État de la flotte : toutes les ambulances sur une seule page, rangées par centrale dans une zone de couleur (Perréard bleu, Grangettes violet, PDN vert d\'eau, BI ardoise), une carte chacune (état en clair, alerte principale, matériel). Pour changer une ambulance de centrale, la faire glisser du doigt (ou à la souris) dans la zone d\'une autre centrale : c\'est enregistré tout de suite, comme dans la vue tactile. Deux zones de plus, « 🔧 Au garage » et « 🤝 En prêt », montrent où sont les autres : une ambulance y passe toute seule pendant un prêt en cours (onglet Prêts) ou une intervention qui l\'immobilise (onglet Travaux), avec le prestataire ou le motif, la date de retour et sa centrale d\'attache ; elle y revient seule à la fin. Une panne imprévue : la faire glisser dans « Au garage » (on la replacera ensuite dans sa centrale). Déposer dans « En prêt » ouvre une fiche de prêt pré-remplie (responsable de flotte seulement). Les cartes s\'adaptent toutes seules au nombre d\'ambulances et à la taille de l\'écran : plus il y en a, plus elles sont petites et simplifiées ; s\'il y en a vraiment trop pour l\'écran, la page défile. Toucher une carte ouvre sa fiche détaillée par-dessus ; « ✕ Fermer », un clic à côté ou Échap la referment. « ✕ Quitter le plein écran » revient à la vue habituelle. La borne se met à jour toute seule et se recharge chaque nuit.', vue:'board', guide:'ouvrir'},
@@ -15113,7 +16225,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261207-104126';
+const VERSION_LOGICIEL = '20261208-143750';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
