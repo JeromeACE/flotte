@@ -3026,7 +3026,11 @@ function etatBadgeClass(etat){
 /* Règles reprises telles quelles des formules Excel du fichier source
    (une formule EDATE + seuil d'alerte par type d'échéance) */
 const ECHEANCE_RULES = {
-  'Contrôle périodique Bureau des Autos': {months:12, alertDays:30},
+  // Bureau des Autos : contrôle SUR CONVOCATION (08.12.2026, accord du propriétaire) —
+  // la date calculée (dernier + 12 mois) n'est plus une alerte mais la date à partir de
+  // laquelle la convocation est attendue : gris avant, orange dès qu'elle est dépassée sans
+  // convocation, rouge 3 mois après ; bleu dès qu'un RDV est enregistré (echeanceComputeVeh).
+  'Contrôle périodique Bureau des Autos': {months:12, alertDays:30, convocation:true, convocationDelaiMois:3},
   // Alerte 3 mois avant (au lieu de 2) : le délai de prise de rendez-vous pour le
   // contrôle DGS est plus long que pour les autres échéances.
   'Inspection périodique DGS':            {months:36, alertDays:90},
@@ -3176,6 +3180,12 @@ function echeanceCompute(type, dateDernier, storedProchain){
   }
   if(!prochain) return {prochain:null, level:'grey', label:'—'};
   const d = daysBetween(todayISO(), prochain);
+  if(rule && rule.convocation){
+    if(d > 0) return {prochain, level:'grey', label:'Convocation attendue', convocation:true};
+    const limite = edateExcel(prochain, rule.convocationDelaiMois || 3);
+    if(limite && todayISO() < limite) return {prochain, level:'orange', label:'Pas encore de convocation — à vérifier', convocation:true};
+    return {prochain, level:'red', label:'Convocation non reçue depuis ' + (rule.convocationDelaiMois || 3) + ' mois — appeler le Bureau des Autos ?', convocation:true};
+  }
   if(d <= 0) return {prochain, level:'red', label:'En retard'};
   if(d <= alertDays){
     const lvl = (rule && rule.alertLevel) || 'orange';
@@ -3209,6 +3219,9 @@ function echeanceComputeVeh(type, dateDernier, storedProchain, vehNom){
     // La date affichée devient celle du rendez-vous réellement pris (plus utile que la
     // date théorique de la formule "dernier contrôle + N mois"), avec un badge bleu
     // "RDV programmé" à la place du rouge "En retard".
+    // RDV passé sans que l'intervention soit marquée faite (08.12.2026) : simple rappel.
+    const finRdv = (rdv.date_fin && rdv.date_fin >= (rdv.date_debut||'')) ? rdv.date_fin : rdv.date_debut;
+    if(finRdv && finRdv < todayISO()) return {prochain: rdv.date_debut, level:'orange', label:'RDV du ' + fmtDate(rdv.date_debut) + ' passé — contrôle fait ?', convocation:!!s.convocation};
     return {prochain: rdv.date_debut || s.prochain, level:'blue', label:'RDV programmé'};
   }
   return s;
@@ -6332,7 +6345,7 @@ function renderVehicules(){
       ${(v.echeances||[]).map(e=>{
         const s = echeanceComputeVeh(e.type, e.date_dernier, e.date_prochain, v.nom);
         const btnConvocation = e.type==='Contrôle périodique Bureau des Autos' ? `<button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" style="margin-left:4px;" title="Importer une convocation reçue du Bureau des Autos : ouvre directement une fiche Travaux pré-remplie avec le document joint, à compléter (date du RDV)" onclick="event.stopPropagation();triggerConvocationImport('${jsq(v.id)}')">📩</button>` : '';
-        return `<div class="ech-row"><span>${escapeHtml(e.type)}</span><span class="dates">${fmtDate(s.prochain)} <span class="badge badge-${s.level}" style="margin-left:6px;">${s.level==='grey'?'—':(s.level==='red'?'Retard':(s.level==='orange'?'Bientôt':(s.level==='blue'?'RDV programmé':'OK')))}</span>${btnConvocation}</span></div>`;
+        return `<div class="ech-row"><span>${escapeHtml(e.type)}</span><span class="dates">${fmtDate(s.prochain)} <span class="badge badge-${s.level}" style="margin-left:6px;">${s.convocation ? escapeHtml(s.label) : s.level==='grey'?'—':(s.level==='red'?'Retard':(s.level==='orange'?'Bientôt':(s.level==='blue'?'RDV programmé':'OK')))}</span>${btnConvocation}</span></div>`;
       }).join('')}
     </div>
   `).join('') || '<div class="empty">Aucun véhicule trouvé.</div>';
@@ -6365,7 +6378,7 @@ function editVehicule(id){
     const computed = rule ? echeanceCompute(e.type, e.date_dernier, e.date_prochain) : null;
     return `
     <div class="form-grid" style="margin-bottom:8px;border-bottom:1px solid #f1f2f4;padding-bottom:8px;">
-      <label class="full">${escapeHtml(e.type)}${rule ? ` <span style="font-weight:400;color:var(--grey);">— ${e.type==='Changement des pneus' ? 'échéance fixe : 1er avril (pneus d\x27été), 31 octobre (pneus d\x27hiver)' : 'échéance calculée : dernier contrôle + ' + rule.months + ' mois (formule du fichier source)'}</span>` : ''}</label>
+      <label class="full">${escapeHtml(e.type)}${rule ? ` <span style="font-weight:400;color:var(--grey);">— ${e.type==='Changement des pneus' ? 'échéance fixe : 1er avril (pneus d\x27été), 31 octobre (pneus d\x27hiver)' : (rule.convocation ? 'sur convocation : attendue à partir du dernier contrôle + ' + rule.months + ' mois, aucune alerte avant ; rappel orange si rien n\x27est arrivé à cette date, rouge ' + rule.convocationDelaiMois + ' mois après' : 'échéance calculée : dernier contrôle + ' + rule.months + ' mois (formule du fichier source)')}</span>` : ''}</label>
       <label>Dernier contrôle <input type="date" class="ech-dernier" data-idx="${i}" value="${e.date_dernier||''}" ${rule ? `oninput="updateEchPreview(${i})"` : ''}></label>
       ${rule
         ? `<label>Prochain contrôle (calculé automatiquement) <input type="date" class="ech-prochain" data-idx="${i}" value="${computed.prochain||''}" disabled style="background:#f3f4f6;color:#374151;"></label>`
@@ -16301,7 +16314,7 @@ const AIDE_FICHES = [
   {titre:'Fiche Travaux', q:['programmer un rendez vous garage','immobiliser pendant l intervention','cloture automatique'], mots:'travaux rendez vous garage intervention prestataire immobilise alerte cloture date', r:'Onglet Signalements véhicules (gestion). « Véhicule immobilisé » = rouge le jour prévu ; « Utilisable uniquement pour les relèves » = orange avec cadre ; « Alerte sur l\'État de la flotte » = bande sans changer la couleur. Clôture automatique après la date de fin.', vue:'suivi', guide:'gestion'},
   {titre:'Programmer la réparation d\'un sinistre', q:['programmer une reparation apres un sinistre','rendez vous carrosserie sinistre','intervention liee au sinistre'], mots:'sinistre programmer reparation intervention rendez carrosserie garage lier lien', r:'Ouvrez le sinistre (onglet <b>Sinistres</b>, mode gestion ou direction) → « 📅 Programmer une intervention ». Le sinistre est enregistré, puis une fiche d\'intervention s\'ouvre, pré-remplie et liée : date, prestataire, immobilisation ou relèves. Elle apparaît sur l\'État de la flotte, dans les RDV du tableau de bord, le carnet et les factures, comme tous les travaux. La liste des interventions s\'affiche dans le sinistre ; la fiche d\'intervention a un bouton « Ouvrir le sinistre ».', vue:'sinistres', guide:'gestion'},
   {titre:'Prêts de véhicule', q:['preter une ambulance','formation exercice'], mots:'pret preter formation exercice mise disposition', r:'Onglet <b>Prêts</b> : le véhicule passe indisponible pendant la période du prêt, et l\'indisponibilité est annoncée quelques jours avant. « Pris en charge par » se choisit dans la liste du personnel ou des prestataires / organismes (« Autre » pour un nom libre). Un prêt « programmé » dont la date de fin est passée passe tout seul en « Fin ».', vue:'prets', guide:'gestion'},
-  {titre:'Échéances des véhicules', q:['controle bureau des autos','expertise','changement de pneus','convocation'], mots:'echeance controle bureau autos dgs rag pneu service expertise convocation', r:'Onglet <b>Véhicules & échéances</b> : contrôle Bureau des Autos, DGS, RAG, pneus, service. Le bouton enveloppe importe une convocation et crée la fiche travaux. <b>Mise à jour automatique</b> : quand l\'intervention correspondante est faite (terminée, clôturée ou date du rendez-vous atteinte), la date du dernier contrôle est reprise — service, changement des pneus, contrôle Bureau des Autos (« contrôle technique », « visite technique », « expertise »), inspection DGS et contrôle RAG (une « prépa visite » ne compte pas). Une date saisie à la main plus récente n\'est jamais reculée. Le kilométrage affiche l\'âge du dernier relevé (orange au-delà de 14 jours) ; la barre « À prendre en compte » signale les ambulances sans relevé depuis plus de 14 jours.', vue:'vehicules', guide:'gestion'},
+  {titre:'Échéances des véhicules', q:['controle bureau des autos','expertise','changement de pneus','convocation'], mots:'echeance controle bureau autos dgs rag pneu service expertise convocation', r:'Onglet <b>Véhicules & échéances</b> : contrôle Bureau des Autos, DGS, RAG, pneus, service. <b>Bureau des Autos = sur convocation</b> : pas d\'alerte avant la date attendue (dernier contrôle + 12 mois, « Convocation attendue » en gris) ; dès que la convocation est importée ou le RDV enregistré, « RDV programmé » en bleu (un RDV repoussé : changez simplement sa date) ; date dépassée sans convocation → rappel orange « à vérifier », 3 mois après → rouge « appeler le Bureau des Autos ? » ; RDV passé sans intervention terminée → orange « contrôle fait ? ». Le bouton enveloppe importe une convocation et crée la fiche travaux. <b>Mise à jour automatique</b> : quand l\'intervention correspondante est faite (terminée, clôturée ou date du rendez-vous atteinte), la date du dernier contrôle est reprise — service, changement des pneus, contrôle Bureau des Autos (« contrôle technique », « visite technique », « expertise »), inspection DGS et contrôle RAG (une « prépa visite » ne compte pas). Une date saisie à la main plus récente n\'est jamais reculée. Le kilométrage affiche l\'âge du dernier relevé (orange au-delà de 14 jours) ; la barre « À prendre en compte » signale les ambulances sans relevé depuis plus de 14 jours.', vue:'vehicules', guide:'gestion'},
   {titre:'Factures', q:['ajouter une facture','importer une facture pdf'], mots:'facture pdf importer montant prestataire rapprochement', r:'Onglet <b>Factures</b> : import PDF avec lecture automatique, rattachement aux travaux ou sinistres. <b>Rattachement</b> : à l\'import, la facture n\'est reliée d\'office à une intervention que si c\'est sûr (même prestataire et date proche, ou facture datée pendant l\'intervention). Sinon, la fiche de la facture affiche « 💡 Intervention probable » (même ambulance, même prestataire, date proche) : cliquez <b>Lier</b> ; l\'ambulance et, s\'il manque, le prestataire sont repris de l\'intervention. <b>Prestataire</b> : choisissez-le dans la liste ; un nom écrit autrement (« Alp Auto ») est remplacé par celui de la liste, un nouveau nom est ajouté à l\'onglet Prestataires, et un ⚠️ apparaît si la fiche liée est chez un autre prestataire. Le coût de l\'intervention ou de la panne liée devient le total de ses factures (case « Coût » bloquée 🔒).', vue:'factures', guide:'gestion'},
   {titre:'Information générale (message de la direction)', q:['information generale','message de la direction','ecrire un message sur l etat de la flotte'], mots:'information generale message direction annonce communique etat flotte plein ecran nouveau', r:'Les messages d\'information générale s\'affichent dans une case orange sous « Au garage » et « En prêt », en plein écran comme dans la vue tactile (sur téléphone, tout en haut). Un message créé ou modifié depuis moins de 24 h porte un badge rouge « Nouveau ». La direction et le responsable de flotte les écrivent avec « ✏️ Gérer les messages » (sous la case, ou en haut du tableau détaillé) : texte, signature, date de début et de fin ; après la date de fin, le message disparaît seul. Sans message en cours, la case disparaît du plein écran.', vue:'board'},
   {titre:'Messages en bas de l\'écran', q:['message orange','message gris','fenetre qui disparait'], mots:'message gris orange bas ecran notification disparait', r:'<b>Gris</b> : information, disparaît seul (un clic le ferme). <b>Orange</b> : il manque quelque chose (cadre, initiales, champ obligatoire) ; complétez et renvoyez.', guide:'depannage'},
@@ -16643,7 +16656,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261208-163156';
+const VERSION_LOGICIEL = '20261208-165207';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
