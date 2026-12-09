@@ -2340,6 +2340,10 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
       <div id="fSiDocuments" style="font-size:12.5px;"></div>
       <input type="file" id="fSiAjoutDocument" multiple accept="image/*,application/pdf">
     </label>
+    <div class="full gest-only hidden" id="siQuittanceZone">
+      <button type="button" class="btn btn-outline btn-sm" id="btnSiLireQuittances">🔍 Lire les quittances d'assurance</button>
+      <span class="lock-note" style="display:inline;margin-left:6px;">Les décomptes / quittances de règlement de l'assurance (PDF) joints ci-dessus sont lus automatiquement à l'ajout : montant versé, bénéficiaire, avec ou sans franchise. Ce bouton relit tous les PDF du sinistre.</span>
+    </div>
     <div class="full gest-only hidden">
       <div class="lock-note">🚗 Cochez « Carrosserie » sur chaque photo à droite (ci-dessus) uniquement si elle montre <b>notre véhicule</b> — un dossier de sinistre contient souvent aussi des photos du véhicule tiers ou du constat, qui ne doivent pas apparaître dans l'onglet Carrosserie. Les photos cochées sont importées automatiquement à la confirmation de prise en charge, ou tout de suite via le bouton ci-dessous.</div>
       <button type="button" class="btn btn-outline btn-sm hidden" id="btnImporterCarrosserieMaintenant" style="margin-top:6px;">📷 Importer les photos cochées maintenant</button>
@@ -5517,17 +5521,107 @@ function facturePayeeParAssurance(f){
 const FRANCHISE_MODES = [['a_payer','À payer par l\'entreprise'], ['offerte_prestataire','Offerte par le prestataire'], ['offerte_assurance','Offerte par l\'assurance'], ['sans','Sans franchise']];
 function franchiseMode(s){
   if(s && FRANCHISE_MODES.some(m=>m[0]===s.franchise_mode)) return s.franchise_mode;
-  return s && s.franchise_offerte ? 'offerte_assurance' : 'a_payer';
+  if(s && s.franchise_offerte) return 'offerte_assurance';
+  if(s && !coutNum(s.franchise_chf) && sinistreQuittances(s).some(d=>d.quittance.genre !== 'rc' && d.quittance.sans_franchise)) return 'sans';
+  return 'a_payer';
 }
 function franchiseModeLib(s){ const m = franchiseMode(s); return (FRANCHISE_MODES.find(x=>x[0]===m)||[])[1] || ''; }
+// Quittances / décomptes de règlement de l'assurance (2026-12-09) : PDF joints au sinistre,
+// lus avec pdf.js (OCR si scanné). Résultat gardé sur le document (champ facultatif
+// d.quittance = {genre:'vehicule'|'rc', montant, beneficiaire, n_sinistre, date, sans_franchise,
+// franchise}) ; d.quittance_lue évite de relire. « vehicule » = dégâts à notre ambulance
+// (casco, payé au garage) → part de l'assurance ; « rc » = dommages du tiers (information).
+function quittanceAnalyser(texte, nomFichier){
+  const t = String(texte||'').replace(/\s+/g,' ');
+  const nom = String(nomFichier||'');
+  const tout = t + ' ' + nom;
+  const num = x => { const n = parseFloat(String(x).replace(/['’\s]/g,'').replace(',', '.')); return isNaN(n) ? null : n; };
+  if(!/assurance|assureur/i.test(tout)) return null;
+  if(!/(prestation|versons|versé|vers[ée]ment|liquidation|décompte|indemni|règlement|remboursement|prenons en charge|prise en charge)/i.test(tout)) return null;
+  const montants = [...t.matchAll(/CHF\s*([0-9][0-9'’ ]*[.,][0-9]{2})/gi)].map(m=>num(m[1])).filter(n=>n!=null);
+  if(!montants.length) return null;
+  const mPrest = t.match(/(?:s['’]él[eè]ve|montant de|versons|verserons|indemnité de|total de|prenons en charge)[^0-9]{0,40}CHF\s*([0-9][0-9'’ ]*[.,][0-9]{2})/i);
+  const montant = mPrest ? num(mPrest[1]) : montants[0];
+  const rc = /\bRC\b|responsabilit[ée] civile|prétentions|parties impliquées|l[ée]s[ée]s?\b|dommage à (un|une|des|la|le) (?!votre)/i.test(tout) && !/votre véhicule|casco/i.test(tout);
+  const benef = t.match(/compte de\s+(?:la société|l['’]entreprise|la carrosserie|du garage|l['’]atelier)?\s*:?\s*([^.:;]{2,60}?)\s*\./i);
+  const fr = t.match(/franchise[^0-9.]{0,30}CHF\s*([0-9][0-9'’ ]*[.,][0-9]{2})/i);
+  const sans = /sans franchise|aucune franchise|franchise\s*:?\s*(?:CHF\s*)?0(?:[.,]00)?\b/i.test(tout);
+  const nS = t.match(/N°\s*de\s*sinistre\s*:?\s*([0-9][0-9.\/-]{3,30}[0-9])/i);
+  const dt = t.match(/\bDate\s*:?\s*(\d{2})\.(\d{2})\.(\d{4})/);
+  return {genre: rc ? 'rc' : 'vehicule', montant, beneficiaire: benef ? benef[1].trim() : '', n_sinistre: nS ? nS[1] : '',
+    date: dt ? `${dt[3]}-${dt[2]}-${dt[1]}` : '', sans_franchise: !!sans && !fr, franchise: (!sans && fr) ? num(fr[1]) : null};
+}
+function sinistreQuittances(s){ return ((s && s.documents) || []).filter(d=>d && d.quittance && d.quittance.montant != null); }
+function quittanceTexte(q){
+  return `${q.genre === 'rc' ? '🧾 Quittance RC (dommages du tiers)' : '🧾 Quittance — dégâts de notre véhicule'} : <b>${chf(q.montant)} CHF</b>`
+    + (q.beneficiaire ? ` versés à ${escapeHtml(q.beneficiaire)}` : '')
+    + (q.sans_franchise ? ' · sans franchise' : q.franchise ? ` · franchise ${chf(q.franchise)} CHF` : '')
+    + (q.date ? ` · du ${fmtDate(q.date)}` : '');
+}
+// Lit les PDF du sinistre (tous si « tous », sinon seulement ceux jamais lus).
+async function sinistreLireQuittances(s, tous){
+  if(!s || !window.pdfjsLib) return {lus:0, trouves:[]};
+  let lus = 0; const trouves = [];
+  for(const d of (s.documents||[])){
+    if(!d || !d.file_url || !/\.pdf$/i.test(d.filename||'')) continue;
+    if(d.quittance_lue && !tous){ if(d.quittance) trouves.push(d); continue; }
+    try{
+      // Texte du PDF seulement (pas de reconnaissance d'image : un scan n'est pas lu).
+      const octets = await pdfOctets(d.file_url);
+      const pdf = await pdfjsLib.getDocument({data: octets.slice(0), isEvalSupported: false}).promise;
+      let texte = '';
+      for(let i = 1; i <= Math.min(pdf.numPages, 5); i++){
+        const tc = await (await pdf.getPage(i)).getTextContent();
+        texte += ' ' + tc.items.map(it=>it.str).join(' ');
+      }
+      const q = quittanceAnalyser(texte, d.filename);
+      d.quittance_lue = true;
+      if(q){ d.quittance = q; trouves.push(d); } else delete d.quittance;
+      lus++;
+    }catch(e){ console.warn('lecture quittance', d.filename, e); }
+  }
+  return {lus, trouves};
+}
+// Après lecture : la fiche ouverte suit les quittances (franchise) sans écraser une saisie.
+function siAppliquerQuittancesFiche(s){
+  const qs = sinistreQuittances(s).filter(d=>d.quittance.genre === 'vehicule').map(d=>d.quittance);
+  if(!qs.length) return '';
+  const mode = document.getElementById('fSiFranchiseMode'), fr = document.getElementById('fSiFranchise');
+  let note = '';
+  if(qs.some(q=>q.sans_franchise) && mode.value === 'a_payer' && !coutNum(fr.value)){ mode.value = 'sans'; note = ' Franchise : « Sans franchise » choisi d\'après la quittance (à enregistrer).'; }
+  const qf = qs.find(q=>q.franchise);
+  if(qf && mode.value === 'a_payer' && !coutNum(fr.value)){ fr.value = qf.franchise; note = ` Franchise de ${chf(qf.franchise)} CHF reprise de la quittance (à enregistrer).`; }
+  majSiBilan();
+  return note;
+}
+async function siLireQuittancesBouton(tous){
+  const id = document.getElementById('btnSaveSinistre').dataset.editId;
+  const s = (state.sinistres||[]).find(x=>x.id===id);
+  if(!s){ showToast('Les PDF seront lus quand le sinistre sera enregistré.'); return; }
+  const btn = document.getElementById('btnSiLireQuittances');
+  const lib = btn.textContent; btn.disabled = true; btn.textContent = 'Lecture en cours...';
+  try{
+    const r = await sinistreLireQuittances(s, tous);
+    if(r.lus) await pushState('Lecture des quittances d\'assurance');
+    renderSiDocuments(s);
+    const note = siAppliquerQuittancesFiche(s);
+    if(tous || r.trouves.length) showToast(r.trouves.length ? `🧾 ${r.trouves.length} quittance(s) d'assurance reconnue(s) — montants repris dans le calcul.${note}` : 'Aucune quittance d\'assurance reconnue dans les PDF de ce sinistre (vous pouvez saisir les montants à la main).', r.trouves.length ? 8000 : 6000);
+  } finally { btn.disabled = false; btn.textContent = lib; }
+}
 function sinistreBilan(s){
   const facs = (state.factures||[]).filter(f=>factureSinistreId(f)===s.id);
   let facAss = 0, facEnt = 0;
   facs.forEach(f=>{ const m = coutNum(f.montant); if(facturePayeeParAssurance(f)) facAss += m; else facEnt += m; });
   const saisieTrav = (state.travaux||[]).filter(t=>t.sinistre_id===s.id && !(state.factures||[]).some(f=>f.travaux_id===t.id)).reduce((a,t)=>a+coutNum(t.cout_chf),0);
-  const totalCalc = facAss + facEnt + saisieTrav;
+  const quits = sinistreQuittances(s).map(d=>d.quittance);
+  const qVeh = quits.filter(q=>q.genre !== 'rc').reduce((a,q)=>a+coutNum(q.montant),0);
+  const rc = quits.filter(q=>q.genre === 'rc').reduce((a,q)=>a+coutNum(q.montant),0);
+  // Sans facture : coût = ce que l'assurance a versé pour notre véhicule + franchise retenue.
+  const qFranchise = quits.filter(q=>q.genre !== 'rc').reduce((a,q)=>a+coutNum(q.franchise),0);
+  const totalCalc = (facAss + facEnt + saisieTrav) || (qVeh ? qVeh + qFranchise : 0);
   const total = (s.cout_reparation!=null && s.cout_reparation!=='') ? coutNum(s.cout_reparation) : (totalCalc || null);
-  const assCalc = s.declare_assurance === 'non' ? 0 : (facAss || null);
+  // La quittance (paiement réel de l'assurance) passe avant les factures marquées « payées par l'assurance ».
+  const assCalc = s.declare_assurance === 'non' ? 0 : (qVeh || facAss || null);
   const assurance = (s.montant_assurance!=null && s.montant_assurance!=='') ? coutNum(s.montant_assurance) : assCalc;
   const mode = franchiseMode(s);
   const montantFranchise = coutNum(s.franchise_chf);
@@ -5542,7 +5636,7 @@ function sinistreBilan(s){
   const part = offerte ? 0 : (parFranchise ? franchise : ecart);
   // Montant de la franchise offerte (information) : saisi, sinon l'écart coût total − assurance.
   const offerteMontant = (offerte && mode !== 'sans') ? (montantFranchise || ecart || 0) : 0;
-  return {total, totalCalc, assurance, assCalc, franchise, part, parFranchise, facAss, facEnt, nbFac: facs.length, mode, offerte, offerteMontant, montantFranchise, ecart};
+  return {total, totalCalc, assurance, assCalc, franchise, part, parFranchise, facAss, facEnt, nbFac: facs.length, mode, offerte, offerteMontant, montantFranchise, ecart, rc, nbQuittances: quits.length};
 }
 function coutLignes(){
   const L = [];
@@ -5977,8 +6071,8 @@ function renderCouts(){
     {icon:'📆', label:'Moyenne par mois', html: nbMois ? `${chf(total/nbMois)} CHF` : '—', sub: nbMois ? `sur ${nbMois} mois` : ''},
     {icon:'🛣️', label:'Coût au km', html: kmTot ? `${(coutKm/kmTot).toLocaleString('fr-CH',{minimumFractionDigits:2,maximumFractionDigits:2})} CHF` : '<span style="font-size:14px;color:var(--grey);">—</span>', sub: kmTot ? `${chfCourt(kmTot)} km parcourus (ambulances avec relevés)` : 'pas assez de relevés km sur la période', title:'Dépenses des ambulances dont les km parcourus sont connus, divisées par ces km'},
     (()=>{ const sins = (state.sinistres||[]).filter(x=>dansPeriode(x.date_evenement||'', b) && (F.amb==='__generale' ? false : (!F.amb || x.ambulance===F.amb)) && (F.archivees || F.amb===x.ambulance || !isArchivedAmbulance(x.ambulance)));
-      let ass = 0, n = 0, off = 0, nOff = 0; sins.forEach(x=>{ const bb = sinistreBilan(x); if(bb.assurance){ ass += bb.assurance; n++; } if(bb.offerteMontant){ off += bb.offerteMontant; nOff++; } });
-      return {icon:'🛡️', label:'Payé par l\'assurance', html:`${chf(ass)} CHF`, sub: (n ? `${n} sinistre(s) — non compté dans le total` : 'aucun sinistre pris en charge sur la période') + (nOff ? ` · 🎁 franchises offertes : ${chf(off)} CHF (${nOff})` : ''), title:'Montants payés directement par l\'assurance (date du sinistre). Information seulement : ils ne sont pas des coûts de l\'entreprise.'}; })(),
+      let ass = 0, n = 0, off = 0, nOff = 0, rcT = 0; sins.forEach(x=>{ const bb = sinistreBilan(x); rcT += bb.rc || 0; if(bb.assurance){ ass += bb.assurance; n++; } if(bb.offerteMontant){ off += bb.offerteMontant; nOff++; } });
+      return {icon:'🛡️', label:'Payé par l\'assurance', html:`${chf(ass)} CHF`, sub: (n ? `${n} sinistre(s) — non compté dans le total` : 'aucun sinistre pris en charge sur la période') + (rcT ? ` · + ${chf(rcT)} CHF versés aux tiers (RC)` : '') + (nOff ? ` · 🎁 franchises offertes : ${chf(off)} CHF (${nOff})` : ''), title:'Montants payés directement par l\'assurance (date du sinistre). Information seulement : ils ne sont pas des coûts de l\'entreprise.'}; })(),
     {icon:'🛠️', label:'Part des charges fixes', html: (ent+rep) ? `${Math.round(ent/(ent+rep)*100)} %` : '—', sub: (ent+rep) ? `maintenance ${chfCourt(ent)} / réparations ${chfCourt(rep)} CHF` : '', title:'Charges fixes (maintenance, entretien et contrôles officiels : contrat, services, contrôles, pneus) ÷ (charges fixes + réparations). Plus il est élevé, moins il y a de réparations imprévues.'}
   ].map(coKpiHtml).join('');
   const cmp = coComparaison(lignes, lignesCmp, b, bp, document.getElementById('coCmpPar').value);
@@ -6960,6 +7054,13 @@ function boardCentraleCard(v){
   const kmPlaceholder = kmInfo ? `Km (dernier : ${Number(kmInfo.km).toLocaleString('fr-CH')})` : 'Km relevé';
   // Désinfection complète de l'ambulance et désinfection des sacs : deux contrôles
   // séparés (2026-10-07), chacun avec sa date, ses initiales et son bouton « Fait ».
+  // Deux équipiers pour toutes les tâches (2026-12-09, demande du propriétaire : « comme pour
+  // les péremptions ») : suivi hebdo, désinfections, lavage extérieur.
+  const deuxSlotsInitiales = () => [1,2].map(n=>`<div class="bc-perime-init-slot">
+            <span class="bc-perime-init-tag">Éq. ${n}</span>
+            <select class="bc-perime-initiales">${personnelSigleOptions('Initiales…')}</select>
+            <input type="text" class="bc-perime-initiales-autre hidden" placeholder="Initiales" maxlength="6">
+          </div>`).join('');
   const desinfBloc = (type, icone, titre, caseTxt, jamaisTxt) => {
     const s = equipementSuiviInfo(v, type);
     const dateTxt = s.eq && s.eq.date_dernier ? fmtDate(s.eq.date_dernier) : (jamaisTxt || 'jamais faite');
@@ -6974,11 +7075,7 @@ function boardCentraleCard(v){
         </div>
         <div class="bc-perime-init-row">
           <input type="date" class="bc-desinf-date" value="${todayISO()}" max="${todayISO()}">
-          <div class="bc-perime-init-slot">
-            <span class="bc-perime-init-tag">Équipier</span>
-            <select class="bc-perime-initiales">${personnelSigleOptions('Initiales…')}</select>
-            <input type="text" class="bc-perime-initiales-autre hidden" placeholder="Initiales" maxlength="6">
-          </div>
+          ${deuxSlotsInitiales()}
           <button type="button" class="bc-desinf-valider" data-veh="${escapeHtml(v.nom)}" data-type="${escapeHtml(type)}">✅ Fait</button>
         </div>
       </div>
@@ -7026,7 +7123,7 @@ function boardCentraleCard(v){
     </div>
     <div class="bc-perime ${suiviHebdo.status.level==='red'?'bc-perime-alert':(liquidesAAjouter(v).length?'bc-perime-alert-orange':'')}">
       <div class="bc-perime-label">🧴 Suivi hebdo — niveaux — dernier : <b>${suiviHebdoDateTxt}</b>${suiviHebdoParTxt} <span class="badge badge-${suiviHebdo.status.level}">${suiviHebdoBadgeTxt}</span></div>
-      ${liquidesAAjouter(v).length ? `<div class="bc-liquide-attente">${liquidesAAjouter(v).map(l=>`<div class="bc-liquide-item">💧 À ajouter : <b>${escapeHtml(l.liquide)}</b> — signalé le ${fmtDate(l.date)}${l.par ? ' par '+escapeHtml(l.par) : ''}<button type="button" class="bc-liquide-fait" data-veh="${escapeHtml(v.nom)}" data-liquide="${escapeHtml(l.liquide)}" title="Choisissez vos initiales (Équipier) ci-dessous, puis cliquez">✅ Ajouté</button></div>`).join('')}</div>` : ''}
+      ${liquidesAAjouter(v).length ? `<div class="bc-liquide-attente">${liquidesAAjouter(v).map(l=>`<div class="bc-liquide-item">💧 À ajouter : <b>${escapeHtml(l.liquide)}</b> — signalé le ${fmtDate(l.date)}${l.par ? ' par '+escapeHtml(l.par) : ''}<button type="button" class="bc-liquide-fait" data-veh="${escapeHtml(v.nom)}" data-liquide="${escapeHtml(l.liquide)}" title="Choisissez vos initiales (Éq. 1) ci-dessous, puis cliquez">✅ Ajouté</button></div>`).join('')}</div>` : ''}
       ${suiviHebdo.eq && ((suiviHebdo.eq.liquides_ajoutes||[]).length || suiviHebdo.eq.commentaire) ? `<div class="bc-suivi-lastnote">${(suiviHebdo.eq.liquides_ajoutes||[]).length ? '💧 Ajouté : ' + escapeHtml(suiviHebdo.eq.liquides_ajoutes.join(', ')) : ''}${(suiviHebdo.eq.liquides_ajoutes||[]).length && suiviHebdo.eq.commentaire ? ' — ' : ''}${suiviHebdo.eq.commentaire ? escapeHtml(suiviHebdo.eq.commentaire) : ''}</div>` : ''}
       <div class="bc-perime-form">
         <div class="bc-suivi-checks">
@@ -7044,11 +7141,7 @@ function boardCentraleCard(v){
         <div class="bc-perime-init-row">
           <input type="date" class="bc-suivi-date" value="${todayISO()}" max="${todayISO()}">
           <input type="number" class="bc-suivi-km" placeholder="${escapeHtml(kmPlaceholder)}" min="0">
-          <div class="bc-perime-init-slot">
-            <span class="bc-perime-init-tag">Équipier</span>
-            <select class="bc-perime-initiales">${personnelSigleOptions('Initiales…')}</select>
-            <input type="text" class="bc-perime-initiales-autre hidden" placeholder="Initiales" maxlength="6">
-          </div>
+          ${deuxSlotsInitiales()}
           <button type="button" class="bc-suivi-valider" data-veh="${escapeHtml(v.nom)}">✅ Fait</button>
         </div>
       </div>
@@ -7141,6 +7234,16 @@ function wireBoardCards(root){
   // board) : ils indiquent la date de réalisation et les initiales des 2 équipiers
   // (les 2 sont obligatoires — contrôle à deux), sans passer par l'onglet Matériel
   // médical réservé à la gestion.
+  // Lecture des 2 initiales d'un bloc (contrôle à deux) : « A / B », ou null après un message.
+  const lireDeuxInitiales = (box) => {
+    const lire = slot => { const sel = slot.querySelector('.bc-perime-initiales'); const autre = slot.querySelector('.bc-perime-initiales-autre');
+      return (sel.value === '__autre__' ? (autre.value||'') : (sel.value||'')).trim().toUpperCase(); };
+    const slots = box.querySelectorAll('.bc-perime-init-slot');
+    const i1 = slots[0] ? lire(slots[0]) : '', i2 = slots[1] ? lire(slots[1]) : '';
+    if(!i1 || !i2){ alert('Merci d\'indiquer les initiales des 2 équipiers (contrôle à deux obligatoire).'); return null; }
+    if(i1 === i2){ alert('Contrôle à deux : merci d\'indiquer deux équipiers différents.'); return null; }
+    return `${i1} / ${i2}`;
+  };
   root.querySelectorAll('.bc-perime-valider').forEach(btn=>{
     btn.addEventListener('click', async ()=>{
       const alertBox = btn.closest('.bc-perime');
@@ -7174,9 +7277,8 @@ function wireBoardCards(root){
       renderAll();
     });
   });
-  // Suivi hebdomadaire (niveaux) : contrôle rapide et fréquent, validé par un seul
-  // équipier (contrairement aux péremptions, contrôle à deux — voir la question
-  // posée avant implémentation). Cocher "Niveaux contrôlés" ouvre un petit panneau
+  // Suivi hebdomadaire (niveaux) : validé à deux équipiers depuis le 2026-12-09 (avant :
+  // un seul ; demande du propriétaire, comme les péremptions). Cocher "Niveaux contrôlés" ouvre un petit panneau
   // pour préciser si du liquide a été ajouté et ce qui a été contrôlé — facultatif,
   // mais seule la coche + le kilométrage + les initiales sont requis pour valider.
   root.querySelectorAll('.bc-suivi-check').forEach(chk=>{
@@ -7205,14 +7307,11 @@ function wireBoardCards(root){
       const autreTxt = box.querySelector('.bc-suivi-liquide-autre-txt').value.trim();
       if(autreChk.checked && autreTxt) liquides.push(autreTxt);
       const quoiControle = box.querySelector('.bc-suivi-quoi').value.trim();
-      const slot = box.querySelector('.bc-perime-init-slot');
-      const sel = slot.querySelector('.bc-perime-initiales');
-      const autre = slot.querySelector('.bc-perime-initiales-autre');
-      const initiales = (sel.value === '__autre__' ? (autre.value||'') : (sel.value||'')).trim();
       if(!checked){ alert('Merci de cocher "Niveaux contrôlés" avant de valider.'); return; }
       const km = kmInput.value.trim();
       if(!km){ alert('Merci d\'indiquer le kilométrage relevé.'); return; }
-      if(!initiales){ alert('Merci d\'indiquer vos initiales.'); return; }
+      const initiales = lireDeuxInitiales(box);
+      if(!initiales) return;
       const dateRealisee = dateInput.value || todayISO();
       const v = state.vehicules.find(x=>x.nom===btn.dataset.veh);
       if(!v) return;
@@ -7262,7 +7361,7 @@ function wireBoardCards(root){
     });
   });
   // Liquide à ajouter → « Ajouté » : retire l'alerte, garde une trace (qui, quand).
-  // Initiales prises dans le menu « Équipier » du même bloc (obligatoires).
+  // Initiales prises dans le menu « Éq. 1 » du même bloc (obligatoires).
   root.querySelectorAll('.bc-liquide-fait').forEach(btn=>{
     btn.addEventListener('click', async ()=>{
       const box = btn.closest('.bc-perime');
@@ -7270,7 +7369,7 @@ function wireBoardCards(root){
       const sel = slot && slot.querySelector('.bc-perime-initiales');
       const autre = slot && slot.querySelector('.bc-perime-initiales-autre');
       const initiales = sel ? (sel.value === '__autre__' ? (autre.value||'') : (sel.value||'')).trim().toUpperCase() : '';
-      if(!initiales){ showToast('Choisissez d\'abord vos initiales dans « Équipier » (sous la liste), puis cliquez « Ajouté ».'); if(sel) sel.focus(); return; }
+      if(!initiales){ showToast('Choisissez d\'abord vos initiales dans « Éq. 1 » (sous la liste), puis cliquez « Ajouté ».'); if(sel) sel.focus(); return; }
       const v = state.vehicules.find(x=>x.nom===btn.dataset.veh);
       const eq = v && (v.equipement||[]).find(e=>e.type==='Suivi hebdomadaire');
       if(!eq || !Array.isArray(eq.liquides_a_ajouter)) return;
@@ -7287,19 +7386,16 @@ function wireBoardCards(root){
     });
   });
   // Désinfection complète et désinfection des sacs (séparées le 2026-10-07) : même
-  // principe, une case à cocher, validation par un seul équipier ; data-type = contrôle.
+  // principe, une case à cocher, validation à deux équipiers (2026-12-09) ; data-type = contrôle.
   root.querySelectorAll('.bc-desinf-valider').forEach(btn=>{
     btn.addEventListener('click', async ()=>{
       const box = btn.closest('.bc-perime');
       const type = btn.dataset.type || 'Désinfection mensuelle';
       const allChecked = Array.from(box.querySelectorAll('.bc-desinf-check')).every(c=>c.checked);
       const dateInput = box.querySelector('.bc-desinf-date');
-      const slot = box.querySelector('.bc-perime-init-slot');
-      const sel = slot.querySelector('.bc-perime-initiales');
-      const autre = slot.querySelector('.bc-perime-initiales-autre');
-      const initiales = (sel.value === '__autre__' ? (autre.value||'') : (sel.value||'')).trim();
       if(!allChecked){ alert(`Merci de cocher la case « ${equipementLibelle(type)} » avant de valider.`); return; }
-      if(!initiales){ alert('Merci d\'indiquer vos initiales.'); return; }
+      const initiales = lireDeuxInitiales(box);
+      if(!initiales) return;
       const dateRealisee = dateInput.value || todayISO();
       const v = state.vehicules.find(x=>x.nom===btn.dataset.veh);
       if(!v) return;
@@ -13716,7 +13812,7 @@ function renderSiDocuments(s){
              🚗 Carrosserie
            </label>`) : ''}
       <button type="button" class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="removeSiDocument('${jsq(s.id)}','${jsq(d.id)}')" title="Retirer">✕</button>
-    </div>`;
+    </div>${d.quittance && d.quittance.montant != null ? `<div style="font-size:12px;margin:-2px 0 6px 18px;color:#075985;">${quittanceTexte(d.quittance)}</div>` : ''}`;
   }).join('') : '<span style="color:var(--grey);">Aucun document joint.</span>';
   el.querySelectorAll('.doc-preview-btn').forEach(btn=>{
     btn.addEventListener('click', () => openDocPreview(btn.dataset.url, btn.dataset.name));
@@ -13798,6 +13894,7 @@ document.getElementById('fSiAjoutDocument').addEventListener('change', async (e)
   }
   await pushState();
   renderSiDocuments(s);
+  if(peutModifierSinistres() && files.some(f=>/\.pdf$/i.test(f.name))) siLireQuittancesBouton(false);
 });
 function editSinistre(id){
   const s = id ? state.sinistres.find(x=>x.id===id) : {};
@@ -13854,6 +13951,7 @@ function editSinistre(id){
   document.getElementById('fSiFranchise').value = s.franchise_chf!=null ? s.franchise_chf : '';
   document.getElementById('fSiFranchiseMode').value = id ? franchiseMode(s) : 'a_payer';
   siBilanFiche = id ? s : null;
+  document.getElementById('btnSiLireQuittances').classList.toggle('hidden', !peutModifierSinistres());
   majSiBilan();
   document.getElementById('fSiDateCloture').value = s.date_cloture || '';
   document.getElementById('fSiCommentaires').value = s.commentaires || '';
@@ -13909,6 +14007,7 @@ async function demanderComplementSinistre(id){
   editSinistre(id);
 }
 document.getElementById('btnAddSinistre').onclick = () => editSinistre(null);
+document.getElementById('btnSiLireQuittances').onclick = () => siLireQuittancesBouton(true);
 // Résumé en direct de la fiche sinistre : qui paie quoi (sinistreBilan).
 let siBilanFiche = null;
 function majSiBilan(){
@@ -13924,12 +14023,12 @@ function majSiBilan(){
   document.getElementById('fSiFranchise').disabled = sansFr;
   document.getElementById('fSiFranchiseLabel').style.opacity = sansFr ? '.45' : '';
   document.getElementById('fSiFranchise').placeholder = (!sansFr && essai.franchise_mode !== 'a_payer' && b.offerteMontant && !essai.franchise_chf) ? `${chf(b.offerteMontant)} (coût total − assurance)` : '1000';
-  document.getElementById('fSiCout').placeholder = b.totalCalc ? `${chf(b.totalCalc)} (d'après les factures)` : '';
-  document.getElementById('fSiMontantAssurance').placeholder = b.assCalc ? `${chf(b.assCalc)} (d'après les factures)` : '';
+  document.getElementById('fSiCout').placeholder = b.totalCalc ? `${chf(b.totalCalc)} (d'après les ${b.nbFac ? 'factures' : 'quittances'})` : '';
+  document.getElementById('fSiMontantAssurance').placeholder = b.assCalc ? `${chf(b.assCalc)} (d'après les ${b.nbQuittances ? 'quittances' : 'factures'})` : '';
   const comptees = b.facEnt ? ` <span style="font-size:12px;">(factures payées par l'entreprise : ${chf(b.facEnt)} CHF${b.facEnt > b.part + 0.05 && !b.parFranchise ? ` — remboursement de l'assurance attendu : ${chf(b.facEnt - b.part)} CHF` : ''})</span>` : '';
-  el.innerHTML = `🛡️ Payé par l'assurance : <b>${b.assurance!=null ? chf(b.assurance)+' CHF' : '—'}</b>`
+  el.innerHTML = `🛡️ Payé par l'assurance : <b>${b.assurance!=null ? chf(b.assurance)+' CHF' : '—'}</b>${b.rc ? ` <span style="font-size:12px;">(+ ${chf(b.rc)} CHF au tiers, RC)</span>` : ''}`
     + ` · 💰 À charge de l'entreprise : <b>${chf(b.part)} CHF</b>${comptees}`
-    + `<div style="font-size:11.5px;color:var(--grey);margin-top:2px;">${b.offerte ? (b.mode==='sans' ? 'Sans franchise : rien à charge.' : `Franchise ${b.mode==='offerte_prestataire' ? 'offerte par le prestataire (garage)' : 'offerte par l\'assurance'}${b.offerteMontant ? ' (' + chf(b.offerteMontant) + ' CHF)' : ''} : rien à charge.`) : b.parFranchise ? (b.franchise ? ('Calcul : franchise à payer.' + (b.ecart != null && Math.abs(b.ecart - b.franchise) > 0.05 ? ` ⚠️ Coût total − assurance = ${chf(b.ecart)} CHF : ${b.franchise >= (b.total||0) ? 'la franchise dépasse le coût total, vérifiez les montants.' : `si l\'assurance retient la franchise, elle paie ${chf((b.total||0) - b.franchise)} CHF.`}` : '')) : 'Aucune franchise ni montant connu.') : (essai.declare_assurance==='non' ? 'Non déclaré à l\'assurance : tout le coût est à charge.' : 'Calcul : coût total − part de l\'assurance.')}${b.nbFac ? ` ${b.nbFac} facture(s) liée(s) à ce sinistre.` : ''}</div>`;
+    + `<div style="font-size:11.5px;color:var(--grey);margin-top:2px;">${b.offerte ? (b.mode==='sans' ? 'Sans franchise : rien à charge.' : `Franchise ${b.mode==='offerte_prestataire' ? 'offerte par le prestataire (garage)' : 'offerte par l\'assurance'}${b.offerteMontant ? ' (' + chf(b.offerteMontant) + ' CHF)' : ''} : rien à charge.`) : b.parFranchise ? (b.franchise ? ('Calcul : franchise à payer.' + (b.ecart != null && Math.abs(b.ecart - b.franchise) > 0.05 ? ` ⚠️ Coût total − assurance = ${chf(b.ecart)} CHF : ${b.franchise >= (b.total||0) ? 'la franchise dépasse le coût total, vérifiez les montants.' : `si l\'assurance retient la franchise, elle paie ${chf((b.total||0) - b.franchise)} CHF.`}` : '')) : 'Aucune franchise ni montant connu.') : (essai.declare_assurance==='non' ? 'Non déclaré à l\'assurance : tout le coût est à charge.' : 'Calcul : coût total − part de l\'assurance.')}${b.nbFac ? ` ${b.nbFac} facture(s) liée(s) à ce sinistre.` : ''}${b.nbQuittances ? ` ${b.nbQuittances} quittance(s) d'assurance lue(s).` : ''}</div>`;
 }
 ['fSiCout','fSiMontantAssurance','fSiFranchise','fSiFranchiseMode','fSiDeclareAssurance'].forEach(fid=>{
   document.getElementById(fid).addEventListener('input', majSiBilan);
@@ -14009,7 +14108,12 @@ document.getElementById('btnSaveSinistre').onclick = async () => {
         const echecs = documents.filter(d=>!d.file_url).length;
         if(echecs) alert(echecs + ' document(s) n\'ont pas pu être envoyés (connexion ?). Rouvrez le sinistre pour les joindre à nouveau.');
       }
-      state.sinistres.push({id: newId, ...data, documents});
+      const nouveau = {id: newId, ...data, documents};
+      state.sinistres.push(nouveau);
+      if(peutModifierSinistres() && documents.some(d=>/\.pdf$/i.test(d.filename||''))){
+        btn.textContent = 'Lecture des quittances...';
+        try{ await sinistreLireQuittances(nouveau, false); }catch(e){ console.warn(e); }
+      }
     }
     await pushState();
     closeModal('modalSinistre');
@@ -16296,7 +16400,7 @@ const AIDE_GUIDE = [
     <tr><td>Orange — Disponible avec restriction</td><td>Peut partir, avec une limite</td><td>Relèves uniquement, équipement « Impactant », indisponibilité prévue demain</td></tr>
     <tr><td>Rouge — Indisponible</td><td>Ne doit pas partir</td><td>Sinistre non roulant, panne « Bloquant », garage du jour, prêt en cours</td></tr></table>
     <p><b>Bandes</b> en haut d'un pictogramme : intervention prévue dans les 7 jours, étape d'un dossier travaux, péremption proche ou dépassée, relèves uniquement.</p>
-    <p><b>Toucher une ambulance</b> ouvre sa fiche : péremptions (2 équipiers différents, orange 3 jours avant, rouge le jour venu), suivi hebdomadaire (niveaux, km, initiales), désinfection complète, désinfection des sacs et lavage extérieur (contrôles séparés, chacun sa case, ses initiales et son « Fait »), matériel embarqué (ligne « 🩺 Matériel embarqué » avec 3 pastilles vert / orange / rouge ; « Afficher » montre une icône par appareil : chiffre 1/2 pour radios et téléphones, tablette 144 en rouge, Attrib en bleu, « ! » = panne en cours, grisé = non affecté), centrale, incidents en cours.</p>`},
+    <p><b>Toucher une ambulance</b> ouvre sa fiche : péremptions (orange 3 jours avant, rouge le jour venu), suivi hebdomadaire (niveaux, km), désinfection complète, désinfection des sacs et lavage extérieur (contrôles séparés, chacun sa case et son « Fait ») — <b>chaque tâche se valide à 2 équipiers différents</b> (initiales Éq. 1 et Éq. 2), matériel embarqué (ligne « 🩺 Matériel embarqué » avec 3 pastilles vert / orange / rouge ; « Afficher » montre une icône par appareil : chiffre 1/2 pour radios et téléphones, tablette 144 en rouge, Attrib en bleu, « ! » = panne en cours, grisé = non affecté), centrale, incidents en cours.</p>`},
   {id:'signaler', titre:'Signaler un problème (collaborateurs)', html:`<p>Passez en « Mode collaborateur », puis choisissez le bon formulaire. Le responsable de flotte reçoit une alerte immédiatement.</p>
     <table><tr><th>Situation</th><th>Où</th><th>Bouton</th></tr>
     <tr><td>Panne ou problème du véhicule</td><td>Signalements véhicules</td><td>Panne / problème véhicule</td></tr>
@@ -16337,9 +16441,9 @@ const AIDE_FICHES = [
   {titre:'Signification des couleurs', q:['que veut dire orange','vehicule rouge','couleur ambulance','disponible avec restriction'], mots:'couleur vert orange rouge disponible indisponible restriction legende signification', r:'<b>Vert</b> : disponible. <b>Orange</b> : disponible avec restriction (relèves uniquement, équipement dégradé, indisponibilité prévue demain). <b>Rouge</b> : ne doit pas partir (sinistre non roulant, panne bloquante, garage du jour, prêt en cours).', vue:'board', guide:'flotte'},
   {titre:'Bandes sur les pictogrammes', q:['bande attention','bandeau sur l ambulance','pieces en commande'], mots:'bande bandeau attention etape pictogramme peremption proche depassee', r:'Les bandes précisent une raison sans changer la couleur : intervention prévue dans les 7 jours (« Attention – date »), étape d\'un dossier travaux, péremption proche ou dépassée, relèves uniquement.', vue:'board', guide:'flotte'},
   {titre:'Valider les péremptions', q:['comment valider les peremptions','controle peremption','initiales peremption refusees'], mots:'peremption medicament controle mensuel valider fait initiale equipier deux', r:'Touchez l\'ambulance, partie Péremptions : choisissez les initiales des <b>2 équipiers (deux personnes différentes)</b>, puis « Fait ». Alerte orange 3 jours avant l\'échéance, rouge le jour venu.', vue:'board', guide:'flotte'},
-  {titre:'Suivi hebdomadaire', q:['suivi hebdo','niveaux','releve kilometrique'], mots:'suivi hebdomadaire niveau huile liquide kilometrage km releve semaine', r:'À faire <b>chaque semaine</b> (orange la veille, rouge au 7e jour). Touchez l\'ambulance : cochez « Niveaux contrôlés », indiquez le kilométrage et vos initiales, puis « Fait ». Un niveau est bas ? Cochez le liquide dans « Liquide(s) à ajouter » : une alerte orange « 💧 À ajouter » reste sur l\'ambulance jusqu\'à ce que quelqu\'un l\'ajoute, choisisse ses initiales (Équipier) et clique « ✅ Ajouté ».', vue:'board', guide:'flotte'},
-  {titre:'Lavage extérieur', q:['lavage','lavage exterieur','laver l ambulance','nettoyage exterieur'], mots:'lavage laver exterieur nettoyage carrosserie propre semaine hebdomadaire', r:'À faire <b>chaque semaine</b> (orange la veille, rouge au 7e jour). Touchez l\'ambulance : dans « 🚿 Lavage extérieur », cochez la case, choisissez vos initiales, puis « Fait ». La date du lavage peut être changée si vous le validez plus tard.', vue:'board', guide:'flotte'},
-  {titre:'Désinfection', q:['desinfection','valider desinfection','desinfection des sacs','desinfection complete'], mots:'desinfection mensuelle complete sac sacs nettoyage ambulance', r:'Touchez l\'ambulance : la désinfection complète et la désinfection des sacs sont deux contrôles séparés, chacun avec sa propre date. Pour celui que vous avez fait : cochez sa case, vos initiales, puis « Fait ».', vue:'board', guide:'flotte'},
+  {titre:'Suivi hebdomadaire', q:['suivi hebdo','niveaux','releve kilometrique'], mots:'suivi hebdomadaire niveau huile liquide kilometrage km releve semaine', r:'À faire <b>chaque semaine</b> (orange la veille, rouge au 7e jour). Touchez l\'ambulance : cochez « Niveaux contrôlés », indiquez le kilométrage et les initiales des <b>2 équipiers</b> (deux personnes différentes), puis « Fait ». Un niveau est bas ? Cochez le liquide dans « Liquide(s) à ajouter » : une alerte orange « 💧 À ajouter » reste sur l\'ambulance jusqu\'à ce que quelqu\'un l\'ajoute, choisisse ses initiales (Éq. 1) et clique « ✅ Ajouté ».', vue:'board', guide:'flotte'},
+  {titre:'Lavage extérieur', q:['lavage','lavage exterieur','laver l ambulance','nettoyage exterieur'], mots:'lavage laver exterieur nettoyage carrosserie propre semaine hebdomadaire', r:'À faire <b>chaque semaine</b> (orange la veille, rouge au 7e jour). Touchez l\'ambulance : dans « 🚿 Lavage extérieur », cochez la case, choisissez les initiales des <b>2 équipiers</b> (deux personnes différentes), puis « Fait ». La date du lavage peut être changée si vous le validez plus tard.', vue:'board', guide:'flotte'},
+  {titre:'Désinfection', q:['desinfection','valider desinfection','desinfection des sacs','desinfection complete'], mots:'desinfection mensuelle complete sac sacs nettoyage ambulance', r:'Touchez l\'ambulance : la désinfection complète et la désinfection des sacs sont deux contrôles séparés, chacun avec sa propre date. Pour celui que vous avez fait : cochez sa case, les initiales des <b>2 équipiers</b> (deux personnes différentes), puis « Fait ».', vue:'board', guide:'flotte'},
   {titre:'Icônes du matériel', q:['que signifie le point d exclamation','icone grisee','chiffre 1 2 sur la radio','tablette rouge bleue'], mots:'icone pastille point exclamation grise chiffre materiel affecte tablette 144 attrib', r:'Une icône par appareil. Pastille = état du contrôle ; <b>« ! »</b> = panne en cours ; <b>grisé</b> = aucun appareil affecté ; chiffre <b>1/2</b> = radio ou téléphone n° 1 ou 2 ; tablette <b>144 en rouge</b>, <b>Attrib en bleu</b>.', vue:'board', guide:'flotte'},
   {titre:'Radios, téléphones, tablettes', q:['controle radio','date de controle telephone','tablette controle periodique'], mots:'radio polycom telephone tablette controle periodique date remplacement', r:'Pas de contrôle périodique : en cas de panne, l\'appareil est remplacé par un appareil de réserve pendant la réparation. Ils restent verts tant qu\'aucune panne n\'est ouverte.', guide:'flotte'},
   {titre:'Changer la centrale d\'une ambulance', q:['deplacer une ambulance','changer de centrale','mettre au garage'], mots:'centrale deplacer changer perreard grangettes pdn bi garage', r:'Touchez l\'ambulance, puis choisissez la nouvelle centrale dans le menu « Centrale » de sa fiche.', vue:'board', guide:'flotte'},
@@ -16349,6 +16453,7 @@ const AIDE_FICHES = [
   {titre:'Signaler un incident matériel', q:['scope en panne','aspiration ne marche pas','il manque du materiel','manque medicament'], mots:'materiel medical incident manque medicament scope brancard aspiration chaise extincteur panne', r:'Onglet <b>Contrôles & matériel</b> → « Signaler un incident / manque » (ou l\'icône de l\'appareil sur l\'État de la flotte). Choisissez l\'ambulance puis <b>répondez aux questions</b> : le logiciel en déduit la gravité et affiche les consignes. Appareil hors d\'usage et un appareil de <b>réserve</b> disponible : installez-le dans l\'ambulance et choisissez-le — l\'échange est enregistré et l\'ambulance reste disponible. Sinon, pour « Bloquant » ou « Relèves uniquement », appelez d\'abord un cadre et indiquez son nom. Appareil déjà signalé : ajoutez simplement une remarque au dossier existant. Pour remplacer plus tard un appareil en panne encore dans l\'ambulance : touchez son icône → « 🔄 Remplacer par un appareil de réserve », choisissez celui que vous avez installé et votre nom.', vue:'materiel', guide:'signaler'},
   {titre:'Panne d\'une radio ou d\'un téléphone', q:['la radio 2 ne marche plus','telephone casse','tablette en panne'], mots:'radio polycom telephone tablette appareil precis panne casse ne marche plus', r:'Sur l\'État de la flotte, touchez l\'ambulance, « Afficher » sur la ligne Matériel embarqué, puis l\'icône de l\'appareil (le chiffre indique 1 ou 2) → « Signaler une panne sur cet appareil » (en mode collaborateur). L\'appareil est déjà sélectionné. Sinon : onglet Contrôles & matériel, puis « Quel appareil ? ».', vue:'board', guide:'signaler'},
   {titre:'Déclarer un sinistre', q:['j ai eu un accident','declarer un accident','constat amiable','bris de glace'], mots:'sinistre accident collision constat amiable bris glace vol vandalisme assurance tiers', r:'Mode collaborateur → <b>Signalements véhicules</b> → « Déclarer un sinistre ». Ambulance, date, circonstances, tiers, photos ou constat, votre nom et e-mail. Si le véhicule est immobilisé ou limité aux relèves, l\'accord d\'un cadre est obligatoire.', vue:'suivi', guide:'signaler'},
+  {titre:'Quittances d\'assurance et franchise d\'un sinistre', q:['quittance assurance','decompte assurance','liquidation zurich','franchise offerte','sans franchise','montant assurance sinistre'], mots:'quittance decompte liquidation reglement assurance zurich casco rc franchise offerte garage prestataire sinistre montant', r:'Fiche du sinistre (gestion) : joignez le PDF de la <b>quittance / décompte de règlement</b> de l\'assurance dans « Documents joints ». Il est <b>lu automatiquement</b> : montant versé, bénéficiaire (garage), « sans franchise » ou montant de la franchise. Sous le document : « 🧾 Quittance — dégâts de notre véhicule » (compté comme part de l\'assurance) ou « 🧾 Quittance RC » (dommages du tiers, pour information). Laissez <b>vides</b> « Coût réparation total » et « Montant pris en charge par l\'assurance » : ils sont calculés d\'après les quittances ou les factures. Menu <b>Franchise</b> : à payer (saisir le montant, il est compté), offerte par le prestataire (garage), offerte par l\'assurance, ou sans franchise (rien n\'est compté). « 🔍 Lire les quittances d\'assurance » relit tous les PDF du sinistre. Un PDF scanné (image) n\'est pas lu : saisissez alors les montants à la main.', vue:'sinistres'},
   {titre:'Signaler un impact carrosserie', q:['rayure','impact carrosserie','choc sans accident'], mots:'carrosserie impact rayure bosse choc photo', r:'Onglet <b>Carrosserie</b> → « Signaler un impact » : photo et emplacement. Pour un accident avec un tiers, utilisez « Déclarer un sinistre ».', vue:'carrosserie', guide:'signaler'},
   {titre:'Photos de référence de la carrosserie', q:['vues manquantes','photos de référence carrosserie','importer photos carrosserie','quelle vue choisir'], mots:'carrosserie photo reference vue vues angle 3/4 manquante importer', r:'Chaque ambulance doit avoir <b>8 vues de référence</b> : avant, arrière, latéral gauche, latéral droit et les 4 vues « 3/4 ». Onglet <b>Carrosserie</b> : la carte de chaque ambulance indique « Vues de référence : n/8 » et sa fiche liste les vues <b>à photographier</b> (gestion et direction). Pour importer (gestion) : « + Ajouter une photo », choisir une ou plusieurs photos, puis <b>choisir la vue de chaque photo</b> à l\'aide de sa miniature — aucune vue n\'est choisie d\'avance, l\'import est refusé tant qu\'une vue manque. Une nouvelle ambulance a automatiquement la même liste de vues.', vue:'carrosserie'},
   {titre:'Qui sont les cadres ?', q:['qui appeler pour immobiliser','liste des cadres','qui peut donner l accord'], mots:'cadre garde accord telephone appeler qui liste autoriser', r:'Les cadres de garde : <b>{{CADRES}}</b>. Appelez l\'un d\'eux avant d\'immobiliser un véhicule ou de le limiter aux relèves, puis indiquez son nom dans le formulaire.', guide:'cadre'},
@@ -16706,7 +16811,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261209-150930';
+const VERSION_LOGICIEL = '20261209-154601';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
