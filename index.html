@@ -1325,6 +1325,11 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
     <div style="overflow:auto;"><table id="coAmbTable"><thead></thead><tbody></tbody></table></div>
     <div style="font-size:11.5px;color:var(--grey);margin-top:6px;">Km parcourus : calculés avec les relevés km (suivi hebdomadaire et relevés de la gestion) au début et à la fin de la période. Coût au km affiché à partir de 100 km parcourus.</div>
   </div>
+  <div class="section" id="coSinAss">
+    <h2>🛡️ Sinistres — coût pour l'assurance</h2>
+    <div style="font-size:12px;color:var(--grey);margin-bottom:6px;">Sinistres de la période (date du sinistre), filtre ambulance appliqué. Payé par l'assurance = notre véhicule + dommages du tiers (RC) — montants saisis dans la fiche du sinistre, sinon lus dans les quittances ou les factures. Information : ces montants ne sont pas des coûts de l'entreprise (seule la colonne « À charge » l'est).</div>
+    <div id="coSinAssRes" style="overflow:auto;"></div>
+  </div>
   <div class="section">
     <h2>🧾 Détail des dépenses</h2>
     <div style="overflow:auto;"><table id="coTable">
@@ -2358,7 +2363,8 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
       <div class="lock-note gest-only hidden" style="margin-top:4px;">Le sinistre est d'abord enregistré, puis la fiche d'intervention s'ouvre, pré-remplie et liée à ce sinistre : rendez-vous, prestataire, immobilisation, factures et État de la flotte fonctionnent comme pour tous les travaux.</div>
     </div>
     <label>Coût réparation total (CHF) <input type="number" step="0.05" id="fSiCout"></label>
-    <label>Montant pris en charge par l'assurance (CHF) <input type="number" step="0.05" id="fSiMontantAssurance"></label>
+    <label>Payé par l'assurance — notre véhicule (CHF) <input type="number" step="0.05" id="fSiMontantAssurance"></label>
+    <label>Payé par l'assurance — dommages du tiers, RC (CHF) <input type="number" step="0.05" id="fSiMontantRC"></label>
     <label>Franchise <select id="fSiFranchiseMode">
       <option value="a_payer">Avec franchise — à payer par l'entreprise</option>
       <option value="offerte_prestataire">Avec franchise — offerte par le prestataire (garage)</option>
@@ -4802,8 +4808,8 @@ function exportFeuille(cle){
     lignes:(state.travaux||[]).slice().sort(parDate('date_debut')).map(t=>[t.ambulance, t.date_debut, t.date_fin, typeLib(t.type_intervention), t.travaux, t.etat, t.dossier, t.priorite, t.prestataire, t.lieu, !!t.immobilise, t.roulant==='releve', coutTravail(t), t.garantie, t.ticket ? 'oui' : 'non', t.declarant, t.km, t.commentaires])};
   if(cle === 'factures') return {nom:'Factures', colonnes:[T('Date facture','date'), T('N° facture'), T('Prestataire'), T('Ambulance'), T('Montant CHF','chf'), T('Intervention liée','texte',40), T('Fournitures et divers'), T('Fichier','texte',40)],
     lignes:(state.factures||[]).slice().sort(parDate('date_facture')).map(f=>[f.date_facture, f.numero_facture, f.prestataire, f.sans_vehicule ? 'Générale (sans véhicule)' : f.vehicule_nom, f.montant, f.travaux_id ? libTravail(f.travaux_id) : (f.materiel_incident_id ? 'Panne / réparation de matériel' : ''), !!f.fournitures_diverses, f.filename])};
-  if(cle === 'sinistres') return {nom:'Sinistres', colonnes:[T('Date','date'), T('Heure'), T('Ambulance'), T('Type'), T('N° sinistre'), T('Conducteur'), T('Circonstances','texte',45), T('Dégâts','texte',35), T('Responsabilité'), T('Tiers impliqué'), T('Peut rouler'), T('Statut'), T('Assurance'), T('Franchise CHF','chf'), T('Coût réparation CHF','chf'), T('Montant assurance CHF','chf'), T('Franchise'), T('Payé par l\'assurance CHF','chf'), T('À charge de l\'entreprise CHF','chf'), T('Date de clôture','date'), T('Commentaires','texte',40)],
-    lignes:(state.sinistres||[]).slice().sort(parDate('date_evenement')).map(s=>[s.date_evenement, s.heure_evenement, s.ambulance, s.type, s.n_sinistre, s.conducteur, s.circonstances, s.degats, s.responsabilite, s.tiers_implique, s.roulant==='releve' ? 'relèves uniquement' : s.roulant==='non' ? 'non (immobilisé)' : s.roulant==='oui' ? 'oui' : '', s.statut, s.compagnie_assurance, s.franchise_chf, s.cout_reparation, s.montant_assurance, franchiseModeLib(s), (b=>b.assurance)(sinistreBilan(s)), sinistreBilan(s).part, s.date_cloture, s.commentaires])};
+  if(cle === 'sinistres') return {nom:'Sinistres', colonnes:[T('Date','date'), T('Heure'), T('Ambulance'), T('Type'), T('N° sinistre'), T('Conducteur'), T('Circonstances','texte',45), T('Dégâts','texte',35), T('Responsabilité'), T('Tiers impliqué'), T('Peut rouler'), T('Statut'), T('Assurance'), T('Franchise CHF','chf'), T('Coût réparation CHF','chf'), T('Montant assurance CHF','chf'), T('Franchise'), T('Payé par l\'assurance — notre véhicule CHF','chf'), T('Payé par l\'assurance — tiers RC CHF','chf'), T('Total payé par l\'assurance CHF','chf'), T('À charge de l\'entreprise CHF','chf'), T('Date de clôture','date'), T('Commentaires','texte',40)],
+    lignes:(state.sinistres||[]).slice().sort(parDate('date_evenement')).map(s=>[s.date_evenement, s.heure_evenement, s.ambulance, s.type, s.n_sinistre, s.conducteur, s.circonstances, s.degats, s.responsabilite, s.tiers_implique, s.roulant==='releve' ? 'relèves uniquement' : s.roulant==='non' ? 'non (immobilisé)' : s.roulant==='oui' ? 'oui' : '', s.statut, s.compagnie_assurance, s.franchise_chf, s.cout_reparation, s.montant_assurance, franchiseModeLib(s), sinistreBilan(s).assurance, sinistreBilan(s).rc || null, sinistreBilan(s).assuranceTotal, sinistreBilan(s).part, s.date_cloture, s.commentaires])};
   if(cle === 'prets') return {nom:'Prêts', colonnes:[T('Ambulance'), T('Date début','date'), T('Date fin','date'), T('Motif','texte',40), T('État'), T('Pris en charge par')],
     lignes:(state.prets||[]).slice().sort(parDate('date_debut')).map(p=>[p.ambulance, p.date_debut, p.date_fin, p.motif, p.etat, p.pris_en_charge_par])};
   if(cle === 'pannes') return {nom:'Pannes matériel', colonnes:[T('Déclaré le','date'), T('Ambulance'), T('Équipement'), T('Appareil'), T('Type'), T('Gravité'), T('État'), T('Description','texte',45), T('Prestataire'), T('Parti en réparation','date'), T('Retour prévu','date'), T('Terminé le','date'), T('Déclarant'), T('Coût CHF','chf')],
@@ -5615,7 +5621,10 @@ function sinistreBilan(s){
   const saisieTrav = (state.travaux||[]).filter(t=>t.sinistre_id===s.id && !(state.factures||[]).some(f=>f.travaux_id===t.id)).reduce((a,t)=>a+coutNum(t.cout_chf),0);
   const quits = sinistreQuittances(s).map(d=>d.quittance);
   const qVeh = quits.filter(q=>q.genre !== 'rc').reduce((a,q)=>a+coutNum(q.montant),0);
-  const rc = quits.filter(q=>q.genre === 'rc').reduce((a,q)=>a+coutNum(q.montant),0);
+  const rcCalc = quits.filter(q=>q.genre === 'rc').reduce((a,q)=>a+coutNum(q.montant),0);
+  // RC : dommages du tiers payés par l'assurance (saisi, sinon quittances RC). Fait partie de ce
+  // que le sinistre a coûté à l'assurance, jamais de ce qui est à charge de l'entreprise.
+  const rc = (s.montant_rc!=null && s.montant_rc!=='') ? coutNum(s.montant_rc) : rcCalc;
   // Sans facture : coût = ce que l'assurance a versé pour notre véhicule + franchise retenue.
   const qFranchise = quits.filter(q=>q.genre !== 'rc').reduce((a,q)=>a+coutNum(q.franchise),0);
   const totalCalc = (facAss + facEnt + saisieTrav) || (qVeh ? qVeh + qFranchise : 0);
@@ -5636,7 +5645,9 @@ function sinistreBilan(s){
   const part = offerte ? 0 : (parFranchise ? franchise : ecart);
   // Montant de la franchise offerte (information) : saisi, sinon l'écart coût total − assurance.
   const offerteMontant = (offerte && mode !== 'sans') ? (montantFranchise || ecart || 0) : 0;
-  return {total, totalCalc, assurance, assCalc, franchise, part, parFranchise, facAss, facEnt, nbFac: facs.length, mode, offerte, offerteMontant, montantFranchise, ecart, rc, nbQuittances: quits.length};
+  return {total, totalCalc, assurance, assCalc, franchise, part, parFranchise, facAss, facEnt, nbFac: facs.length, mode, offerte, offerteMontant, montantFranchise, ecart, rc, rcCalc, nbQuittances: quits.length,
+    // Coût du sinistre pour l'assurance = notre véhicule + tiers (RC).
+    assuranceTotal: (assurance!=null || rc) ? (assurance||0) + rc : null};
 }
 function coutLignes(){
   const L = [];
@@ -6071,8 +6082,8 @@ function renderCouts(){
     {icon:'📆', label:'Moyenne par mois', html: nbMois ? `${chf(total/nbMois)} CHF` : '—', sub: nbMois ? `sur ${nbMois} mois` : ''},
     {icon:'🛣️', label:'Coût au km', html: kmTot ? `${(coutKm/kmTot).toLocaleString('fr-CH',{minimumFractionDigits:2,maximumFractionDigits:2})} CHF` : '<span style="font-size:14px;color:var(--grey);">—</span>', sub: kmTot ? `${chfCourt(kmTot)} km parcourus (ambulances avec relevés)` : 'pas assez de relevés km sur la période', title:'Dépenses des ambulances dont les km parcourus sont connus, divisées par ces km'},
     (()=>{ const sins = (state.sinistres||[]).filter(x=>dansPeriode(x.date_evenement||'', b) && (F.amb==='__generale' ? false : (!F.amb || x.ambulance===F.amb)) && (F.archivees || F.amb===x.ambulance || !isArchivedAmbulance(x.ambulance)));
-      let ass = 0, n = 0, off = 0, nOff = 0, rcT = 0; sins.forEach(x=>{ const bb = sinistreBilan(x); rcT += bb.rc || 0; if(bb.assurance){ ass += bb.assurance; n++; } if(bb.offerteMontant){ off += bb.offerteMontant; nOff++; } });
-      return {icon:'🛡️', label:'Payé par l\'assurance', html:`${chf(ass)} CHF`, sub: (n ? `${n} sinistre(s) — non compté dans le total` : 'aucun sinistre pris en charge sur la période') + (rcT ? ` · + ${chf(rcT)} CHF versés aux tiers (RC)` : '') + (nOff ? ` · 🎁 franchises offertes : ${chf(off)} CHF (${nOff})` : ''), title:'Montants payés directement par l\'assurance (date du sinistre). Information seulement : ils ne sont pas des coûts de l\'entreprise.'}; })(),
+      let ass = 0, n = 0, off = 0, nOff = 0, rcT = 0; sins.forEach(x=>{ const bb = sinistreBilan(x); rcT += bb.rc || 0; if(bb.assuranceTotal){ ass += bb.assuranceTotal; n++; } if(bb.offerteMontant){ off += bb.offerteMontant; nOff++; } });
+      return {icon:'🛡️', label:'Payé par l\'assurance', html:`${chf(ass)} CHF`, sub: (n ? `${n} sinistre(s) — non compté dans le total` : 'aucun sinistre pris en charge sur la période') + (rcT ? ` · dont ${chf(rcT)} CHF aux tiers (RC)` : '') + (nOff ? ` · 🎁 franchises offertes : ${chf(off)} CHF (${nOff})` : ''), title:'Montants payés par l\'assurance pour les sinistres (notre véhicule + dommages des tiers RC, date du sinistre). Information seulement : ils ne sont pas des coûts de l\'entreprise. Détail : « Sinistres — coût pour l\'assurance » plus bas.', clic:"document.getElementById('coSinAss').scrollIntoView({behavior:'smooth',block:'start'})"}; })(),
     {icon:'🛠️', label:'Part des charges fixes', html: (ent+rep) ? `${Math.round(ent/(ent+rep)*100)} %` : '—', sub: (ent+rep) ? `maintenance ${chfCourt(ent)} / réparations ${chfCourt(rep)} CHF` : '', title:'Charges fixes (maintenance, entretien et contrôles officiels : contrat, services, contrôles, pneus) ÷ (charges fixes + réparations). Plus il est élevé, moins il y a de réparations imprévues.'}
   ].map(coKpiHtml).join('');
   const cmp = coComparaison(lignes, lignesCmp, b, bp, document.getElementById('coCmpPar').value);
@@ -6121,9 +6132,44 @@ function renderCouts(){
       <td><button class="icon-btn" title="Ouvrir la fiche" onclick="coutOuvrir('${jsq(l.id)}')">${(l.source!=='facture' || canEditFactures()) ? '✏️' : '👁️'}</button></td></tr>`;
   }).join('') + (det.length ? `<tr class="co-total"><td colspan="8">Total (${det.length} dépense${det.length>1?'s':''})</td><td style="text-align:right;white-space:nowrap;">${chf(total)}</td><td></td></tr>` : '');
   document.getElementById('coVerif').innerHTML = coVerifHtml();
+  const sa = coSinistresAssurance(b, F);
+  document.getElementById('coSinAssRes').innerHTML = sa.html;
   const actif = document.getElementById('coPeriode').value!=='12m' || F.base!=='facture' || F.amb || F.cat || F.sous || F.prest || F.q || F.archivees || document.getElementById('coCmp').value!=='prec' || document.getElementById('coCmpPar').value!=='cat';
   document.getElementById('coReset').classList.toggle('hidden', !actif);
-  coDernier = {lignes: det, b, F, rowsAmb: rowsAmbTries, catsPresentes, cmp, bp};
+  coDernier = {lignes: det, b, F, rowsAmb: rowsAmbTries, catsPresentes, cmp, bp, sinAss: sa.rows};
+}
+// Coût des sinistres pour l'assurance (2026-12-09, demande du propriétaire) : une ligne par
+// sinistre de la période — notre véhicule, tiers (RC), total payé par l'assurance, à charge.
+function coSinistresAssurance(b, F){
+  const sins = (state.sinistres||[]).filter(x=>dansPeriode(x.date_evenement||'', b)
+    && (F.amb==='__generale' ? false : (!F.amb || x.ambulance===F.amb))
+    && (F.archivees || F.amb===x.ambulance || !isArchivedAmbulance(x.ambulance)))
+    .sort((a,c)=>(c.date_evenement||'').localeCompare(a.date_evenement||''));
+  const rows = sins.map(x=>{ const bb = sinistreBilan(x); return {s:x, b:bb}; });
+  if(!rows.length) return {html:'<div class="empty">Aucun sinistre sur cette période.</div>', rows};
+  const tot = k=>rows.reduce((a,r)=>a+(r.b[k]||0),0);
+  const nbDecl = rows.filter(r=>r.s.declare_assurance!=='non').length;
+  const totAss = tot('assuranceTotal'), totVeh = tot('assurance'), totRc = tot('rc'), totPart = tot('part');
+  const parAmb = {};
+  rows.forEach(r=>{ const k = r.s.ambulance||'—'; (parAmb[k] = parAmb[k] || {n:0, ass:0}); parAmb[k].n++; parAmb[k].ass += r.b.assuranceTotal||0; });
+  const resume = `<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-bottom:8px;">
+      <span>🚨 <b>${rows.length}</b> sinistre${rows.length>1?'s':''} (${nbDecl} déclaré${nbDecl>1?'s':''})</span>
+      <span>🛡️ Payé par l'assurance : <b>${chf(totAss)} CHF</b></span>
+      <span>🚑 dont notre véhicule : ${chf(totVeh)} CHF</span>
+      <span>👥 dont tiers (RC) : ${chf(totRc)} CHF</span>
+      <span>💰 À charge de l'entreprise : <b>${chf(totPart)} CHF</b></span>
+      <span>📊 Moyenne par sinistre (assurance) : ${chf(totAss/rows.length)} CHF</span></div>
+    <div style="font-size:12px;margin-bottom:8px;">Par ambulance : ${Object.entries(parAmb).sort((a,c)=>c[1].ass-a[1].ass).map(([k,v])=>`<b>${escapeHtml(k)}</b> ${chf(v.ass)} CHF (${v.n})`).join(' · ')}</div>`;
+  const val = v=>v ? chf(v) : '<span style="color:var(--grey);">—</span>';
+  const corps = rows.map(r=>`<tr style="cursor:pointer;" onclick="coutOuvrir('S:${jsq(r.s.id)}')" title="Ouvrir le sinistre">
+      <td>${fmtDate(r.s.date_evenement)}</td><td>${escapeHtml(r.s.ambulance||'')}</td><td>${escapeHtml(r.s.type||'')}</td><td>${escapeHtml(r.s.responsabilite||'')}</td>
+      <td>${r.s.declare_assurance==='non' ? 'non' : 'oui'}</td>
+      <td style="text-align:right;">${val(r.b.assurance)}</td><td style="text-align:right;">${val(r.b.rc)}</td>
+      <td style="text-align:right;"><b>${val(r.b.assuranceTotal)}</b></td>
+      <td>${escapeHtml(r.s.declare_assurance==='non' ? '—' : franchiseModeLib(r.s))}${r.b.mode==='a_payer' && r.b.montantFranchise ? ' ' + chf(r.b.montantFranchise) : ''}</td>
+      <td style="text-align:right;">${val(r.b.part)}</td></tr>`).join('');
+  return {rows, html: resume + `<table><thead><tr><th>Date</th><th>Ambulance</th><th>Type</th><th>Responsabilité</th><th>Déclaré</th><th>Assurance — notre véhicule</th><th>Assurance — tiers (RC)</th><th>Total payé par l'assurance</th><th>Franchise</th><th>À charge de l'entreprise</th></tr></thead>
+    <tbody>${corps}<tr class="co-total"><td colspan="5">Total (${rows.length})</td><td style="text-align:right;">${chf(totVeh)}</td><td style="text-align:right;">${chf(totRc)}</td><td style="text-align:right;">${chf(totAss)}</td><td></td><td style="text-align:right;">${chf(totPart)}</td></tr></tbody></table>`};
 }
 function exporterCouts(){
   if(!(isGestion || isDirection || isDirectionOp)){ showToast('Export réservé à la gestion et à la direction.'); return; }
@@ -6136,6 +6182,8 @@ function exporterCouts(){
       lignes: lignes.map(l=>[coutDate(l,F.base), l.ambulance || 'Générale (sans véhicule)', coutCatNom(l.cat), l.sous, l.prestataire, l.libelle, l.numero, COUT_SOURCES[l.source], l.montant])},
     {nom:'Par ambulance', colonnes:[T('Ambulance'), T('Total CHF','chf')].concat(catsPresentes.map(c=>T(coutCatNom(c.k)+' CHF','chf'))).concat([T('Dépenses','nombre'), T('Km parcourus','nombre'), T('CHF par km','chf')]),
       lignes: rowsAmb.map(r=>[r.nom, r2(r.total)].concat(r.parCat.map(r2)).concat([r.n, r.km, r2(r.chfKm)]))},
+    ...((coDernier.sinAss||[]).length ? [{nom:'Sinistres - assurance', colonnes:[T('Date','date'), T('Ambulance'), T('Type'), T('Responsabilité'), T('Déclaré'), T('Assurance notre véhicule CHF','chf'), T('Assurance tiers RC CHF','chf'), T('Total payé par l\'assurance CHF','chf'), T('Franchise'), T('Franchise CHF','chf'), T('À charge de l\'entreprise CHF','chf')],
+      lignes: coDernier.sinAss.map(r=>[r.s.date_evenement, r.s.ambulance, r.s.type, r.s.responsabilite, r.s.declare_assurance==='non' ? 'non' : 'oui', r2(r.b.assurance), r2(r.b.rc), r2(r.b.assuranceTotal), r.s.declare_assurance==='non' ? '' : franchiseModeLib(r.s), r2(r.b.montantFranchise), r2(r.b.part)])}] : []),
     ...(coDernier.cmp && coDernier.cmp.rows.length ? [{nom:'Comparaison', colonnes:[T('Élément','texte',40), T('Période choisie CHF','chf'), T('Période comparée CHF','chf'), T('Écart CHF','chf'), T('Écart %','nombre')],
       lignes: [['Période choisie : ' + periodeTexte(b), null, null, null, null], ['Période comparée : ' + periodeTexte(coDernier.bp), null, null, null, null]].concat(coDernier.cmp.rows.map(r=>[(r.niveau===2?'   ':'') + r.lib, r2(r.a), r2(r.b), r2(r.a - r.b), r.b ? Math.round((r.a-r.b)/r.b*100) : null]))}] : []),
     {nom:'Par catégorie', colonnes:[T('Catégorie'), T('Sous-catégorie'), T('Total CHF','chf'), T('Dépenses','nombre')],
@@ -13948,6 +13996,7 @@ function editSinistre(id){
   docInput.title = '';
   document.getElementById('fSiCout').value = s.cout_reparation!=null ? s.cout_reparation : '';
   document.getElementById('fSiMontantAssurance').value = s.montant_assurance!=null ? s.montant_assurance : '';
+  document.getElementById('fSiMontantRC').value = s.montant_rc!=null ? s.montant_rc : '';
   document.getElementById('fSiFranchise').value = s.franchise_chf!=null ? s.franchise_chf : '';
   document.getElementById('fSiFranchiseMode').value = id ? franchiseMode(s) : 'a_payer';
   siBilanFiche = id ? s : null;
@@ -14016,7 +14065,7 @@ function majSiBilan(){
   const val = fid=>{ const v = document.getElementById(fid).value; return v!=='' ? parseFloat(v) : null; };
   const essai = {...(siBilanFiche||{}), id:(siBilanFiche&&siBilanFiche.id)||'__nouveau',
     declare_assurance: document.getElementById('fSiDeclareAssurance').value || null,
-    cout_reparation: val('fSiCout'), montant_assurance: val('fSiMontantAssurance'), franchise_chf: val('fSiFranchise'),
+    cout_reparation: val('fSiCout'), montant_assurance: val('fSiMontantAssurance'), montant_rc: val('fSiMontantRC'), franchise_chf: val('fSiFranchise'),
     franchise_mode: document.getElementById('fSiFranchiseMode').value};
   const b = sinistreBilan(essai);
   const sansFr = essai.franchise_mode === 'sans';
@@ -14025,12 +14074,13 @@ function majSiBilan(){
   document.getElementById('fSiFranchise').placeholder = (!sansFr && essai.franchise_mode !== 'a_payer' && b.offerteMontant && !essai.franchise_chf) ? `${chf(b.offerteMontant)} (coût total − assurance)` : '1000';
   document.getElementById('fSiCout').placeholder = b.totalCalc ? `${chf(b.totalCalc)} (d'après les ${b.nbFac ? 'factures' : 'quittances'})` : '';
   document.getElementById('fSiMontantAssurance').placeholder = b.assCalc ? `${chf(b.assCalc)} (d'après les ${b.nbQuittances ? 'quittances' : 'factures'})` : '';
+  document.getElementById('fSiMontantRC').placeholder = b.rcCalc ? `${chf(b.rcCalc)} (d'après les quittances)` : '';
   const comptees = b.facEnt ? ` <span style="font-size:12px;">(factures payées par l'entreprise : ${chf(b.facEnt)} CHF${b.facEnt > b.part + 0.05 && !b.parFranchise ? ` — remboursement de l'assurance attendu : ${chf(b.facEnt - b.part)} CHF` : ''})</span>` : '';
-  el.innerHTML = `🛡️ Payé par l'assurance : <b>${b.assurance!=null ? chf(b.assurance)+' CHF' : '—'}</b>${b.rc ? ` <span style="font-size:12px;">(+ ${chf(b.rc)} CHF au tiers, RC)</span>` : ''}`
+  el.innerHTML = `🛡️ Coût pour l'assurance : <b>${b.assuranceTotal!=null ? chf(b.assuranceTotal)+' CHF' : '—'}</b>${b.rc ? ` <span style="font-size:12px;">(notre véhicule ${chf(b.assurance||0)} + tiers RC ${chf(b.rc)})</span>` : ''}`
     + ` · 💰 À charge de l'entreprise : <b>${chf(b.part)} CHF</b>${comptees}`
     + `<div style="font-size:11.5px;color:var(--grey);margin-top:2px;">${b.offerte ? (b.mode==='sans' ? 'Sans franchise : rien à charge.' : `Franchise ${b.mode==='offerte_prestataire' ? 'offerte par le prestataire (garage)' : 'offerte par l\'assurance'}${b.offerteMontant ? ' (' + chf(b.offerteMontant) + ' CHF)' : ''} : rien à charge.`) : b.parFranchise ? (b.franchise ? ('Calcul : franchise à payer.' + (b.ecart != null && Math.abs(b.ecart - b.franchise) > 0.05 ? ` ⚠️ Coût total − assurance = ${chf(b.ecart)} CHF : ${b.franchise >= (b.total||0) ? 'la franchise dépasse le coût total, vérifiez les montants.' : `si l\'assurance retient la franchise, elle paie ${chf((b.total||0) - b.franchise)} CHF.`}` : '')) : 'Aucune franchise ni montant connu.') : (essai.declare_assurance==='non' ? 'Non déclaré à l\'assurance : tout le coût est à charge.' : 'Calcul : coût total − part de l\'assurance.')}${b.nbFac ? ` ${b.nbFac} facture(s) liée(s) à ce sinistre.` : ''}${b.nbQuittances ? ` ${b.nbQuittances} quittance(s) d'assurance lue(s).` : ''}</div>`;
 }
-['fSiCout','fSiMontantAssurance','fSiFranchise','fSiFranchiseMode','fSiDeclareAssurance'].forEach(fid=>{
+['fSiCout','fSiMontantAssurance','fSiMontantRC','fSiFranchise','fSiFranchiseMode','fSiDeclareAssurance'].forEach(fid=>{
   document.getElementById(fid).addEventListener('input', majSiBilan);
   document.getElementById(fid).addEventListener('change', majSiBilan);
 });
@@ -14077,6 +14127,7 @@ document.getElementById('btnSaveSinistre').onclick = async () => {
     degats: document.getElementById('fSiDegats').value.trim(),
     cout_reparation: document.getElementById('fSiCout').value !== '' ? parseFloat(document.getElementById('fSiCout').value) : null,
     montant_assurance: document.getElementById('fSiMontantAssurance').value !== '' ? parseFloat(document.getElementById('fSiMontantAssurance').value) : null,
+    montant_rc: document.getElementById('fSiMontantRC').value !== '' ? parseFloat(document.getElementById('fSiMontantRC').value) : null,
     franchise_chf: document.getElementById('fSiFranchise').value !== '' ? parseFloat(document.getElementById('fSiFranchise').value) : null,
     franchise_mode: document.getElementById('fSiFranchiseMode').value,
     franchise_offerte: ['offerte_prestataire','offerte_assurance'].includes(document.getElementById('fSiFranchiseMode').value),
@@ -16453,7 +16504,7 @@ const AIDE_FICHES = [
   {titre:'Signaler un incident matériel', q:['scope en panne','aspiration ne marche pas','il manque du materiel','manque medicament'], mots:'materiel medical incident manque medicament scope brancard aspiration chaise extincteur panne', r:'Onglet <b>Contrôles & matériel</b> → « Signaler un incident / manque » (ou l\'icône de l\'appareil sur l\'État de la flotte). Choisissez l\'ambulance puis <b>répondez aux questions</b> : le logiciel en déduit la gravité et affiche les consignes. Appareil hors d\'usage et un appareil de <b>réserve</b> disponible : installez-le dans l\'ambulance et choisissez-le — l\'échange est enregistré et l\'ambulance reste disponible. Sinon, pour « Bloquant » ou « Relèves uniquement », appelez d\'abord un cadre et indiquez son nom. Appareil déjà signalé : ajoutez simplement une remarque au dossier existant. Pour remplacer plus tard un appareil en panne encore dans l\'ambulance : touchez son icône → « 🔄 Remplacer par un appareil de réserve », choisissez celui que vous avez installé et votre nom.', vue:'materiel', guide:'signaler'},
   {titre:'Panne d\'une radio ou d\'un téléphone', q:['la radio 2 ne marche plus','telephone casse','tablette en panne'], mots:'radio polycom telephone tablette appareil precis panne casse ne marche plus', r:'Sur l\'État de la flotte, touchez l\'ambulance, « Afficher » sur la ligne Matériel embarqué, puis l\'icône de l\'appareil (le chiffre indique 1 ou 2) → « Signaler une panne sur cet appareil » (en mode collaborateur). L\'appareil est déjà sélectionné. Sinon : onglet Contrôles & matériel, puis « Quel appareil ? ».', vue:'board', guide:'signaler'},
   {titre:'Déclarer un sinistre', q:['j ai eu un accident','declarer un accident','constat amiable','bris de glace'], mots:'sinistre accident collision constat amiable bris glace vol vandalisme assurance tiers', r:'Mode collaborateur → <b>Signalements véhicules</b> → « Déclarer un sinistre ». Ambulance, date, circonstances, tiers, photos ou constat, votre nom et e-mail. Si le véhicule est immobilisé ou limité aux relèves, l\'accord d\'un cadre est obligatoire.', vue:'suivi', guide:'signaler'},
-  {titre:'Quittances d\'assurance et franchise d\'un sinistre', q:['quittance assurance','decompte assurance','liquidation zurich','franchise offerte','sans franchise','montant assurance sinistre'], mots:'quittance decompte liquidation reglement assurance zurich casco rc franchise offerte garage prestataire sinistre montant', r:'Fiche du sinistre (gestion) : joignez le PDF de la <b>quittance / décompte de règlement</b> de l\'assurance dans « Documents joints ». Il est <b>lu automatiquement</b> : montant versé, bénéficiaire (garage), « sans franchise » ou montant de la franchise. Sous le document : « 🧾 Quittance — dégâts de notre véhicule » (compté comme part de l\'assurance) ou « 🧾 Quittance RC » (dommages du tiers, pour information). Laissez <b>vides</b> « Coût réparation total » et « Montant pris en charge par l\'assurance » : ils sont calculés d\'après les quittances ou les factures. Menu <b>Franchise</b> : à payer (saisir le montant, il est compté), offerte par le prestataire (garage), offerte par l\'assurance, ou sans franchise (rien n\'est compté). « 🔍 Lire les quittances d\'assurance » relit tous les PDF du sinistre. Un PDF scanné (image) n\'est pas lu : saisissez alors les montants à la main.', vue:'sinistres'},
+  {titre:'Quittances d\'assurance et franchise d\'un sinistre', q:['quittance assurance','decompte assurance','liquidation zurich','franchise offerte','sans franchise','montant assurance sinistre'], mots:'quittance decompte liquidation reglement assurance zurich casco rc franchise offerte garage prestataire sinistre montant', r:'Fiche du sinistre (gestion) : joignez le PDF de la <b>quittance / décompte de règlement</b> de l\'assurance dans « Documents joints ». Il est <b>lu automatiquement</b> : montant versé, bénéficiaire (garage), « sans franchise » ou montant de la franchise. Sous le document : « 🧾 Quittance — dégâts de notre véhicule » ou « 🧾 Quittance RC » (dommages du tiers). Les deux font partie du <b>coût du sinistre pour l\'assurance</b> (Coûts &amp; statistiques → « 🛡️ Sinistres — coût pour l\'assurance » : par sinistre, par ambulance, total, export Excel) ; aucune n\'est un coût de l\'entreprise. Laissez <b>vides</b> « Coût réparation total », « Payé par l\'assurance — notre véhicule » et « — dommages du tiers, RC » : ils sont calculés d\'après les quittances ou les factures. Menu <b>Franchise</b> : à payer (saisir le montant, il est compté), offerte par le prestataire (garage), offerte par l\'assurance, ou sans franchise (rien n\'est compté). « 🔍 Lire les quittances d\'assurance » relit tous les PDF du sinistre. Un PDF scanné (image) n\'est pas lu : saisissez alors les montants à la main.', vue:'sinistres'},
   {titre:'Signaler un impact carrosserie', q:['rayure','impact carrosserie','choc sans accident'], mots:'carrosserie impact rayure bosse choc photo', r:'Onglet <b>Carrosserie</b> → « Signaler un impact » : photo et emplacement. Pour un accident avec un tiers, utilisez « Déclarer un sinistre ».', vue:'carrosserie', guide:'signaler'},
   {titre:'Photos de référence de la carrosserie', q:['vues manquantes','photos de référence carrosserie','importer photos carrosserie','quelle vue choisir'], mots:'carrosserie photo reference vue vues angle 3/4 manquante importer', r:'Chaque ambulance doit avoir <b>8 vues de référence</b> : avant, arrière, latéral gauche, latéral droit et les 4 vues « 3/4 ». Onglet <b>Carrosserie</b> : la carte de chaque ambulance indique « Vues de référence : n/8 » et sa fiche liste les vues <b>à photographier</b> (gestion et direction). Pour importer (gestion) : « + Ajouter une photo », choisir une ou plusieurs photos, puis <b>choisir la vue de chaque photo</b> à l\'aide de sa miniature — aucune vue n\'est choisie d\'avance, l\'import est refusé tant qu\'une vue manque. Une nouvelle ambulance a automatiquement la même liste de vues.', vue:'carrosserie'},
   {titre:'Qui sont les cadres ?', q:['qui appeler pour immobiliser','liste des cadres','qui peut donner l accord'], mots:'cadre garde accord telephone appeler qui liste autoriser', r:'Les cadres de garde : <b>{{CADRES}}</b>. Appelez l\'un d\'eux avant d\'immobiliser un véhicule ou de le limiter aux relèves, puis indiquez son nom dans le formulaire.', guide:'cadre'},
@@ -16811,7 +16862,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261209-154601';
+const VERSION_LOGICIEL = '20261209-155452';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
