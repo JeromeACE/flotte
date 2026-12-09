@@ -1,3 +1,3 @@
-Préparé le 08.12.2026 16:52
-Dernier enregistrement : 880a7bf 08.12.2026 16:44 Contr├┤le Bureau des Autos sur convocation : plus d'alerte avant la date attendue, rappel orange si pas de convocation, rouge 3 mois apr├¿s (accord du propri├®taire)
-Code : 20261208-165207
+Préparé le 09.12.2026 15:02
+Dernier enregistrement : 747034a 09.12.2026 15:01 Sinistres : franchise ├á payer, offerte par le prestataire, offerte par l'assurance ou sans franchise ; rien ├á charge si offerte
+Code : 20261209-150258
