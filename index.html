@@ -365,7 +365,7 @@ table tr:hover td{background:#fafbfc;}
   #printArea .ft-bloc{padding:5px 8px;margin-bottom:7px;}
   #printArea .ft-bloc h4{margin-bottom:4px;font-size:11.5px;}
   #printArea .ft-paire{grid-template-columns:1fr 1fr;}
-  #printArea .ft-deux{grid-template-columns:1fr 1fr;}
+  #printArea .ft-deux{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;}
   #printArea .ft-grille{grid-template-columns:118px 1fr;}
   #printArea .ft-travaux{font-size:13px;}
   #printArea .ft-coche li{padding:1px 0;}
@@ -1946,6 +1946,7 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
     <div class="full tr-choix-groupe"><div class="tr-choix-titre">📄 Documents à prendre</div><div class="tr-choix" id="fTrEmporter"></div>
       <div id="fTrEmporterDocs" style="font-size:13px;margin-top:6px;"></div></div>
     <div class="full tr-choix-groupe"><div class="tr-choix-titre">🚑 Sortir du véhicule avant le départ</div><div class="tr-choix" id="fTrSortir"></div></div>
+    <div class="full tr-choix-groupe"><div class="tr-choix-titre">📱 Prendre avec soi</div><div class="tr-choix" id="fTrPrendre"></div></div>
     <label class="full">Autres éléments à prendre / consignes pour le collaborateur <textarea id="fTrConsignes" rows="2" placeholder="Ex. : prendre le devis signé dans le classeur de la centrale ; demander M. X à l'atelier"></textarea></label>
 
     <div class="form-section-title">Coût et facturation</div>
@@ -8508,6 +8509,8 @@ function joursSemaine(iso){ return iso ? new Date(iso+'T12:00:00').toLocaleDateS
 // Intitulés choisis par le propriétaire (11.12.2026).
 const FT_A_EMPORTER = ['Permis de circulation', 'Convocation', 'Certificat de conformité RAG', 'Certificat de conformité des freins', 'Autorisation OCS', 'Constat amiable', 'Rapport de police'];
 const FT_A_SORTIR = ['Sacs d\'intervention', 'Scope', 'Aspiration', 'Médicaments'];
+// Appareils à prendre avec soi (11.12.2026, demande du propriétaire).
+const FT_A_PRENDRE = ['Tablettes', 'Radios', 'Téléphones'];
 // Documents du logiciel qu'on peut demander d'emporter : ceux de l'intervention et du sinistre lié.
 function ftDocumentsCandidats(t, sinistreId){
   const sid = sinistreId!==undefined ? sinistreId : (t && t.sinistre_id);
@@ -8525,14 +8528,16 @@ function ftParHtml(k, ecran){
 function ftEmporterHtml(t, ecran){
   const items = (t.fiche_emporter || []).filter(Boolean);
   const sortir = (t.fiche_sortir || []).filter(Boolean);
+  const prendre = (t.fiche_prendre || []).filter(Boolean);
   const ids = t.fiche_documents || [];
   const docs = ftDocumentsCandidats(t).filter(d=>ids.includes(d.id));
   const cons = (t.fiche_consignes || '').trim();
-  if(!items.length && !docs.length && !cons && !sortir.length) return '';
+  if(!items.length && !docs.length && !cons && !sortir.length && !prendre.length) return '';
   const colDocs = (items.length || docs.length) ? `<div><div class="ft-sous-titre">📄 Documents à prendre</div><ul class="ft-coche">${items.map(x=>`<li><b>${escapeHtml(x)}</b></li>`).join('')}${docs.map(d=>`<li><b>📎 ${escapeHtml(d.filename||'Document')}</b>${d.origine==='sinistre' ? ' <span class="ft-k">(dossier du sinistre)</span>' : ''}${ecran ? ` <button type="button" class="btn btn-outline btn-sm ft-doc-voir ft-ecran-seul" data-url="${escapeHtml(urlSure(d.file_url))}" data-name="${escapeHtml(d.filename||'')}">👁️ Voir / imprimer</button>` : ''}</li>`).join('')}</ul></div>` : '';
   const colSortir = sortir.length ? `<div><div class="ft-sous-titre">🚑 Sortir du véhicule avant le départ</div><ul class="ft-coche">${sortir.map(x=>`<li><b>${escapeHtml(x)}</b></li>`).join('')}</ul></div>` : '';
+  const colPrendre = prendre.length ? `<div><div class="ft-sous-titre">📱 Prendre avec soi</div><ul class="ft-coche">${prendre.map(x=>`<li><b>${escapeHtml(x)}</b></li>`).join('')}</ul></div>` : '';
   return `<div class="ft-bloc ft-prendre"><h4>🎒 À préparer pour cette intervention</h4>
-    <div class="ft-deux">${colDocs}${colSortir}</div>
+    <div class="ft-deux">${colDocs}${colSortir}${colPrendre}</div>
     ${cons ? `<div class="ft-consignes"><span class="ft-k">Consignes :</span> <b>${escapeHtml(cons)}</b></div>` : ''}
   </div>`;
 }
@@ -8622,22 +8627,28 @@ function imprimerFicheTravaux(){
   if(!t) return;
   const pa = document.getElementById('printArea');
   pa.innerHTML = ficheTravauxHtml(t);
-  // Une seule page A4 : on mesure la fiche à la largeur imprimable (190 mm ≈ 718 px) avec
-  // la mise en page d'impression, puis on la réduit si elle dépasse la hauteur (277 mm ≈ 1046 px).
+  // Une seule page A4 remplie : on mesure la fiche à la largeur imprimable (190 mm ≈ 718 px) avec
+  // la mise en page d'impression, puis on l'agrandit ou la réduit pour occuper la hauteur (277 mm ≈ 1046 px).
   pa.classList.add('ft-impression');
   pa.style.zoom = '';
   const mesure = document.createElement('div');
   mesure.id = 'ftMesure';
   mesure.style.cssText = 'position:fixed;left:-10000px;top:0;width:718px;visibility:hidden;';
-  mesure.innerHTML = '<style>#ftMesure .ft-doc{font-size:11.5px;line-height:1.3}#ftMesure .ft-tete{padding-bottom:5px;margin-bottom:7px}#ftMesure .ft-tete svg{width:90px;height:45px}#ftMesure .ft-tete h2{font-size:18px}#ftMesure .ft-rdv{margin-bottom:7px;gap:6px}#ftMesure .ft-rdv>div{padding:5px 8px}#ftMesure .ft-rdv .ft-v{font-size:15px}#ftMesure .ft-bloc{padding:5px 8px;margin-bottom:7px}#ftMesure .ft-bloc h4{margin-bottom:4px;font-size:11.5px}#ftMesure .ft-paire,#ftMesure .ft-deux{grid-template-columns:1fr 1fr}#ftMesure .ft-grille{grid-template-columns:118px 1fr}#ftMesure .ft-travaux{font-size:13px}#ftMesure .ft-coche li{padding:1px 0}#ftMesure .ft-ligne{height:18px}#ftMesure .ft-alerte{padding:4px 8px;margin-bottom:7px}#ftMesure .ft-ecran-seul{display:none!important}</style>' + pa.innerHTML;
+  mesure.innerHTML = '<style>#ftMesure .ft-doc{font-size:11.5px;line-height:1.3}#ftMesure .ft-tete{padding-bottom:5px;margin-bottom:7px}#ftMesure .ft-tete svg{width:90px;height:45px}#ftMesure .ft-tete h2{font-size:18px}#ftMesure .ft-rdv{margin-bottom:7px;gap:6px}#ftMesure .ft-rdv>div{padding:5px 8px}#ftMesure .ft-rdv .ft-v{font-size:15px}#ftMesure .ft-bloc{padding:5px 8px;margin-bottom:7px}#ftMesure .ft-bloc h4{margin-bottom:4px;font-size:11.5px}#ftMesure .ft-paire{grid-template-columns:1fr 1fr}#ftMesure .ft-deux{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}#ftMesure .ft-grille{grid-template-columns:118px 1fr}#ftMesure .ft-travaux{font-size:13px}#ftMesure .ft-coche li{padding:1px 0}#ftMesure .ft-ligne{height:18px}#ftMesure .ft-alerte{padding:4px 8px;margin-bottom:7px}#ftMesure .ft-ecran-seul{display:none!important}</style>' + pa.innerHTML;
   document.body.appendChild(mesure);
-  const h = mesure.scrollHeight;
+  // La fiche doit REMPLIR la page : on cherche l'échelle z (0,5 à 1,6) pour laquelle la fiche,
+  // mise en page sur 718/z px puis agrandie/réduite de z, occupe toute la largeur et au plus 1020 px de haut.
+  const hauteur = z=>{ mesure.style.width = (718 / z) + 'px'; return mesure.scrollHeight * z; };
+  let bas = 0.5, haut = 1.6;
+  if(hauteur(haut) <= 1020) bas = haut;
+  else for(let i = 0; i < 12; i++){ const m = (bas + haut) / 2; if(hauteur(m) <= 1020) bas = m; else haut = m; }
   mesure.remove();
-  const echelle = h > 1030 ? Math.max(0.5, Math.floor(1030 / h * 100) / 100) : 1;
-  if(echelle < 1) pa.style.zoom = String(echelle);
+  const echelle = Math.floor(bas * 100) / 100;
+  pa.style.zoom = String(echelle);
+  pa.style.width = (718 / echelle) + 'px';
   const titre = document.title;
   document.title = `Fiche travaux ${t.ambulance||''} ${t.date_debut||''}`.trim();
-  const remettre = ()=>{ document.title = titre; pa.classList.remove('ft-impression'); pa.style.zoom = ''; window.removeEventListener('afterprint', remettre); };
+  const remettre = ()=>{ document.title = titre; pa.classList.remove('ft-impression'); pa.style.zoom = ''; pa.style.width = ''; window.removeEventListener('afterprint', remettre); };
   window.addEventListener('afterprint', remettre);
   window.print();
   setTimeout(remettre, 60000);
@@ -9497,6 +9508,7 @@ function exportCarnetVehiculePdf(vehId){
   }).join('') : '<tr><td colspan="8">Aucune intervention enregistrée.</td></tr>';
   document.getElementById('printArea').classList.remove('ft-impression');
   document.getElementById('printArea').style.zoom = '';
+  document.getElementById('printArea').style.width = '';
   document.getElementById('printArea').innerHTML = `
     <h2>Carnet d'entretien — ${escapeHtml(v.nom)}</h2>
     <div class="print-meta">
@@ -12968,6 +12980,8 @@ function renderTrEmporter(t){
   document.getElementById('fTrEmporter').innerHTML = cases(FT_A_EMPORTER.concat(extra), 'tr-emporter', coches);
   const sortir = (t && t.fiche_sortir) || [];
   document.getElementById('fTrSortir').innerHTML = cases(FT_A_SORTIR.concat(sortir.filter(x=>!FT_A_SORTIR.includes(x))), 'tr-sortir', sortir);
+  const prendre = (t && t.fiche_prendre) || [];
+  document.getElementById('fTrPrendre').innerHTML = cases(FT_A_PRENDRE.concat(prendre.filter(x=>!FT_A_PRENDRE.includes(x))), 'tr-prendre', prendre);
   document.getElementById('fTrConsignes').value = (t && t.fiche_consignes) || '';
   document.getElementById('fTrEmporterDocs').dataset.pour = '#';
   renderTrEmporterDocs(t);
@@ -13805,6 +13819,7 @@ document.getElementById('btnSaveTravail').onclick = async () => {
     fiche_emporter: Array.from(document.querySelectorAll('#fTrEmporter .tr-emporter')).filter(c=>c.checked).map(c=>c.value),
     fiche_documents: Array.from(document.querySelectorAll('#fTrEmporterDocs .tr-emporter-doc')).filter(c=>c.checked).map(c=>c.value),
     fiche_sortir: Array.from(document.querySelectorAll('#fTrSortir .tr-sortir')).filter(c=>c.checked).map(c=>c.value),
+    fiche_prendre: Array.from(document.querySelectorAll('#fTrPrendre .tr-prendre')).filter(c=>c.checked).map(c=>c.value),
     fiche_consignes: document.getElementById('fTrConsignes').value.trim(),
     // Coût bloqué (factures liées) : la valeur enregistrée n'est pas touchée (08.12.2026).
     cout_chf: document.getElementById('fTrCout').dataset.verrou === '1' ? ((state.travaux.find(x=>x.id===id)||{}).cout_chf ?? null)
@@ -16781,7 +16796,7 @@ const AIDE_GUIDE = [
     <p>Plusieurs postes peuvent travailler en même temps : les modifications sont fusionnées. Questions et demandes : Jérôme Dujoux, responsable de flotte.</p>`},
 ];
 const AIDE_FICHES = [
-  {titre:'Fiche travaux (emmener une ambulance au garage)', q:['fiche travaux','emmener l ambulance au garage','ou est le rdv garage','imprimer la fiche travaux','bon d intervention'], mots:'fiche travaux garage rdv rendez vous emmener deposer recuperer imprimer pdf bon intervention prestataire adresse', r:'Chaque intervention a une <b>fiche travaux</b> à remettre au collaborateur qui emmène l\'ambulance : date et heure du dépôt et de la récupération, garage, adresse (avec itinéraire), téléphone, travaux à faire, immatriculation, documents à prendre et matériel à sortir du véhicule (encadré orange « 🎒 À préparer »), cases à cocher avant de partir et cases à remplir au dépôt et à la récupération (nom choisi dans la liste du personnel ou écrit à la main, date, km). Pas de coût ni de facture. <b>Gestion</b> : dans la fiche de l\'intervention, partie « 🎒 Fiche travaux — à prendre », cochez les documents à prendre (permis de circulation, convocation, certificat de conformité RAG, certificat de conformité des freins, autorisation OCS, constat amiable, rapport de police) et ce qu\'il faut sortir du véhicule avant le départ (sacs d\'intervention, scope, aspiration, médicaments), les documents joints à emporter (ceux de l\'intervention et du sinistre lié ; le collaborateur les ouvre avec « 👁️ Voir / imprimer ») et écrivez d\'éventuelles consignes. <b>Où l\'ouvrir</b> : sur l\'État de la flotte, l\'icône bleue « 📄 RDV demain » (ou « Au garage ») apparaît sur l\'ambulance 2 jours avant le rendez-vous et pendant l\'intervention ; aussi dans la fiche de l\'ambulance, dans Signalements véhicules (📄) et, pour la gestion, dans la fiche de l\'intervention. « 🖨️ Imprimer / enregistrer en PDF » : choisissez une imprimante, ou « Enregistrer au format PDF » pour l\'envoyer. Si une information manque (heure, adresse…), la fiche l\'indique en rouge : à confirmer avec le responsable de flotte.', vue:'board', guide:'flotte'},
+  {titre:'Fiche travaux (emmener une ambulance au garage)', q:['fiche travaux','emmener l ambulance au garage','ou est le rdv garage','imprimer la fiche travaux','bon d intervention'], mots:'fiche travaux garage rdv rendez vous emmener deposer recuperer imprimer pdf bon intervention prestataire adresse', r:'Chaque intervention a une <b>fiche travaux</b> à remettre au collaborateur qui emmène l\'ambulance : date et heure du dépôt et de la récupération, garage, adresse (avec itinéraire), téléphone, travaux à faire, immatriculation, documents à prendre et matériel à sortir du véhicule (encadré orange « 🎒 À préparer »), cases à cocher avant de partir et cases à remplir au dépôt et à la récupération (nom choisi dans la liste du personnel ou écrit à la main, date, km). Pas de coût ni de facture. <b>Gestion</b> : dans la fiche de l\'intervention, partie « 🎒 Fiche travaux — à prendre », cochez les documents à prendre (permis de circulation, convocation, certificat de conformité RAG, certificat de conformité des freins, autorisation OCS, constat amiable, rapport de police) et ce qu\'il faut sortir du véhicule avant le départ (sacs d\'intervention, scope, aspiration, médicaments), les appareils à prendre avec soi (tablettes, radios, téléphones), les documents joints à emporter (ceux de l\'intervention et du sinistre lié ; le collaborateur les ouvre avec « 👁️ Voir / imprimer ») et écrivez d\'éventuelles consignes. <b>Où l\'ouvrir</b> : sur l\'État de la flotte, l\'icône bleue « 📄 RDV demain » (ou « Au garage ») apparaît sur l\'ambulance 2 jours avant le rendez-vous et pendant l\'intervention ; aussi dans la fiche de l\'ambulance, dans Signalements véhicules (📄) et, pour la gestion, dans la fiche de l\'intervention. « 🖨️ Imprimer / enregistrer en PDF » : choisissez une imprimante, ou « Enregistrer au format PDF » pour l\'envoyer. Si une information manque (heure, adresse…), la fiche l\'indique en rouge : à confirmer avec le responsable de flotte.', vue:'board', guide:'flotte'},
   {titre:'Les profils d\'accès', q:['quels sont les profils','qui peut faire quoi','droits d acces','difference borne collaborateur gestion'], mots:'profil droit acces role borne collaborateur direction gestion permission', r:'4 profils : <b>Borne</b> (sans code : consultation et validations du quotidien), <b>Collaborateur</b> (sans code : signalements), <b>Direction</b> (code : comme la gestion sauf Réglages), <b>Gestion</b> (code : tout).', guide:'profils'},
   {titre:'Ouvrir l\'application', q:['comment ouvrir l application','ou est le logiciel','icone disparue','raccourci bureau'], mots:'ouvrir lancer demarrer icone raccourci bureau installer', r:'Double-cliquez sur l\'icône « Gestion Flotte Ambulances » du Bureau. Si elle a disparu, double-cliquez sur « Installer le raccourci.vbs » dans le dossier du projet.', guide:'ouvrir'},
   {titre:'Passer en mode collaborateur', q:['comment signaler depuis la borne','mode collaborateur','revenir au mode borne','je ne vois pas l onglet materiel'], mots:'collaborateur borne mode quitter revenir onglet manquant', r:'Touchez « Mode collaborateur » en haut (aucun code). Les onglets Contrôles & matériel et Signalements véhicules apparaissent. « Revenir au mode borne » en fin d\'utilisation.', guide:'ouvrir'},
@@ -17162,7 +17177,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261211-110031';
+const VERSION_LOGICIEL = '20261211-112133';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));

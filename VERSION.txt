@@ -1,3 +1,3 @@
-Préparé le 11.12.2026 11:00
-Dernier enregistrement : e1a0d54 11.12.2026 10:56 Enregistrement automatique 2026-12-11 10:56 : backups/_journal_sauvegarde.log, backups/app_state_2026-11-16_150831.json, backups/app_state_2026-12-11_104407.json, backups/index_avant_2026-12-11_certificat_freins.html, backups/index_avant_2026-12-11_fiche_une_page.html
-Code : 20261211-110031
+Préparé le 11.12.2026 11:21
+Dernier enregistrement : c2cc274 11.12.2026 11:16 Fiche travaux : partie ┬½ Prendre avec soi ┬╗ (tablettes, radios, t├®l├®phones) et impression qui remplit toute la page A4
+Code : 20261211-112133
