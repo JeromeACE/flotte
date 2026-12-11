@@ -324,6 +324,16 @@ table tr:hover td{background:#fafbfc;}
 .ft-sign{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .ft-ligne{border-bottom:1px solid #94a3b8;height:22px;margin-top:4px;}
 .ft-pied{font-size:10.5px;color:#64748b;margin-top:6px;}
+.ft-prendre{border:2px solid #d97706;background:#fffbeb;}
+.ft-deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px;}
+.ft-sous-titre{font-weight:700;color:#92400e;font-size:12.5px;margin:2px 0 3px;}
+.ft-consignes{margin-top:6px;padding-top:6px;border-top:1px dashed #f59e0b;white-space:pre-wrap;}
+.tr-choix-groupe{border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:8px 10px;}
+.tr-choix-groupe .tr-choix-titre{font-weight:700;font-size:12.5px;margin-bottom:6px;color:#334155;}
+.tr-choix{display:flex;flex-wrap:wrap;gap:6px;}
+.tr-choix label{display:inline-flex;flex-direction:row !important;align-items:center;gap:6px;margin:0;padding:5px 10px;border:1px solid #cbd5e1;border-radius:999px;font-weight:normal;font-size:13px;cursor:pointer;background:#fff;}
+.tr-choix label:has(input:checked){background:#fef3c7;border-color:#d97706;font-weight:600;}
+.tr-choix input{width:15px !important;height:15px;margin:0;flex:none;}
 .ft-ecran-seul{}
 .ft-ico{display:inline-flex;align-items:center;gap:3px;background:#1d4ed8;color:#fff;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:700;cursor:pointer;line-height:1.3;white-space:nowrap;}
 .ft-ico:hover{background:#1e40af;}
@@ -340,6 +350,7 @@ table tr:hover td{background:#fafbfc;}
   #printArea h3{font-size:13px;margin:16px 0 6px;color:#0f172a;}
   #printArea .ft-doc table, #printArea .ft-doc td{border:none;}
   #printArea .ft-ecran-seul{display:none !important;}
+  #printArea .ft-prendre{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   #printArea .ft-rdv > div, #printArea .ft-alerte{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 }
 .board-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;align-items:start;}
@@ -1909,6 +1920,13 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
       <div id="fTrDocuments2" style="font-size:12.5px;"></div>
       <input type="file" id="fTrAjoutDocument2" multiple accept="image/*,application/pdf">
     </label>
+
+    <div class="form-section-title">🎒 Fiche travaux — à prendre pour l'intervention</div>
+    <div class="full" style="font-size:12px;color:var(--grey);margin-top:-4px;">Ce qui est coché ici s'affiche en encadré orange sur la fiche travaux remise au collaborateur qui emmène l'ambulance.</div>
+    <div class="full tr-choix-groupe"><div class="tr-choix-titre">📄 Documents à prendre</div><div class="tr-choix" id="fTrEmporter"></div>
+      <div id="fTrEmporterDocs" style="font-size:13px;margin-top:6px;"></div></div>
+    <div class="full tr-choix-groupe"><div class="tr-choix-titre">🚑 Sortir du véhicule avant le départ</div><div class="tr-choix" id="fTrSortir"></div></div>
+    <label class="full">Autres éléments à prendre / consignes pour le collaborateur <textarea id="fTrConsignes" rows="2" placeholder="Ex. : prendre le devis signé dans le classeur de la centrale ; demander M. X à l'atelier"></textarea></label>
 
     <div class="form-section-title">Coût et facturation</div>
     <label>Coût (CHF) <input type="number" step="0.05" id="fTrCout"><span id="fTrCoutNote" style="font-size:11.5px;color:var(--grey);font-weight:normal;margin-top:3px;"></span></label>
@@ -5086,6 +5104,7 @@ document.querySelectorAll('nav.tabs button').forEach(btn=>{
    RENDU
    ============================================================ */
 function renderAll(){
+  try{ rafraichirFicheTravaux(); }catch(e){ console.error(e); }
   appliquerCadres();
   renderPlanningMoi();
   majBoutonsExport();
@@ -8465,7 +8484,39 @@ function ficheTravauxIcone(vehNom){
   return `<span class="ft-ico" role="button" tabindex="0" title="Ouvrir la fiche travaux (${escapeHtml(t.prestataire||'garage')})" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();event.preventDefault();ouvrirFicheTravaux('${jsq(t.id)}')">📄 ${escapeHtml(txt)}</span>`;
 }
 function joursSemaine(iso){ return iso ? new Date(iso+'T12:00:00').toLocaleDateString('fr-CH',{weekday:'long'}) : ''; }
-function ficheTravauxHtml(t){
+// Éléments à emporter proposés dans la fiche d'une intervention (cases à cocher).
+// Intitulés choisis par le propriétaire (11.12.2026).
+const FT_A_EMPORTER = ['Permis de circulation', 'Convocation', 'Certificat de conformité RAG', 'Autorisation OCS', 'Constat amiable', 'Rapport de police'];
+const FT_A_SORTIR = ['Sacs d\'intervention', 'Scope', 'Aspiration', 'Médicaments'];
+// Documents du logiciel qu'on peut demander d'emporter : ceux de l'intervention et du sinistre lié.
+function ftDocumentsCandidats(t, sinistreId){
+  const sid = sinistreId!==undefined ? sinistreId : (t && t.sinistre_id);
+  const sin = sid ? (state.sinistres||[]).find(x=>x.id===sid) : null;
+  return ((t && t.documents) || []).filter(d=>d && d.id && d.file_url).map(d=>({...d, origine:'intervention'}))
+    .concat(((sin && sin.documents) || []).filter(d=>d && d.id && d.file_url).map(d=>({...d, origine:'sinistre'})));
+}
+var ficheTravauxPar = {depot:'', recup:''};
+function ftParHtml(k, ecran){
+  const v = ficheTravauxPar[k] || '';
+  if(!ecran) return v ? `<div class="ft-ligne" style="font-weight:700;">${escapeHtml(v)}</div>` : '<div class="ft-ligne"></div>';
+  return `<select class="ft-par" data-k="${k}" style="width:100%;margin-top:3px;"><option value="">— Choisir (ou laisser vide pour l'écrire à la main) —</option>`
+    + personnelSorted().map(p=>{ const n = personnelFullName(p); return `<option value="${escapeHtml(n)}" ${n===v?'selected':''}>${escapeHtml(n)}</option>`; }).join('') + '</select>';
+}
+function ftEmporterHtml(t, ecran){
+  const items = (t.fiche_emporter || []).filter(Boolean);
+  const sortir = (t.fiche_sortir || []).filter(Boolean);
+  const ids = t.fiche_documents || [];
+  const docs = ftDocumentsCandidats(t).filter(d=>ids.includes(d.id));
+  const cons = (t.fiche_consignes || '').trim();
+  if(!items.length && !docs.length && !cons && !sortir.length) return '';
+  const colDocs = (items.length || docs.length) ? `<div><div class="ft-sous-titre">📄 Documents à prendre</div><ul class="ft-coche">${items.map(x=>`<li><b>${escapeHtml(x)}</b></li>`).join('')}${docs.map(d=>`<li><b>📎 ${escapeHtml(d.filename||'Document')}</b>${d.origine==='sinistre' ? ' <span class="ft-k">(dossier du sinistre)</span>' : ''}${ecran ? ` <button type="button" class="btn btn-outline btn-sm ft-doc-voir ft-ecran-seul" data-url="${escapeHtml(urlSure(d.file_url))}" data-name="${escapeHtml(d.filename||'')}">👁️ Voir / imprimer</button>` : ''}</li>`).join('')}</ul></div>` : '';
+  const colSortir = sortir.length ? `<div><div class="ft-sous-titre">🚑 Sortir du véhicule avant le départ</div><ul class="ft-coche">${sortir.map(x=>`<li><b>${escapeHtml(x)}</b></li>`).join('')}</ul></div>` : '';
+  return `<div class="ft-bloc ft-prendre"><h4>🎒 À préparer pour cette intervention</h4>
+    <div class="ft-deux">${colDocs}${colSortir}</div>
+    ${cons ? `<div class="ft-consignes"><span class="ft-k">Consignes :</span> <b>${escapeHtml(cons)}</b></div>` : ''}
+  </div>`;
+}
+function ficheTravauxHtml(t, ecran){
   const v = (state.vehicules||[]).find(x=>x.nom===t.ambulance) || {};
   const p = (state.prestataires||[]).find(x=>x.nom===t.prestataire) || {};
   const sin = t.sinistre_id ? (state.sinistres||[]).find(x=>x.id===t.sinistre_id) : null;
@@ -8499,8 +8550,8 @@ function ficheTravauxHtml(t){
       <div class="ft-travaux">${val(t.travaux)}</div>
       ${t.commentaires ? `<div style="margin-top:6px;"><span class="ft-k">Remarques :</span> ${escapeHtml(t.commentaires)}</div>` : ''}
       ${sin ? `<div style="margin-top:6px;"><span class="ft-k">Sinistre :</span> du ${fmtDate(sin.date_evenement)}${sin.n_sinistre ? ' · n° ' + escapeHtml(sin.n_sinistre) : ''}${sin.compagnie_assurance ? ' · ' + escapeHtml(sin.compagnie_assurance) : ''}</div>` : ''}
-      <div style="margin-top:6px;">${t.immobilise ? '🔴 L\'ambulance est <b>immobilisée</b> pendant l\'intervention.' : (t.releve ? '🔁 Utilisable uniquement pour les relèves.' : '🟢 L\'ambulance reste disponible en dehors du rendez-vous.')}</div>
     </div>
+    ${ftEmporterHtml(t, ecran)}
     <div class="ft-bloc"><h4>🚑 Véhicule</h4><div class="ft-grille">
       ${ligne('Ambulance', t.ambulance)}
       ${ligne('Immatriculation', v.immat)}
@@ -8510,26 +8561,41 @@ function ficheTravauxHtml(t){
     </div></div>
     <div class="ft-bloc"><h4>✅ Avant de partir</h4><ul class="ft-coche">
       <li>Vérifier la date, l'heure et l'adresse ci-dessus</li>
-      <li>Clés et permis de circulation dans l'ambulance</li>
       <li>Noter le kilométrage au départ (case ci-dessous)</li>
       <li>Au garage : remettre cette fiche ou lire les travaux à faire</li>
       <li>En cas d'imprévu (garage fermé, RDV inconnu, retard) : prévenir le cadre de garde</li>
     </ul></div>
     <div class="ft-bloc"><h4>✍️ À remplir</h4><div class="ft-sign">
-      <div><b>Dépôt</b><div>Par :<div class="ft-ligne"></div></div><div>Date et heure :<div class="ft-ligne"></div></div><div>Km :<div class="ft-ligne"></div></div></div>
-      <div><b>Récupération</b><div>Par :<div class="ft-ligne"></div></div><div>Date et heure :<div class="ft-ligne"></div></div><div>Km :<div class="ft-ligne"></div></div></div>
+      <div><b>Dépôt</b><div>Par :${ftParHtml('depot', ecran)}</div><div>Date et heure :<div class="ft-ligne"></div></div><div>Km :<div class="ft-ligne"></div></div></div>
+      <div><b>Récupération</b><div>Par :${ftParHtml('recup', ecran)}</div><div>Date et heure :<div class="ft-ligne"></div></div><div>Km :<div class="ft-ligne"></div></div></div>
     </div><div style="margin-top:8px;">Remarques du garage :<div class="ft-ligne"></div><div class="ft-ligne"></div></div></div>
     <div class="ft-pied">Fiche n° ${escapeHtml(String(t.id||''))} · imprimée depuis Gestion Flotte Ambulances. En cas de différence avec le logiciel, c'est le logiciel qui fait foi.</div>
   </div>`;
 }
-let ficheTravauxId = null;
+var ficheTravauxId = null;
 function ouvrirFicheTravaux(id){
   const t = (state.travaux||[]).find(x=>x.id===id);
   if(!t){ showToast('Intervention introuvable.'); return; }
+  if(ficheTravauxId !== id) ficheTravauxPar = {depot:'', recup:''};
   ficheTravauxId = id;
-  document.getElementById('ficheTravauxContenu').innerHTML = ficheTravauxHtml(t);
+  const c = document.getElementById('ficheTravauxContenu');
+  c.innerHTML = ficheTravauxHtml(t, true);
+  c.querySelectorAll('.ft-par').forEach(sel=>sel.addEventListener('change', ()=>{ ficheTravauxPar[sel.dataset.k] = sel.value; }));
+  c.querySelectorAll('.ft-doc-voir').forEach(b=>b.addEventListener('click', ()=>openDocPreview(b.dataset.url, b.dataset.name)));
   document.getElementById('btnFicheTravauxModifier').classList.toggle('hidden', !peutModifierTravaux());
   openModal('modalFicheTravaux');
+}
+function rafraichirFicheTravaux(){
+  const m = document.getElementById('modalFicheTravaux');
+  if(!m || !m.classList.contains('open') || !ficheTravauxId) return;
+  const t = (state.travaux||[]).find(x=>x.id===ficheTravauxId);
+  if(!t){ closeModal('modalFicheTravaux'); showToast('Cette intervention a été supprimée.'); return; }
+  const c = document.getElementById('ficheTravauxContenu');
+  const haut = c.closest('.modal') ? c.closest('.modal').scrollTop : 0;
+  c.innerHTML = ficheTravauxHtml(t, true);
+  c.querySelectorAll('.ft-par').forEach(sel=>sel.addEventListener('change', ()=>{ ficheTravauxPar[sel.dataset.k] = sel.value; }));
+  c.querySelectorAll('.ft-doc-voir').forEach(b=>b.addEventListener('click', ()=>openDocPreview(b.dataset.url, b.dataset.name)));
+  if(c.closest('.modal')) c.closest('.modal').scrollTop = haut;
 }
 function imprimerFicheTravaux(){
   const t = (state.travaux||[]).find(x=>x.id===ficheTravauxId);
@@ -12613,7 +12679,9 @@ function editTravail(id, presets){
   if(t.prestataire && !trPrestNames.has(t.prestataire)) document.getElementById('fTrPrestataireNouveau').value = t.prestataire;
   document.getElementById('fTrLieu').value = t.lieu || '';
   document.getElementById('fTrCommentaires').value = t.commentaires || '';
+  document.getElementById('fTrEmporterDocs').dataset.pour = '#';
   renderTr2Documents(t);
+  renderTrEmporter(t);
   const trDocInput2 = document.getElementById('fTrAjoutDocument2');
   trDocInput2.disabled = !id;
   trDocInput2.title = id ? '' : 'Enregistrez d\'abord la fiche pour pouvoir y joindre des documents.';
@@ -12856,6 +12924,28 @@ async function uploadTravauxDocument(file, travauxId){
 // Documents joints à une fiche Travaux déjà enregistrée (gestion) — même principe que
 // renderMi2Documents (Matériel médical) : liste avec aperçu + retrait, et un input
 // d'ajout désactivé tant que la fiche n'a pas encore d'id (voir editTravail).
+function renderTrEmporter(t){
+  const coches = (t && t.fiche_emporter) || [];
+  const extra = coches.filter(x=>!FT_A_EMPORTER.includes(x));
+  // Un ancien intitulé déjà coché reste affiché (coché) tant qu'on ne le décoche pas.
+  const cases = (liste, cls, ch)=>liste.map(x=>`<label><input type="checkbox" class="${cls}" value="${escapeHtml(x)}" ${ch.includes(x)?'checked':''}> ${escapeHtml(x)}</label>`).join('');
+  document.getElementById('fTrEmporter').innerHTML = cases(FT_A_EMPORTER.concat(extra), 'tr-emporter', coches);
+  const sortir = (t && t.fiche_sortir) || [];
+  document.getElementById('fTrSortir').innerHTML = cases(FT_A_SORTIR.concat(sortir.filter(x=>!FT_A_SORTIR.includes(x))), 'tr-sortir', sortir);
+  document.getElementById('fTrConsignes').value = (t && t.fiche_consignes) || '';
+  document.getElementById('fTrEmporterDocs').dataset.pour = '#';
+  renderTrEmporterDocs(t);
+}
+function renderTrEmporterDocs(t){
+  const el = document.getElementById('fTrEmporterDocs');
+  const deja = Array.from(el.querySelectorAll('.tr-emporter-doc')).filter(c=>c.checked).map(c=>c.value);
+  const choisis = el.dataset.pour === ((t && t.id) || '') ? deja : ((t && t.fiche_documents) || []);
+  const docs = ftDocumentsCandidats(t, document.getElementById('btnSaveTravail').dataset.sinistreId || (t && t.sinistre_id) || null);
+  el.dataset.pour = (t && t.id) || '';
+  el.innerHTML = docs.length ? '<div style="color:var(--grey);font-size:12px;margin:2px 0 4px;">Documents joints à emporter (le collaborateur peut les ouvrir et les imprimer depuis la fiche) :</div>'
+    + '<div class="tr-choix">' + docs.map(d=>`<label><input type="checkbox" class="tr-emporter-doc" value="${escapeHtml(d.id)}" ${choisis.includes(d.id)?'checked':''}> 📎 ${escapeHtml(d.filename||'Document')}${d.origine==='sinistre' ? ' <span style="color:var(--grey);">(sinistre)</span>' : ''}</label>`).join('') + '</div>' 
+    : '<div style="color:var(--grey);font-size:12px;">Un document joint ci-dessus (convocation, constat…) pourra aussi être coché ici pour être ouvert depuis la fiche.</div>';
+}
 function renderTr2Documents(t){
   const el = document.getElementById('fTrDocuments2');
   const docs = (t && t.documents) || [];
@@ -12868,6 +12958,7 @@ function renderTr2Documents(t){
   el.querySelectorAll('.doc-preview-btn').forEach(btn=>{
     btn.addEventListener('click', () => openDocPreview(btn.dataset.url, btn.dataset.name));
   });
+  renderTrEmporterDocs(t);
 }
 async function removeTrDocument(travauxId, docId){
   const t = (state.travaux||[]).find(x=>x.id===travauxId);
@@ -13674,6 +13765,11 @@ document.getElementById('btnSaveTravail').onclick = async () => {
     prestataire: resolveTrPrestataire(),
     lieu: document.getElementById('fTrLieu').value.trim(),
     commentaires: document.getElementById('fTrCommentaires').value.trim(),
+    // Fiche travaux : éléments et documents à prendre, consignes (2026-12-11).
+    fiche_emporter: Array.from(document.querySelectorAll('#fTrEmporter .tr-emporter')).filter(c=>c.checked).map(c=>c.value),
+    fiche_documents: Array.from(document.querySelectorAll('#fTrEmporterDocs .tr-emporter-doc')).filter(c=>c.checked).map(c=>c.value),
+    fiche_sortir: Array.from(document.querySelectorAll('#fTrSortir .tr-sortir')).filter(c=>c.checked).map(c=>c.value),
+    fiche_consignes: document.getElementById('fTrConsignes').value.trim(),
     // Coût bloqué (factures liées) : la valeur enregistrée n'est pas touchée (08.12.2026).
     cout_chf: document.getElementById('fTrCout').dataset.verrou === '1' ? ((state.travaux.find(x=>x.id===id)||{}).cout_chf ?? null)
       : (document.getElementById('fTrCout').value !== '' ? parseFloat(document.getElementById('fTrCout').value) : null),
@@ -16649,7 +16745,7 @@ const AIDE_GUIDE = [
     <p>Plusieurs postes peuvent travailler en même temps : les modifications sont fusionnées. Questions et demandes : Jérôme Dujoux, responsable de flotte.</p>`},
 ];
 const AIDE_FICHES = [
-  {titre:'Fiche travaux (emmener une ambulance au garage)', q:['fiche travaux','emmener l ambulance au garage','ou est le rdv garage','imprimer la fiche travaux','bon d intervention'], mots:'fiche travaux garage rdv rendez vous emmener deposer recuperer imprimer pdf bon intervention prestataire adresse', r:'Chaque intervention a une <b>fiche travaux</b> à remettre au collaborateur qui emmène l\'ambulance : date et heure du dépôt et de la récupération, garage, adresse (avec itinéraire), téléphone, travaux à faire, immatriculation, cases à cocher avant de partir et cases à remplir au dépôt et à la récupération (km, nom). Pas de coût ni de facture. <b>Où l\'ouvrir</b> : sur l\'État de la flotte, l\'icône bleue « 📄 RDV demain » (ou « Au garage ») apparaît sur l\'ambulance 2 jours avant le rendez-vous et pendant l\'intervention ; aussi dans la fiche de l\'ambulance, dans Signalements véhicules (📄) et, pour la gestion, dans la fiche de l\'intervention. « 🖨️ Imprimer / enregistrer en PDF » : choisissez une imprimante, ou « Enregistrer au format PDF » pour l\'envoyer. Si une information manque (heure, adresse…), la fiche l\'indique en rouge : à confirmer avec le responsable de flotte.', vue:'board', guide:'flotte'},
+  {titre:'Fiche travaux (emmener une ambulance au garage)', q:['fiche travaux','emmener l ambulance au garage','ou est le rdv garage','imprimer la fiche travaux','bon d intervention'], mots:'fiche travaux garage rdv rendez vous emmener deposer recuperer imprimer pdf bon intervention prestataire adresse', r:'Chaque intervention a une <b>fiche travaux</b> à remettre au collaborateur qui emmène l\'ambulance : date et heure du dépôt et de la récupération, garage, adresse (avec itinéraire), téléphone, travaux à faire, immatriculation, documents à prendre et matériel à sortir du véhicule (encadré orange « 🎒 À préparer »), cases à cocher avant de partir et cases à remplir au dépôt et à la récupération (nom choisi dans la liste du personnel ou écrit à la main, date, km). Pas de coût ni de facture. <b>Gestion</b> : dans la fiche de l\'intervention, partie « 🎒 Fiche travaux — à prendre », cochez les documents à prendre (permis de circulation, convocation, certificat de conformité RAG, autorisation OCS, constat amiable, rapport de police) et ce qu\'il faut sortir du véhicule avant le départ (sacs d\'intervention, scope, aspiration, médicaments), les documents joints à emporter (ceux de l\'intervention et du sinistre lié ; le collaborateur les ouvre avec « 👁️ Voir / imprimer ») et écrivez d\'éventuelles consignes. <b>Où l\'ouvrir</b> : sur l\'État de la flotte, l\'icône bleue « 📄 RDV demain » (ou « Au garage ») apparaît sur l\'ambulance 2 jours avant le rendez-vous et pendant l\'intervention ; aussi dans la fiche de l\'ambulance, dans Signalements véhicules (📄) et, pour la gestion, dans la fiche de l\'intervention. « 🖨️ Imprimer / enregistrer en PDF » : choisissez une imprimante, ou « Enregistrer au format PDF » pour l\'envoyer. Si une information manque (heure, adresse…), la fiche l\'indique en rouge : à confirmer avec le responsable de flotte.', vue:'board', guide:'flotte'},
   {titre:'Les profils d\'accès', q:['quels sont les profils','qui peut faire quoi','droits d acces','difference borne collaborateur gestion'], mots:'profil droit acces role borne collaborateur direction gestion permission', r:'4 profils : <b>Borne</b> (sans code : consultation et validations du quotidien), <b>Collaborateur</b> (sans code : signalements), <b>Direction</b> (code : comme la gestion sauf Réglages), <b>Gestion</b> (code : tout).', guide:'profils'},
   {titre:'Ouvrir l\'application', q:['comment ouvrir l application','ou est le logiciel','icone disparue','raccourci bureau'], mots:'ouvrir lancer demarrer icone raccourci bureau installer', r:'Double-cliquez sur l\'icône « Gestion Flotte Ambulances » du Bureau. Si elle a disparu, double-cliquez sur « Installer le raccourci.vbs » dans le dossier du projet.', guide:'ouvrir'},
   {titre:'Passer en mode collaborateur', q:['comment signaler depuis la borne','mode collaborateur','revenir au mode borne','je ne vois pas l onglet materiel'], mots:'collaborateur borne mode quitter revenir onglet manquant', r:'Touchez « Mode collaborateur » en haut (aucun code). Les onglets Contrôles & matériel et Signalements véhicules apparaissent. « Revenir au mode borne » en fin d\'utilisation.', guide:'ouvrir'},
@@ -17030,7 +17126,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261211-095846';
+const VERSION_LOGICIEL = '20261211-104412';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
