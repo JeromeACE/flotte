@@ -302,6 +302,7 @@ table tr:hover td{background:#fafbfc;}
 .carnet-stats{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:#374151;background:#f8fafc;border-radius:8px;padding:8px 10px;margin-bottom:8px;}
 .carnet-stats b{color:var(--navy);}
 #printArea{display:none;}
+@page{size:A4;margin:10mm;}
 /* Fiche travaux (bon d'intervention pour le collaborateur qui emmène l'ambulance) */
 .ft-doc{font-size:13px;color:#0f172a;line-height:1.4;}
 .ft-tete{display:flex;align-items:center;gap:12px;border-bottom:3px solid #0f172a;padding-bottom:8px;margin-bottom:10px;}
@@ -325,6 +326,7 @@ table tr:hover td{background:#fafbfc;}
 .ft-ligne{border-bottom:1px solid #94a3b8;height:22px;margin-top:4px;}
 .ft-pied{font-size:10.5px;color:#64748b;margin-top:6px;}
 .ft-prendre{border:2px solid #d97706;background:#fffbeb;}
+.ft-paire{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 10px;}
 .ft-deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px;}
 .ft-sous-titre{font-weight:700;color:#92400e;font-size:12.5px;margin:2px 0 3px;}
 .ft-consignes{margin-top:6px;padding-top:6px;border-top:1px dashed #f59e0b;white-space:pre-wrap;}
@@ -351,6 +353,24 @@ table tr:hover td{background:#fafbfc;}
   #printArea .ft-doc table, #printArea .ft-doc td{border:none;}
   #printArea .ft-ecran-seul{display:none !important;}
   #printArea .ft-prendre{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  /* Fiche travaux : une seule page A4 (mise en page compacte + réduction automatique, voir imprimerFicheTravaux) */
+  #printArea.ft-impression{padding:0;}
+  #printArea .ft-doc{font-size:11.5px;line-height:1.3;}
+  #printArea .ft-tete{padding-bottom:5px;margin-bottom:7px;}
+  #printArea .ft-tete svg{width:90px;height:45px;}
+  #printArea .ft-tete h2{font-size:18px;}
+  #printArea .ft-rdv{margin-bottom:7px;gap:6px;}
+  #printArea .ft-rdv > div{padding:5px 8px;}
+  #printArea .ft-rdv .ft-v{font-size:15px;}
+  #printArea .ft-bloc{padding:5px 8px;margin-bottom:7px;}
+  #printArea .ft-bloc h4{margin-bottom:4px;font-size:11.5px;}
+  #printArea .ft-paire{grid-template-columns:1fr 1fr;}
+  #printArea .ft-deux{grid-template-columns:1fr 1fr;}
+  #printArea .ft-grille{grid-template-columns:118px 1fr;}
+  #printArea .ft-travaux{font-size:13px;}
+  #printArea .ft-coche li{padding:1px 0;}
+  #printArea .ft-ligne{height:18px;}
+  #printArea .ft-alerte{padding:4px 8px;margin-bottom:7px;}
   #printArea .ft-rdv > div, #printArea .ft-alerte{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 }
 .board-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;align-items:start;}
@@ -8486,7 +8506,7 @@ function ficheTravauxIcone(vehNom){
 function joursSemaine(iso){ return iso ? new Date(iso+'T12:00:00').toLocaleDateString('fr-CH',{weekday:'long'}) : ''; }
 // Éléments à emporter proposés dans la fiche d'une intervention (cases à cocher).
 // Intitulés choisis par le propriétaire (11.12.2026).
-const FT_A_EMPORTER = ['Permis de circulation', 'Convocation', 'Certificat de conformité RAG', 'Autorisation OCS', 'Constat amiable', 'Rapport de police'];
+const FT_A_EMPORTER = ['Permis de circulation', 'Convocation', 'Certificat de conformité RAG', 'Certificat de conformité des freins', 'Autorisation OCS', 'Constat amiable', 'Rapport de police'];
 const FT_A_SORTIR = ['Sacs d\'intervention', 'Scope', 'Aspiration', 'Médicaments'];
 // Documents du logiciel qu'on peut demander d'emporter : ceux de l'intervention et du sinistre lié.
 function ftDocumentsCandidats(t, sinistreId){
@@ -8540,26 +8560,26 @@ function ficheTravauxHtml(t, ecran){
       <div><div class="ft-l">🚗 Dépôt au garage</div><div class="ft-v">${quand(t.date_debut, t.heure_debut) || '—'}</div></div>
       <div><div class="ft-l">↩️ Récupération prévue</div><div class="ft-v">${quand(t.date_fin && t.date_fin!==t.date_debut ? t.date_fin : (t.heure_fin ? t.date_debut : ''), t.heure_fin) || 'à convenir avec le garage'}</div></div>
     </div>
-    <div class="ft-bloc"><h4>📍 Où</h4><div class="ft-grille">
+    <div class="ft-paire"><div class="ft-bloc"><h4>📍 Où</h4><div class="ft-grille">
       ${ligne('Garage / prestataire', t.prestataire)}
       <div class="ft-k">Adresse</div><div><b>${val(adresse)}</b> ${carte}</div>
       ${ligne('Téléphone', p.telephone)}
       ${ligne('Interlocuteur', p.chef_atelier)}
     </div></div>
-    <div class="ft-bloc"><h4>🔧 Travaux à faire</h4>
-      <div class="ft-travaux">${val(t.travaux)}</div>
-      ${t.commentaires ? `<div style="margin-top:6px;"><span class="ft-k">Remarques :</span> ${escapeHtml(t.commentaires)}</div>` : ''}
-      ${sin ? `<div style="margin-top:6px;"><span class="ft-k">Sinistre :</span> du ${fmtDate(sin.date_evenement)}${sin.n_sinistre ? ' · n° ' + escapeHtml(sin.n_sinistre) : ''}${sin.compagnie_assurance ? ' · ' + escapeHtml(sin.compagnie_assurance) : ''}</div>` : ''}
-    </div>
-    ${ftEmporterHtml(t, ecran)}
     <div class="ft-bloc"><h4>🚑 Véhicule</h4><div class="ft-grille">
       ${ligne('Ambulance', t.ambulance)}
       ${ligne('Immatriculation', v.immat)}
       ${ligne('N° de châssis', v.chassis)}
       ${ligne('Dernier km connu', km)}
       ${ligne('Centrale d\'attache', v.centrale)}
-    </div></div>
-    <div class="ft-bloc"><h4>✅ Avant de partir</h4><ul class="ft-coche">
+    </div></div></div>
+    <div class="ft-bloc"><h4>🔧 Travaux à faire</h4>
+      <div class="ft-travaux">${val(t.travaux)}</div>
+      ${t.commentaires ? `<div style="margin-top:6px;"><span class="ft-k">Remarques :</span> ${escapeHtml(t.commentaires)}</div>` : ''}
+      ${sin ? `<div style="margin-top:6px;"><span class="ft-k">Sinistre :</span> du ${fmtDate(sin.date_evenement)}${sin.n_sinistre ? ' · n° ' + escapeHtml(sin.n_sinistre) : ''}${sin.compagnie_assurance ? ' · ' + escapeHtml(sin.compagnie_assurance) : ''}</div>` : ''}
+    </div>
+    ${ftEmporterHtml(t, ecran)}
+    <div class="ft-paire"><div class="ft-bloc"><h4>✅ Avant de partir</h4><ul class="ft-coche">
       <li>Vérifier la date, l'heure et l'adresse ci-dessus</li>
       <li>Noter le kilométrage au départ (case ci-dessous)</li>
       <li>Au garage : remettre cette fiche ou lire les travaux à faire</li>
@@ -8568,7 +8588,7 @@ function ficheTravauxHtml(t, ecran){
     <div class="ft-bloc"><h4>✍️ À remplir</h4><div class="ft-sign">
       <div><b>Dépôt</b><div>Par :${ftParHtml('depot', ecran)}</div><div>Date et heure :<div class="ft-ligne"></div></div><div>Km :<div class="ft-ligne"></div></div></div>
       <div><b>Récupération</b><div>Par :${ftParHtml('recup', ecran)}</div><div>Date et heure :<div class="ft-ligne"></div></div><div>Km :<div class="ft-ligne"></div></div></div>
-    </div><div style="margin-top:8px;">Remarques du garage :<div class="ft-ligne"></div><div class="ft-ligne"></div></div></div>
+    </div><div style="margin-top:8px;">Remarques du garage :<div class="ft-ligne"></div><div class="ft-ligne"></div></div></div></div>
     <div class="ft-pied">Fiche n° ${escapeHtml(String(t.id||''))} · imprimée depuis Gestion Flotte Ambulances. En cas de différence avec le logiciel, c'est le logiciel qui fait foi.</div>
   </div>`;
 }
@@ -8600,10 +8620,24 @@ function rafraichirFicheTravaux(){
 function imprimerFicheTravaux(){
   const t = (state.travaux||[]).find(x=>x.id===ficheTravauxId);
   if(!t) return;
-  document.getElementById('printArea').innerHTML = ficheTravauxHtml(t);
+  const pa = document.getElementById('printArea');
+  pa.innerHTML = ficheTravauxHtml(t);
+  // Une seule page A4 : on mesure la fiche à la largeur imprimable (190 mm ≈ 718 px) avec
+  // la mise en page d'impression, puis on la réduit si elle dépasse la hauteur (277 mm ≈ 1046 px).
+  pa.classList.add('ft-impression');
+  pa.style.zoom = '';
+  const mesure = document.createElement('div');
+  mesure.id = 'ftMesure';
+  mesure.style.cssText = 'position:fixed;left:-10000px;top:0;width:718px;visibility:hidden;';
+  mesure.innerHTML = '<style>#ftMesure .ft-doc{font-size:11.5px;line-height:1.3}#ftMesure .ft-tete{padding-bottom:5px;margin-bottom:7px}#ftMesure .ft-tete svg{width:90px;height:45px}#ftMesure .ft-tete h2{font-size:18px}#ftMesure .ft-rdv{margin-bottom:7px;gap:6px}#ftMesure .ft-rdv>div{padding:5px 8px}#ftMesure .ft-rdv .ft-v{font-size:15px}#ftMesure .ft-bloc{padding:5px 8px;margin-bottom:7px}#ftMesure .ft-bloc h4{margin-bottom:4px;font-size:11.5px}#ftMesure .ft-paire,#ftMesure .ft-deux{grid-template-columns:1fr 1fr}#ftMesure .ft-grille{grid-template-columns:118px 1fr}#ftMesure .ft-travaux{font-size:13px}#ftMesure .ft-coche li{padding:1px 0}#ftMesure .ft-ligne{height:18px}#ftMesure .ft-alerte{padding:4px 8px;margin-bottom:7px}#ftMesure .ft-ecran-seul{display:none!important}</style>' + pa.innerHTML;
+  document.body.appendChild(mesure);
+  const h = mesure.scrollHeight;
+  mesure.remove();
+  const echelle = h > 1030 ? Math.max(0.5, Math.floor(1030 / h * 100) / 100) : 1;
+  if(echelle < 1) pa.style.zoom = String(echelle);
   const titre = document.title;
   document.title = `Fiche travaux ${t.ambulance||''} ${t.date_debut||''}`.trim();
-  const remettre = ()=>{ document.title = titre; window.removeEventListener('afterprint', remettre); };
+  const remettre = ()=>{ document.title = titre; pa.classList.remove('ft-impression'); pa.style.zoom = ''; window.removeEventListener('afterprint', remettre); };
   window.addEventListener('afterprint', remettre);
   window.print();
   setTimeout(remettre, 60000);
@@ -9461,6 +9495,8 @@ function exportCarnetVehiculePdf(vehId){
       <td>${escapeHtml(docsTxt)}</td>
     </tr>`;
   }).join('') : '<tr><td colspan="8">Aucune intervention enregistrée.</td></tr>';
+  document.getElementById('printArea').classList.remove('ft-impression');
+  document.getElementById('printArea').style.zoom = '';
   document.getElementById('printArea').innerHTML = `
     <h2>Carnet d'entretien — ${escapeHtml(v.nom)}</h2>
     <div class="print-meta">
@@ -16745,7 +16781,7 @@ const AIDE_GUIDE = [
     <p>Plusieurs postes peuvent travailler en même temps : les modifications sont fusionnées. Questions et demandes : Jérôme Dujoux, responsable de flotte.</p>`},
 ];
 const AIDE_FICHES = [
-  {titre:'Fiche travaux (emmener une ambulance au garage)', q:['fiche travaux','emmener l ambulance au garage','ou est le rdv garage','imprimer la fiche travaux','bon d intervention'], mots:'fiche travaux garage rdv rendez vous emmener deposer recuperer imprimer pdf bon intervention prestataire adresse', r:'Chaque intervention a une <b>fiche travaux</b> à remettre au collaborateur qui emmène l\'ambulance : date et heure du dépôt et de la récupération, garage, adresse (avec itinéraire), téléphone, travaux à faire, immatriculation, documents à prendre et matériel à sortir du véhicule (encadré orange « 🎒 À préparer »), cases à cocher avant de partir et cases à remplir au dépôt et à la récupération (nom choisi dans la liste du personnel ou écrit à la main, date, km). Pas de coût ni de facture. <b>Gestion</b> : dans la fiche de l\'intervention, partie « 🎒 Fiche travaux — à prendre », cochez les documents à prendre (permis de circulation, convocation, certificat de conformité RAG, autorisation OCS, constat amiable, rapport de police) et ce qu\'il faut sortir du véhicule avant le départ (sacs d\'intervention, scope, aspiration, médicaments), les documents joints à emporter (ceux de l\'intervention et du sinistre lié ; le collaborateur les ouvre avec « 👁️ Voir / imprimer ») et écrivez d\'éventuelles consignes. <b>Où l\'ouvrir</b> : sur l\'État de la flotte, l\'icône bleue « 📄 RDV demain » (ou « Au garage ») apparaît sur l\'ambulance 2 jours avant le rendez-vous et pendant l\'intervention ; aussi dans la fiche de l\'ambulance, dans Signalements véhicules (📄) et, pour la gestion, dans la fiche de l\'intervention. « 🖨️ Imprimer / enregistrer en PDF » : choisissez une imprimante, ou « Enregistrer au format PDF » pour l\'envoyer. Si une information manque (heure, adresse…), la fiche l\'indique en rouge : à confirmer avec le responsable de flotte.', vue:'board', guide:'flotte'},
+  {titre:'Fiche travaux (emmener une ambulance au garage)', q:['fiche travaux','emmener l ambulance au garage','ou est le rdv garage','imprimer la fiche travaux','bon d intervention'], mots:'fiche travaux garage rdv rendez vous emmener deposer recuperer imprimer pdf bon intervention prestataire adresse', r:'Chaque intervention a une <b>fiche travaux</b> à remettre au collaborateur qui emmène l\'ambulance : date et heure du dépôt et de la récupération, garage, adresse (avec itinéraire), téléphone, travaux à faire, immatriculation, documents à prendre et matériel à sortir du véhicule (encadré orange « 🎒 À préparer »), cases à cocher avant de partir et cases à remplir au dépôt et à la récupération (nom choisi dans la liste du personnel ou écrit à la main, date, km). Pas de coût ni de facture. <b>Gestion</b> : dans la fiche de l\'intervention, partie « 🎒 Fiche travaux — à prendre », cochez les documents à prendre (permis de circulation, convocation, certificat de conformité RAG, certificat de conformité des freins, autorisation OCS, constat amiable, rapport de police) et ce qu\'il faut sortir du véhicule avant le départ (sacs d\'intervention, scope, aspiration, médicaments), les documents joints à emporter (ceux de l\'intervention et du sinistre lié ; le collaborateur les ouvre avec « 👁️ Voir / imprimer ») et écrivez d\'éventuelles consignes. <b>Où l\'ouvrir</b> : sur l\'État de la flotte, l\'icône bleue « 📄 RDV demain » (ou « Au garage ») apparaît sur l\'ambulance 2 jours avant le rendez-vous et pendant l\'intervention ; aussi dans la fiche de l\'ambulance, dans Signalements véhicules (📄) et, pour la gestion, dans la fiche de l\'intervention. « 🖨️ Imprimer / enregistrer en PDF » : choisissez une imprimante, ou « Enregistrer au format PDF » pour l\'envoyer. Si une information manque (heure, adresse…), la fiche l\'indique en rouge : à confirmer avec le responsable de flotte.', vue:'board', guide:'flotte'},
   {titre:'Les profils d\'accès', q:['quels sont les profils','qui peut faire quoi','droits d acces','difference borne collaborateur gestion'], mots:'profil droit acces role borne collaborateur direction gestion permission', r:'4 profils : <b>Borne</b> (sans code : consultation et validations du quotidien), <b>Collaborateur</b> (sans code : signalements), <b>Direction</b> (code : comme la gestion sauf Réglages), <b>Gestion</b> (code : tout).', guide:'profils'},
   {titre:'Ouvrir l\'application', q:['comment ouvrir l application','ou est le logiciel','icone disparue','raccourci bureau'], mots:'ouvrir lancer demarrer icone raccourci bureau installer', r:'Double-cliquez sur l\'icône « Gestion Flotte Ambulances » du Bureau. Si elle a disparu, double-cliquez sur « Installer le raccourci.vbs » dans le dossier du projet.', guide:'ouvrir'},
   {titre:'Passer en mode collaborateur', q:['comment signaler depuis la borne','mode collaborateur','revenir au mode borne','je ne vois pas l onglet materiel'], mots:'collaborateur borne mode quitter revenir onglet manquant', r:'Touchez « Mode collaborateur » en haut (aucun code). Les onglets Contrôles & matériel et Signalements véhicules apparaissent. « Revenir au mode borne » en fin d\'utilisation.', guide:'ouvrir'},
@@ -17126,7 +17162,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261211-104412';
+const VERSION_LOGICIEL = '20261211-110031';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
