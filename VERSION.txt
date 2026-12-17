@@ -1,3 +1,3 @@
-Préparé le 11.12.2026 14:05
-Dernier enregistrement : 7169474 11.12.2026 12:11 Enregistrement automatique 2026-12-11 12:11 : backups/_journal_sauvegarde.log, backups/app_state_2026-11-19_164649.json, backups/app_state_2026-12-11_120002.json
-Code : 20261211-140521
+Préparé le 17.12.2026 17:09
+Dernier enregistrement : 0acf414 17.12.2026 17:00 Journal : suppression des 2 pannes d'essai (r├®cup├®rables 30 jours)
+Code : 20261217-170954
