@@ -1,3 +1,3 @@
-Préparé le 17.12.2026 17:09
-Dernier enregistrement : 0acf414 17.12.2026 17:00 Journal : suppression des 2 pannes d'essai (r├®cup├®rables 30 jours)
-Code : 20261217-170954
+Préparé le 18.12.2026 18:03
+Dernier enregistrement : 1c66d9e 18.12.2026 18:00 Dossier du responsable informatique refait (soir du 18.12) : nouvelle organisation, saisies sans r├®seau, rapport de la semaine, contr├┤le des fonctions, migration 14
+Code : 20261218-180320

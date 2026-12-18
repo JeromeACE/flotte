@@ -957,6 +957,85 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
 .co-cmp tr.n1 td:first-child{font-weight:700;color:var(--navy);} .co-cmp tr.n2 td{font-size:12px;color:#374151;} .co-cmp tr.n2 td:first-child{padding-left:26px;}
 .co-cmp-outils{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;font-size:12.5px;}
 .co-cmp-outils select,.co-cmp-outils input{width:auto;}
+/* Rapport de la semaine (18.12.2026) : même présentation à l'écran et sur papier (A4 portrait). */
+.rh-apercu{border:1px solid var(--border);border-radius:10px;padding:16px;max-height:65vh;overflow:auto;background:#fff;}
+.rh-doc{font-size:12.5px;color:#111827;}
+.rh-doc h2{margin:0;font-size:20px;color:var(--navy);}
+.rh-doc .rh-sous{color:#4b5563;font-size:12px;margin:2px 0 12px;}
+.rh-doc h4{margin:14px 0 6px;font-size:14px;color:var(--navy);border-bottom:2px solid #e5e7eb;padding-bottom:3px;}
+.rh-chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.rh-chiffres div{border:1px solid #e5e7eb;border-radius:8px;padding:6px 8px;background:#f8fafc;}
+.rh-chiffres b{display:block;font-size:18px;color:var(--navy);}
+.rh-chiffres span{font-size:11px;color:#4b5563;}
+.rh-doc table{width:100%;border-collapse:collapse;font-size:11.5px;}
+.rh-doc th{background:#f1f5f9;text-align:left;padding:3px 5px;border:1px solid #e5e7eb;}
+.rh-doc td{padding:3px 5px;border:1px solid #e5e7eb;vertical-align:top;}
+.rh-doc .rh-vide{color:#6b7280;font-style:italic;}
+.rh-ok{color:#15803d;font-weight:700;} .rh-retard{color:#b91c1c;font-weight:700;} .rh-orange{color:#c2410c;font-weight:700;}
+.rh-pied{margin-top:14px;font-size:10.5px;color:#6b7280;}
+@media (max-width:700px){ .rh-chiffres{grid-template-columns:repeat(2,1fr);} }
+@media print{
+  #printArea.rh-impression{padding:0;}
+  #printArea .rh-doc{font-size:10.5px;}
+  #printArea .rh-doc table{font-size:9.5px;margin-bottom:4px;}
+  #printArea .rh-doc th, #printArea .rh-doc td{border:1px solid #d1d5db;padding:2px 4px;}
+  #printArea .rh-doc th, #printArea .rh-chiffres div{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  #printArea .rh-doc h4{break-after:avoid;}
+  #printArea .rh-doc tr{break-inside:avoid;}
+}
+/* Organisation des onglets (18.12.2026) : en-tête, recherche, « Tout sur une ambulance », À traiter, Je veux… */
+nav.tabs .nav-group.nav-outils, nav.tabs button.mq-masque{display:none!important;}
+.mq-tete{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.mq-btn-acc{background:#dc2626!important;color:#fff!important;font-weight:800;border:2px solid #fff3!important;}
+.mq-btn-acc:hover{background:#b91c1c!important;}
+.mq-recherche{position:relative;}
+.mq-recherche input{width:230px;max-width:46vw;padding:7px 10px;border-radius:8px;border:none;font-size:13.5px;}
+.mq-resultats{position:absolute;right:0;top:38px;width:min(520px,92vw);max-height:70vh;overflow:auto;background:#fff;color:#111827;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:3000;padding:6px 0;}
+.mq-resultats .mq-gr{font-size:11.5px;font-weight:800;color:#6b7280;text-transform:uppercase;padding:8px 14px 2px;}
+.mq-resultats button{all:unset;display:block;cursor:pointer;padding:6px 14px;font-size:13.5px;width:calc(100% - 28px);}
+.mq-resultats button:hover{background:#eff6ff;}
+.mq-resultats small{color:#6b7280;}
+.mq-souscol{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap;}
+.mq-souscol button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;color:#374151;}
+.mq-souscol button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+.mq-atraiter{background:#fff;border:1px solid var(--border);border-left:5px solid #dc2626;border-radius:12px;padding:14px 16px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.mq-atraiter h3{margin:0 0 8px;font-size:16px;}
+.mq-atraiter .mq-ligne{display:flex;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid #f1f5f9;cursor:pointer;font-size:13.5px;}
+.mq-atraiter .mq-ligne:hover{background:#f8fafc;}
+.mq-atraiter .mq-ligne .mq-quoi{flex:1;}
+.mq-atraiter .mq-ligne .mq-go{color:#1d4ed8;font-weight:700;white-space:nowrap;}
+.mq-acces{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;align-items:center;}
+.mq-acces .mq-amb{border:1px solid var(--border);background:#fff;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.mq-acces .mq-amb:hover{border-color:var(--navy);}
+.mq-pastille{width:10px;height:10px;border-radius:50%;display:inline-block;}
+.mq-p-dispo{background:#16a34a;} .mq-p-restriction{background:#f59e0b;} .mq-p-indispo{background:#dc2626;}
+#modalAmb360 .modal{max-width:1050px;width:96vw;overflow-x:hidden;}
+.mq360-table td{word-break:break-word;}
+.mq360-tete{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+.mq360-tete svg{width:150px;height:auto;}
+.mq360-tete h3{margin:0;font-size:22px;}
+.mq360-onglets{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:14px;}
+.mq360-onglets button{all:unset;cursor:pointer;padding:9px 13px;font-weight:700;font-size:13.5px;color:#6b7280;border-bottom:3px solid transparent;}
+.mq360-onglets button.on{color:var(--navy);border-bottom-color:var(--navy);}
+.mq360-onglets .nav-badge{margin-left:4px;}
+.mq360-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px;}
+.mq360-case{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#f8fafc;cursor:pointer;}
+.mq360-case:hover{border-color:var(--navy);}
+.mq360-case b{display:block;font-size:20px;color:var(--navy);}
+.mq360-case span{font-size:12.5px;color:#6b7280;}
+.mq360-table{width:100%;border-collapse:collapse;font-size:13px;}
+.mq360-table th{text-align:left;color:#6b7280;font-size:12px;border-bottom:1px solid var(--border);padding:6px;}
+.mq360-table td{border-bottom:1px solid #f1f5f9;padding:6px;vertical-align:top;}
+.mq360-table tr.clic{cursor:pointer;} .mq360-table tr.clic:hover td{background:#eff6ff;}
+.mq360-vide{color:#6b7280;font-style:italic;padding:10px 0;}
+.mq360-actions{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px;}
+.mq-jeveux{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.mq-jeveux h3{margin:0 0 10px;font-size:17px;display:flex;justify-content:space-between;align-items:center;}
+.mq-jeveux .mq-gros{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;}
+.mq-jeveux .mq-gros button{all:unset;cursor:pointer;border-radius:12px;padding:16px 14px;font-weight:800;font-size:15.5px;line-height:1.25;color:#fff;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.12);}
+.mq-jeveux .mq-gros button small{display:block;font-weight:500;font-size:12.5px;opacity:.92;margin-top:4px;}
+.mq-jeveux .mq-gros button:hover{filter:brightness(1.07);}
+.mq-choix-amb{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
 </style>
 </head>
 <body>
@@ -995,6 +1074,12 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
 <header class="topbar">
   <h1><span class="badge-app">🚑</span> Gestion Flotte Ambulances</h1>
   <div class="top-actions">
+    <div class="mq-tete">
+      <div class="mq-recherche hidden" id="mqRechercheZone"><input type="search" id="mqRecherche" placeholder="🔍 Rechercher : ACE 705, facture, garage, n° de série…" autocomplete="off"><div class="mq-resultats hidden" id="mqResultats"></div></div>
+      <button type="button" class="btn btn-ghost mq-btn-acc" onclick="mqOnglet('accident')" title="Procédure en cas d'accident">⚠️ Accident</button>
+      <button type="button" class="btn btn-ghost" onclick="mqOnglet('aide')">❓ Aide <span id="mqAideBadge" class="nav-badge hidden">0</span></button>
+      <button type="button" class="btn btn-ghost hidden" id="mqReglages" onclick="mqOnglet('reglages')">⚙️ Réglages</button>
+    </div>
     <span class="status-pill" id="syncStatus"><span class="dot off" id="syncDot"></span><span id="syncText">Mode local</span></span>
     <button class="btn btn-ghost" id="btnModeCollab">👤 Mode collaborateur</button>
     <button class="btn btn-ghost hidden" id="btnLockCollab">🔓 Revenir au mode borne</button>
@@ -1011,40 +1096,47 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
   </div>
 </header>
 
-<!-- Onglets regroupés par usage (2026-10-06) : les titres de groupe n'apparaissent qu'en
+<!-- Onglets regroupés par usage (2026-10-06, nouvelle organisation le 18.12.2026) : les titres de groupe n'apparaissent qu'en
      gestion/direction (nav.grouped, voir refreshGestionUI) ; en borne/collaborateur, les
      quelques onglets visibles restent sur une ligne simple. Plus de défilement horizontal. -->
 <!-- Catégories (gestion/direction) : un clic affiche les onglets de la catégorie dans la barre en dessous -->
 <div class="nav-cats" id="navCats" role="tablist" aria-label="Catégories"></div>
 <nav class="tabs">
   <div class="nav-group">
-    <span class="nav-group-label">📅 Au quotidien</span>
+    <span class="nav-group-label">🏠 Accueil</span>
     <button data-view="dashboard" class="active priv-only hidden">📊 Tableau de bord</button>
     <button data-view="board">🚑 État de la flotte</button>
-    <button data-view="suivi" class="borne-hide">📋 Signalements véhicules <span id="svNavBadge" class="nav-badge hidden">0</span></button>
-    <button data-view="sinistres" class="priv-only hidden">🚨 Sinistres <span id="siNavBadge" class="nav-badge hidden">0</span></button>
-    <button data-view="accident">⚠️ Procédure accident</button>
   </div>
   <div class="nav-group">
-    <span class="nav-group-label">🩺 Matériel</span>
-    <button data-view="materiel" class="borne-hide">🩺 Contrôles &amp; matériel <span id="miNavBadge" class="nav-badge hidden">0</span></button>
-    <button data-view="materiel-travaux" class="priv-only hidden">🧰 Pannes &amp; réparations <span id="mtNavBadge" class="nav-badge hidden">0</span></button>
-    <button data-view="materiel-fiches" class="priv-only hidden">🏷️ Parc matériel</button>
-  </div>
-  <div class="nav-group">
-    <span class="nav-group-label">🚑 Véhicules</span>
+    <span class="nav-group-label">🚑 Ambulances</span>
     <button data-view="vehicules" class="priv-only hidden">🚐 Véhicules &amp; échéances</button>
-    <button data-view="carnet" class="priv-only hidden">🧾 Carnet d'entretien</button>
+    <button data-view="carnet" class="priv-only hidden mq-masque">🧾 Carnet d'entretien</button>
     <button data-view="carrosserie">🚗 Carrosserie</button>
     <button data-view="prets" class="priv-only hidden">🔄 Prêts</button>
   </div>
   <div class="nav-group">
-    <span class="nav-group-label">⚙️ Administration</span>
+    <span class="nav-group-label">🔧 Réparations</span>
+    <button data-view="suivi" class="borne-hide">📋 Signalements véhicules <span id="svNavBadge" class="nav-badge hidden">0</span></button>
+    <button data-view="sinistres" class="priv-only hidden">🚨 Sinistres <span id="siNavBadge" class="nav-badge hidden">0</span></button>
+    <button data-view="materiel-travaux" class="priv-only hidden">🧰 Pannes &amp; réparations <span id="mtNavBadge" class="nav-badge hidden">0</span></button>
+    <button data-view="prestataires" class="priv-only hidden">🏢 Prestataires</button>
+  </div>
+  <div class="nav-group">
+    <span class="nav-group-label">🩺 Matériel</span>
+    <button data-view="materiel" class="borne-hide">🩺 Contrôles &amp; matériel <span id="miNavBadge" class="nav-badge hidden">0</span></button>
+    <button data-view="materiel-fiches" class="priv-only hidden">🏷️ Parc matériel</button>
+  </div>
+  <div class="nav-group">
+    <span class="nav-group-label">💰 Finances</span>
     <button data-view="factures" class="priv-only hidden">📄 Factures</button>
     <button data-view="couts" class="priv-only hidden">💰 Coûts &amp; statistiques</button>
-    <button data-view="prestataires" class="priv-only hidden">🏢 Prestataires</button>
-    <button data-view="reglages" class="gest-only hidden">⚙️ Réglages</button>
+  </div>
+  <!-- Accident, Aide, Réglages : ouverts par les boutons de l'en-tête (groupe caché, jamais une catégorie). -->
+  <div class="nav-group nav-outils">
+    <span class="nav-group-label">Outils</span>
+    <button data-view="accident">⚠️ Procédure accident</button>
     <button data-view="aide">❓ Aide <span id="propNavBadge" class="nav-badge hidden">0</span></button>
+    <button data-view="reglages" class="gest-only hidden">⚙️ Réglages</button>
   </div>
 </nav>
 <!-- Alerte permanente (gestion/direction) : signalements et sinistres pas encore pris en compte, visible sur toutes les pages -->
@@ -1056,7 +1148,9 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
 <!-- DASHBOARD -->
 <section class="view active" id="view-dashboard">
   <div class="toolbar" style="justify-content:flex-end;"><button type="button" class="btn btn-outline btn-export hidden" onclick="exporterExcel('tout')" title="Un fichier Excel avec une feuille par partie : véhicules et échéances, travaux, factures, coûts, sinistres, prêts, pannes, matériel, relevés km, prestataires">📥 Tout exporter vers Excel</button>
+    <button type="button" class="btn btn-primary btn-export hidden" onclick="ouvrirRapportHebdo()" title="Résumé d'une semaine pour la direction : disponibilité, tâches faites et en retard, interventions, pannes, sinistres, coûts — à imprimer ou enregistrer en PDF">📰 Rapport de la semaine</button>
     <button type="button" class="btn btn-outline btn-export hidden" onclick="exporterPdf('tout')" title="Un document PDF à imprimer ou à enregistrer, une partie par page : véhicules et échéances, travaux, factures, coûts, sinistres, prêts, pannes, matériel, relevés km, prestataires">📄 Tout exporter en PDF</button></div>
+  <div id="mqATraiter"></div>
   <div class="dash-alerts">
     <div id="dashSignalementAlert" class="alert-card hidden" onclick="document.querySelector('nav.tabs button[data-view=&quot;suivi&quot;]').click();"></div>
     <div id="dashMaterielAlert" class="alert-card hidden" onclick="document.querySelector('nav.tabs button[data-view=&quot;materiel-travaux&quot;]').click();"></div>
@@ -1106,6 +1200,7 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
 
 <!-- VEHICULES -->
 <section class="view" id="view-vehicules">
+  <div class="mq-souscol priv-only"><button type="button" class="on" onclick="mqOnglet('vehicules')">🚐 Fiches &amp; échéances</button><button type="button" class="" onclick="mqOnglet('carnet')">🧾 Carnet d'entretien</button></div>
   <div class="toolbar">
     <input type="text" id="vehSearch" placeholder="Rechercher un véhicule (immat, type...)">
     <button class="btn btn-outline btn-sm" id="btnToggleArchived">Afficher les véhicules archivés</button>
@@ -1119,6 +1214,7 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
 
 <!-- BOARD ETAT DE LA FLOTTE (remplace le tableau blanc physique) -->
 <section class="view" id="view-board">
+  <div id="mqJeVeux"></div>
   <p style="font-size:12.5px;color:#4b5563;margin:0 0 10px;">Vue d'ensemble de chaque véhicule par centrale — pensée pour remplacer le tableau blanc. Le scope et la centrale se modifient directement ici par n'importe qui ; les incidents et manques se signalent en un clic et suivent le même circuit que l'onglet Travaux. L'indisponibilité s'affiche automatiquement dès la date programmée de l'intervention.</p>
   <div class="board-toolbar">
     <button type="button" class="btn btn-outline btn-sm" id="btnBoardFullscreen">⛶ Plein écran</button>
@@ -1494,6 +1590,7 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
 
 <!-- CARNET D'ENTRETIEN -->
 <section class="view" id="view-carnet">
+  <div class="mq-souscol priv-only"><button type="button" class="" onclick="mqOnglet('vehicules')">🚐 Fiches &amp; échéances</button><button type="button" class="on" onclick="mqOnglet('carnet')">🧾 Carnet d'entretien</button></div>
   <p style="font-size:12.5px;color:#4b5563;margin:0 0 10px;">Carnet d'entretien par véhicule : services programmés (vidanges, filtres...), historique des interventions déjà réalisées et suivi hebdomadaire des niveaux. Filtres en haut : ambulance, type d'intervention (ex. « Maintenance, entretien et contrôles officiels » = charges fixes), recherche, période ; cliquez sur les titres de colonnes de l'historique pour trier. Consultable par la direction ; la liste des services n'est modifiable qu'en mode gestion.</p>
   <div class="toolbar">
     <select id="carnetAmb" title="Ambulance"><option value="">Toutes les ambulances</option></select>
@@ -2843,6 +2940,26 @@ th.fc-triable.fc-desc::after{content:' ▼';color:var(--navy);}
   </div>
 </div></div>
 
+<!-- Rapport de la semaine (18.12.2026) -->
+<div class="modal-bg" id="modalRapportHebdo"><div class="modal" style="max-width:980px;width:96vw;">
+  <h3>📰 Rapport de la semaine</h3>
+  <div class="toolbar" style="margin-bottom:10px;">
+    <label style="font-weight:700;">Semaine :</label>
+    <select id="rhSemaine" onchange="dessinerRapportHebdo()"></select>
+    <div class="spacer"></div>
+    <button type="button" class="btn btn-primary" onclick="imprimerRapportHebdo()">🖨️ Imprimer / enregistrer en PDF</button>
+  </div>
+  <div id="rhApercu" class="rh-apercu"></div>
+  <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('modalRapportHebdo')">Fermer</button></div>
+</div></div>
+
+<!-- « Tout sur une ambulance » (organisation du 18.12.2026) -->
+<div class="modal-bg" id="modalAmb360"><div class="modal">
+  <h3 id="mq360Titre" style="display:none">Ambulance</h3>
+  <div id="mq360Contenu"></div>
+  <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('modalAmb360')">Fermer</button></div>
+</div></div>
+
 <script>
 /* ============================================================
     DONNEES INITIALES — vidées le 2026-10-09 : les données (véhicules, travaux, prêts,
@@ -3721,6 +3838,62 @@ function showToast(msg){
   setTimeout(()=>el.remove(), Math.min(15000, Math.max(5000, 2500 + text.length * 60)));
 }
 window.alert = showToast;
+/* ---------- Saisies faites sans réseau (18.12.2026) ----------
+   Avant : une modification qui n'avait pas pu partir (coupure réseau, tablette en sous-sol,
+   session expirée) était perdue si la page était rechargée ou fermée. Désormais, la liste
+   des écritures en attente (mêmes opérations que calculerChangements) est gardée sur ce
+   poste ; au prochain démarrage, avec le même compte et dans les 7 jours, elles sont
+   réappliquées champ par champ sur les données du serveur (mergeItem, comme la fusion
+   entre postes) puis envoyées. Effacée dès que tout est enregistré, et à la déconnexion. */
+const LS_EN_ATTENTE = 'flotte_saisies_en_attente_v1';
+let repriseHorsLigneFaite = false;   // rien n'est écrasé avant d'avoir relu ce qui attendait
+function memoriserEnAttente(){
+  if(!repriseHorsLigneFaite || !serverLoaded || !baseState) return;
+  try{
+    const ops = calculerChangements(baseState, state);
+    if(ops.length) localStorage.setItem(LS_EN_ATTENTE, JSON.stringify({compte: profilEmail || '', quand: new Date().toISOString(), ops}));
+    else localStorage.removeItem(LS_EN_ATTENTE);
+  }catch(e){ /* stockage du navigateur plein ou interdit : la saisie reste en mémoire */ }
+}
+function lireEnAttente(){
+  try{ const p = JSON.parse(localStorage.getItem(LS_EN_ATTENTE) || 'null'); return p && Array.isArray(p.ops) && p.ops.length ? p : null; }catch(e){ return null; }
+}
+// Appelée au démarrage, après la lecture du serveur et les corrections automatiques.
+async function reprendreSaisiesHorsLigne(){
+  const p = lireEnAttente();
+  repriseHorsLigneFaite = true;
+  if(!p) return;
+  const ageJours = (Date.now() - Date.parse(p.quand || 0)) / 86400000;
+  if((p.compte || '') !== (profilEmail || '') || !(ageJours <= 7)){
+    // Autre compte (on n'applique jamais les saisies d'une autre personne) ou trop ancien.
+    try{ localStorage.removeItem(LS_EN_ATTENTE); }catch(e){}
+    return;
+  }
+  let n = 0;
+  p.ops.forEach(op=>{
+    try{
+      if(op.table === 'reglages'){
+        if(op.type === 'suppr'){ if(sameJson(state[op.id], op.base)){ delete state[op.id]; n++; } }
+        else if(!sameJson(state[op.id], op.item)){ state[op.id] = deepClone(op.item); n++; }
+        return;
+      }
+      const actuelle = (state[op.table] || []).find(x=>x && String(x.id) === String(op.id));
+      if(op.type === 'suppr'){
+        // Supprimée seulement si personne ne l'a modifiée entre-temps.
+        if(actuelle && sameJson(actuelle, op.base)){ retirerFiche(state, op.table, op.id); n++; }
+        return;
+      }
+      // Ajout ou modification : on part de la version du serveur et on y remet ce que ce
+      // poste avait changé ; une fiche supprimée ailleurs mais modifiée ici est conservée.
+      const fiche = actuelle ? mergeItem(op.type === 'modif' ? (op.base || {}) : {}, op.item, actuelle) : deepClone(op.item);
+      if(!sameJson(fiche, actuelle)){ assainirFiche(fiche); placerFiche(state, op.table, op.id, fiche); n++; }
+    }catch(e){ console.error('reprise d\'une saisie hors connexion', op, e); }
+  });
+  if(!n){ try{ localStorage.removeItem(LS_EN_ATTENTE); }catch(e){} return; }
+  await pushState('Reprise des saisies faites sans connexion');
+  if(!saveErrorActive) showToast('✅ ' + n + ' modification(s) faite(s) sur ce poste sans connexion ont été retrouvées et enregistrées.');
+  else showToast('⚠️ ' + n + ' modification(s) faite(s) sans connexion sont gardées sur ce poste : elles seront envoyées dès le retour du réseau.');
+}
 function pushState(actionLabel){
   const run = pushChain.then(()=>pushStateNow(actionLabel));
   pushChain = run.catch(()=>{});
@@ -3867,6 +4040,7 @@ async function pushStateNow(actionLabel){
   state.updated_at = new Date().toISOString();
   if((isDirection || isDirectionOp) && directionSigner) logDirectionActivity(actionLabel);
   saveLocal();
+  memoriserEnAttente();
   const silencieux = pushSilencieux; pushSilencieux = false;
   if(config.url && config.key && !serverLoaded){
     console.error('enregistrement bloqué : données du serveur jamais lues');
@@ -3899,6 +4073,7 @@ async function pushStateNow(actionLabel){
     if(ctx.fusions) showToast('🔄 Un autre poste venait de modifier la même fiche : vos modifications ont été ajoutées aux siennes.');
     if(ctx.refus.size && !silencieux) showToast('⛔ Modification non autorisée pour votre profil (' + [...ctx.refus].map(t=>LIBELLES_TABLES[t]||t).join(', ') + ') : elle a été annulée.');
     if(saveErrorActive) setSaveError(false);
+    memoriserEnAttente();   // tout est parti : la liste gardée sur le poste est effacée
   }catch(e){
     console.error('push error', e);
     setSaveError(true);
@@ -4061,18 +4236,19 @@ function updateNavGroups(){
   const grouped = nav.classList.contains('grouped');
   cats.classList.toggle('on', grouped);
   const groupes = navGroupes();
-  if(!grouped){ groupes.forEach(g=>g.classList.remove('current')); cats.innerHTML = ''; return; }
+  if(!grouped){ groupes.forEach(g=>g.classList.remove('current')); cats.innerHTML = ''; majOrganisationNav(false); return; }
   const actif = nav.querySelector('button.active');
   let courant = actif ? groupes.findIndex(g=>g.contains(actif)) : 0;
   if(courant < 0) courant = 0;
   if(actif) navDernierOnglet[courant] = actif.dataset.view;
   groupes.forEach((g, i)=>g.classList.toggle('current', i === courant));
   cats.innerHTML = groupes.map((g, i)=>{
-    if(g.classList.contains('hidden')) return '';
+    if(g.classList.contains('hidden') || g.classList.contains('nav-outils')) return '';
     const libelle = g.querySelector('.nav-group-label').textContent;
     const alertes = [...g.querySelectorAll('.nav-badge')].filter(b=>!b.classList.contains('hidden')).reduce((s, b)=>s + (parseInt(b.textContent, 10) || 0), 0);
     return `<button type="button" role="tab" aria-selected="${i === courant}" class="nav-cat${i === courant ? ' active' : ''}" onclick="ouvrirCategorieNav(${i})">${escapeHtml(libelle)}${alertes ? ` <span class="nav-badge">${alertes}</span>` : ''}</button>`;
   }).join('');
+  majOrganisationNav(true);
 }
 function ouvrirCategorieNav(i){
   const g = navGroupes()[i];
@@ -4081,6 +4257,279 @@ function ouvrirCategorieNav(i){
   const cible = visibles.find(b=>b.dataset.view === navDernierOnglet[i]) || visibles[0];
   if(cible) cible.click();
 }
+/* ===================================================================================
+   ORGANISATION DES ONGLETS (essayée en démonstration le 11.12.2026, reportée dans le
+   logiciel le 18.12.2026, intégrée dans les fonctions d'origine le même jour).
+   Affichage seulement : rien ici n'écrit de données.
+   (1) « 📂 Tout sur <ambulance> » (ouvrirAmb360) ; (2) catégories Accueil / Ambulances /
+   Réparations / Matériel / Finances (barre d'onglets du HTML), Carnet dans « Véhicules &
+   entretien » (.mq-souscol), libellés NAV_LIBELLES en gestion/direction ; (3) Accident, Aide,
+   Réglages dans l'en-tête (.mq-tete, groupe caché .nav-outils) ; (4) recherche générale ;
+   (5) « À traiter » + accès rapide (renderATraiter, appelée par renderDashboard) ;
+   (6) « Je veux… » pour les collaborateurs (dessinerJeVeux, appelée par renderBoard) ;
+   Interventions véhicules dans l'ordre du planning (svGroupe, filteredSuiviBase, renderSuivi).
+   =================================================================================== */
+const escOrg = s => escapeHtml(s == null ? '' : String(s));
+function orgPriv(){ return isGestion || isDirection || isDirectionOp; }
+function mqOnglet(v){ const b = document.querySelector(`nav.tabs button[data-view="${v}"]`); if(b) b.click(); }
+// Libellés des onglets : [collaborateurs / bornes, gestion / direction].
+const NAV_LIBELLES = {vehicules:['🚐 Véhicules & échéances','🚐 Véhicules & entretien'], suivi:['📋 Signalements véhicules','🔧 Interventions véhicules'], 'materiel-travaux':['🧰 Pannes & réparations','🧰 Pannes matériel']};
+// Appelée par updateNavGroups : libellés, boutons de l'en-tête, recherche, sous-onglets.
+function majOrganisationNav(grouped){
+  Object.keys(NAV_LIBELLES).forEach(v=>{ const b = document.querySelector(`nav.tabs button[data-view="${v}"]`); if(b) b.firstChild.textContent = NAV_LIBELLES[v][grouped ? 1 : 0] + ' '; });
+  const reg = document.querySelector('nav.tabs button[data-view="reglages"]');
+  document.getElementById('mqReglages').classList.toggle('hidden', !reg || reg.classList.contains('hidden'));
+  document.getElementById('mqRechercheZone').classList.toggle('hidden', !orgPriv());
+  const pb = document.getElementById('propNavBadge'), mb = document.getElementById('mqAideBadge');
+  mb.textContent = pb.textContent; mb.classList.toggle('hidden', pb.classList.contains('hidden'));
+  document.querySelectorAll('.mq-souscol').forEach(d=>d.classList.toggle('hidden', !orgPriv()));
+}
+
+// ---------- (1) Une page complète par ambulance ----------
+let mq360Nom = null, mq360Onglet = 'resume';
+const statutAmb = nom => { try{ return boardTactileStatusInfo(nom); }catch(e){ return {status:'dispo', reasons:[]}; } };
+const STATUT_TXT = {dispo:['🟢 Disponible','badge-green'], restriction:['🟠 Avec restriction','badge-orange'], indispo:['🔴 Indisponible','badge-red']};
+const statutCle = s => s.status==='indispo' ? 'indispo' : (s.status==='dispo' && !(s.reasons||[]).length ? 'dispo' : 'restriction');
+const il_y_a_un_an = () => { const d = new Date(); d.setFullYear(d.getFullYear()-1); return d.toISOString().slice(0,10); };
+function donnees360(nom){
+  const v = state.vehicules.find(x=>x.nom===nom);
+  const trav = (state.travaux||[]).filter(t=>t.ambulance===nom).sort(trierSuiviPlanning);
+  const sin = (state.sinistres||[]).filter(s=>s.ambulance===nom).sort((a,b)=>String(b.date_evenement||'').localeCompare(String(a.date_evenement||'')));
+  const pann = (state.materiel_incidents||[]).filter(m=>m.ambulance===nom && !m.archive).sort((a,b)=>String(b.date_creation||'').localeCompare(String(a.date_creation||'')));
+  const app = (state.materiel_assets||[]).filter(a=>a.vehicule_actuel===nom && !a.archive).sort((a,b)=>String(a.type).localeCompare(String(b.type),'fr'));
+  const prets = (state.prets||[]).filter(p=>p.ambulance===nom).sort((a,b)=>String(b.date_debut||'').localeCompare(String(a.date_debut||'')));
+  const photos = (state.carrosserie_photos||[]).filter(p=>p.vehicule===nom);
+  const couts = coutLignes().filter(l=>l.ambulance===nom);
+  const echs = (v && v.echeances || []).map(e=>({e, s: echeanceComputeVeh(e.type, e.date_dernier, e.date_prochain, nom)}));
+  return {v, trav, sin, pann, app, prets, photos, couts, echs,
+    travOuverts: trav.filter(t=>t.dossier!=='Clôturé' && t.etat!=='Intervention terminée'),
+    sinOuverts: sin.filter(s=>s.statut!=='Clôturé'),
+    pannOuvertes: pann.filter(m=>m.statut!=='Résolu'),
+    echAlerte: echs.filter(x=>['red','orange'].includes(x.s.level)),
+    impactsNouveaux: photos.reduce((n,p)=>n + (p.points||[]).filter(pt=>pt.statut==='nouveau').length, 0)};
+}
+function ouvrirAmb360(nom, onglet){
+  mq360Nom = nom; mq360Onglet = onglet || 'resume';
+  document.getElementById('mq360Titre').textContent = 'Tout sur ' + nom;
+  dessiner360();
+  if(!document.getElementById('modalAmb360').classList.contains('open')) openModal('modalAmb360');
+}
+function mq360Aller(o){ mq360Onglet = o; dessiner360(); }
+const fermerPuis = js => `closeModal('modalAmb360');${js}`;
+function badgeEch(s){
+  const t = s.convocation ? s.label : s.level==='grey' ? '—' : s.level==='red' ? 'Retard' : s.level==='orange' ? 'Bientôt' : s.level==='blue' ? 'RDV programmé' : 'OK';
+  return `<span class="badge badge-${s.level}">${escOrg(t)}</span>`;
+}
+function dessiner360(){
+  const nom = mq360Nom, D = donnees360(nom), v = D.v;
+  if(!v){ document.getElementById('mq360Contenu').innerHTML = '<div class="mq360-vide">Ambulance introuvable.</div>'; return; }
+  const st = statutAmb(nom), sc = statutCle(st);
+  const dessin = (()=>{ try{ return ambulanceDessinSvg(nom); }catch(e){ return ''; } })();
+  const lieu = (()=>{ try{ return vehiculeLieuTexte(v); }catch(e){ return v.centrale||''; } })();
+  const an = il_y_a_un_an();
+  const cout12 = D.couts.filter(l=>(l.date_facture||l.date_fiche||'')>=an).reduce((s,l)=>s+l.montant,0);
+  const coutTotal = D.couts.reduce((s,l)=>s+l.montant,0);
+  const ong = [
+    ['resume','📋 Résumé', 0], ['echeances','📅 Échéances', D.echAlerte.length], ['interventions','🔧 Interventions', D.travOuverts.length],
+    ['sinistres','🚨 Sinistres', D.sinOuverts.length], ['materiel','🩺 Matériel', D.pannOuvertes.length], ['carrosserie','🚗 Carrosserie', D.impactsNouveaux],
+    ['prets','🔄 Prêts', 0], ['couts','💰 Coûts', 0]];
+  let corps = '';
+  const tableau = (tetes, lignes, vide) => lignes.length ? `<div style="overflow-x:auto;"><table class="mq360-table"><thead><tr>${tetes.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${lignes.join('')}</tbody></table></div>` : `<div class="mq360-vide">${vide}</div>`;
+  if(mq360Onglet==='resume'){
+    const raisons = (st.reasons||[]).map(r=>`<li>${escOrg(r)}</li>`).join('');
+    corps = `<div class="mq360-grille">
+      <div class="mq360-case" onclick="mq360Aller('echeances')"><b>${D.echAlerte.length}</b><span>échéance(s) en retard ou bientôt</span></div>
+      <div class="mq360-case" onclick="mq360Aller('interventions')"><b>${D.travOuverts.length}</b><span>intervention(s) en cours</span></div>
+      <div class="mq360-case" onclick="mq360Aller('sinistres')"><b>${D.sinOuverts.length}</b><span>sinistre(s) ouvert(s)</span></div>
+      <div class="mq360-case" onclick="mq360Aller('materiel')"><b>${D.pannOuvertes.length}</b><span>panne(s) de matériel en cours</span></div>
+      <div class="mq360-case" onclick="mq360Aller('carrosserie')"><b>${D.impactsNouveaux}</b><span>impact(s) de carrosserie à valider</span></div>
+      <div class="mq360-case" onclick="mq360Aller('couts')"><b>${chfCourt(cout12)} CHF</b><span>coûts des 12 derniers mois</span></div>
+    </div>
+    ${raisons ? `<div style="margin-bottom:12px;"><b>Pourquoi ce statut :</b><ul style="margin:4px 0 0 18px;">${raisons}</ul></div>` : ''}
+    <table class="mq360-table" style="max-width:640px;"><tbody>
+      <tr><td><b>Où</b></td><td>${escOrg(lieu)}</td></tr>
+      <tr><td><b>Kilométrage</b></td><td>${v.km!=null ? Number(v.km).toLocaleString('fr-CH')+' km' : '—'}${v.km!=null ? kmReleveTexte(v) : ''}</td></tr>
+      <tr><td><b>Immatriculation</b></td><td>${escOrg(v.immat||'—')} · ${escOrg(v.type||'')}</td></tr>
+      <tr><td><b>Police d'assurance</b></td><td>${escOrg(v.police_assurance||'—')}</td></tr>
+      <tr><td><b>Matériel embarqué</b></td><td>${D.app.length} appareil(s)</td></tr>
+    </tbody></table>`;
+  } else if(mq360Onglet==='echeances'){
+    corps = tableau(['Échéance','Dernier','Prochain','État'], D.echs.map(({e,s})=>`<tr><td>${escOrg(e.type)}</td><td>${fmtDate(e.date_dernier)}</td><td>${fmtDate(s.prochain)}</td><td>${badgeEch(s)}</td></tr>`), 'Aucune échéance.')
+      + `<div class="mq360-actions"><button class="btn btn-outline btn-sm" onclick="${fermerPuis(`editVehicule('${jsq(v.id)}')`)}">✏️ Modifier les échéances</button></div>`;
+  } else if(mq360Onglet==='interventions'){
+    corps = `<div class="mq360-actions"><button class="btn btn-primary btn-sm" onclick="${fermerPuis(`editTravail(null,{ambulance:'${jsq(nom)}'})`)}">+ Nouvelle intervention</button></div>`
+      + tableau(['Début','Type','Travaux','Prestataire','État','Coût'], D.trav.slice(0,60).map(t=>`<tr class="clic" onclick="editTravail('${jsq(t.id)}')"><td>${fmtDate(t.date_debut)}</td><td>${escOrg(typeLib(t.type_intervention||''))}</td><td>${escOrg(t.travaux||'')}</td><td>${escOrg(t.prestataire||'—')}</td><td>${escOrg(t.etat||'')}${t.dossier==='Clôturé'?' · clôturé':''}</td><td>${(()=>{ const c = coutTravail(t); return c ? chf(c) : '—'; })()}</td></tr>`), 'Aucune intervention.');
+  } else if(mq360Onglet==='sinistres'){
+    corps = tableau(['Date','Type / dégâts','Statut','À charge'], D.sin.map(s=>{ let part = '—'; try{ part = chf(sinistreBilan(s).part); }catch(e){} return `<tr class="clic" onclick="editSinistre('${jsq(s.id)}')"><td>${fmtDate(s.date_evenement)}</td><td>${escOrg(s.type||'')} ${escOrg(s.degats||'')}</td><td>${escOrg(s.statut||'')}${s.sinistre_statut==='nouveau'?' · <span class="badge badge-red">Nouveau</span>':''}</td><td>${part}</td></tr>`; }), 'Aucun sinistre.');
+  } else if(mq360Onglet==='materiel'){
+    corps = '<h4 style="margin:4px 0 6px;">Pannes et manques</h4>'
+      + tableau(['Déclaré le','Équipement','Gravité','État'], D.pann.slice(0,40).map(m=>`<tr class="clic" onclick="editMaterielIncident('${jsq(m.id)}')"><td>${fmtDate(m.date_creation)}</td><td>${escOrg(m.equipement_concerne||m.type||'')} ${m.description?'<small>— '+escOrg(String(m.description).slice(0,80))+'</small>':''}</td><td>${escOrg(m.gravite||'')}</td><td>${escOrg(materielStatutLibelle(m.statut))}</td></tr>`), 'Aucune panne.')
+      + '<h4 style="margin:16px 0 6px;">Appareils installés</h4>'
+      + tableau(['Appareil','Type','N°','État'], D.app.map(a=>{ const s = materielAssetStatus(a); return `<tr class="clic" onclick="openMaterielAssetView('${jsq(a.id)}')"><td>${escOrg(a.nom||'')}</td><td>${escOrg(a.type||'')}</td><td>${escOrg(a.numero_serie||'—')}</td><td><span class="badge ${materielAssetStatusBadgeClass(s)}">${escOrg(materielAssetStatusLabel(s))}</span></td></tr>`; }), 'Aucun appareil.');
+  } else if(mq360Onglet==='carrosserie'){
+    const manque = carroVuesManquantes(nom);
+    corps = `<p>${D.photos.length} photo(s) · vues de référence ${CARRO_VUES_REFERENCE.length - manque.length}/${CARRO_VUES_REFERENCE.length} · <b>${D.impactsNouveaux}</b> impact(s) à valider</p>
+      ${manque.length ? `<p>À photographier : ${manque.map(escOrg).join(', ')}</p>` : ''}
+      <div class="mq360-actions"><button class="btn btn-primary btn-sm" onclick="openCarrosserieVehiclePage('${jsq(nom)}')">🚗 Ouvrir les photos et les impacts</button></div>`;
+  } else if(mq360Onglet==='prets'){
+    corps = tableau(['Du','Au','Motif','Pris en charge par','État'], D.prets.map(p=>`<tr class="clic" onclick="editPret('${jsq(p.id)}')"><td>${fmtDate(p.date_debut)}</td><td>${fmtDate(p.date_fin)}</td><td>${escOrg(p.motif||'')}</td><td>${escOrg(p.pris_en_charge_par||'')}</td><td>${escOrg(p.etat||'')}</td></tr>`), 'Aucun prêt.');
+  } else if(mq360Onglet==='couts'){
+    const parCat = {}; D.couts.filter(l=>(l.date_facture||l.date_fiche||'')>=an).forEach(l=>{ parCat[l.cat] = (parCat[l.cat]||0) + l.montant; });
+    corps = `<div class="mq360-grille"><div class="mq360-case"><b>${chf(cout12)} CHF</b><span>12 derniers mois</span></div><div class="mq360-case"><b>${chf(coutTotal)} CHF</b><span>depuis le début</span></div></div>`
+      + tableau(['Catégorie (12 mois)','Montant'], Object.entries(parCat).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<tr><td>${escOrg(coutCat(k).lib)}</td><td>${chf(m)} CHF</td></tr>`), 'Aucun coût sur 12 mois.')
+      + '<h4 style="margin:16px 0 6px;">Dernières dépenses</h4>'
+      + tableau(['Date','Libellé','Prestataire','Montant'], D.couts.slice().sort((a,b)=>String(b.date_facture||b.date_fiche||'').localeCompare(String(a.date_facture||a.date_fiche||''))).slice(0,15).map(l=>`<tr><td>${fmtDate(l.date_facture||l.date_fiche)}</td><td>${escOrg(l.libelle||'')}</td><td>${escOrg(l.prestataire||'')}</td><td>${chf(l.montant)}</td></tr>`), 'Aucune dépense.');
+  }
+  document.getElementById('mq360Contenu').innerHTML = `
+    <div class="mq360-tete">${dessin}<div><h3>${escOrg(nom)}</h3><div style="margin-top:4px;"><span class="badge ${STATUT_TXT[sc][1]}">${STATUT_TXT[sc][0]}</span> <span style="color:#6b7280;font-size:13px;">${escOrg(lieu)}</span></div>
+      <div class="mq360-actions" style="margin:8px 0 0;"><button class="btn btn-outline btn-sm" onclick="${fermerPuis(`ouvrirBeDetail('${jsq(nom)}')`)}">🚑 Fiche État de la flotte</button><button class="btn btn-outline btn-sm" onclick="${fermerPuis(`editVehicule('${jsq(v.id)}')`)}">✏️ Modifier le véhicule</button><button class="btn btn-outline btn-sm" onclick="exportCarnetVehiculePdf('${jsq(v.id)}')">🧾 Carnet en PDF</button></div></div></div>
+    <div class="mq360-onglets">${ong.map(([k,l,n])=>`<button type="button" class="${k===mq360Onglet?'on':''}" onclick="mq360Aller('${k}')">${l}${n?` <span class="nav-badge">${n}</span>`:''}</button>`).join('')}</div>
+    ${corps}`;
+}
+
+
+// ---------- (4) Recherche générale (gestion / direction) ----------
+const norm = s => String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function rechercher(q){
+  const mots = norm(q).split(/\s+/).filter(Boolean);
+  const ok = (...champs) => { const t = norm(champs.join(' ')); return mots.every(m=>t.includes(m)); };
+  const G = [];
+  const add = (titre, items) => { if(items.length) G.push([titre, items.slice(0,8), items.length]); };
+  add('🚑 Ambulances', state.vehicules.filter(v=>ok(v.nom, v.immat, v.chassis, v.centrale)).map(v=>[`ouvrirAmb360('${jsq(v.nom)}')`, v.nom, (v.immat||'') + (v.archive?' · archivée':'')]));
+  add('🔧 Interventions', (state.travaux||[]).filter(t=>ok(t.ambulance, t.travaux, t.prestataire, typeLib(t.type_intervention||''))).sort((a,b)=>String(b.date_debut||'').localeCompare(String(a.date_debut||''))).map(t=>[`editTravail('${jsq(t.id)}')`, (t.ambulance||'') + ' — ' + (t.travaux||''), fmtDate(t.date_debut) + ' · ' + (t.prestataire||'')]));
+  add('🚨 Sinistres', (state.sinistres||[]).filter(s=>ok(s.ambulance, s.n_sinistre, s.type, s.degats, s.conducteur, s.circonstances)).map(s=>[`editSinistre('${jsq(s.id)}')`, (s.ambulance||'') + ' — ' + (s.type||'') + ' ' + (s.degats||''), fmtDate(s.date_evenement) + (s.n_sinistre?' · n° '+s.n_sinistre:'')]));
+  add('📄 Factures', (state.factures||[]).filter(f=>ok(f.numero_facture, f.prestataire, f.vehicule_nom, f.montant)).map(f=>[`editFacture('${jsq(f.id)}')`, (f.prestataire||'') + ' — n° ' + (f.numero_facture||'?'), fmtDate(f.date_facture) + ' · ' + chf(f.montant) + ' CHF · ' + (f.vehicule_nom||'')]));
+  add('🏷️ Appareils', (state.materiel_assets||[]).filter(a=>ok(a.nom, a.type, a.numero_serie, a.vehicule_actuel)).map(a=>[`openMaterielAssetView('${jsq(a.id)}')`, a.nom||a.type, (a.type||'') + (a.numero_serie?' · n° '+a.numero_serie:'') + (a.vehicule_actuel?' · '+a.vehicule_actuel:'')]));
+  add('🧰 Pannes matériel', (state.materiel_incidents||[]).filter(m=>ok(m.ambulance, m.equipement_concerne, m.description)).map(m=>[`editMaterielIncident('${jsq(m.id)}')`, (m.ambulance||'Base') + ' — ' + (m.equipement_concerne||m.type||''), fmtDate(m.date_creation) + ' · ' + materielStatutLibelle(m.statut)]));
+  add('🔄 Prêts', (state.prets||[]).filter(p=>ok(p.ambulance, p.motif, p.pris_en_charge_par)).map(p=>[`editPret('${jsq(p.id)}')`, (p.ambulance||'') + ' — ' + (p.motif||''), fmtDate(p.date_debut)]));
+  add('🏢 Prestataires', (state.prestataires||[]).filter(p=>ok(p.nom, p.specialite, p.adresse, p.contact)).map(p=>[`editPrestataire('${jsq(p.id)}')`, p.nom, p.specialite||'']));
+  return G;
+}
+function installerRechercheGenerale(){
+const inp = document.getElementById('mqRecherche'), res = document.getElementById('mqResultats');
+let minuteur = null;
+inp.addEventListener('input', ()=>{
+  clearTimeout(minuteur);
+  minuteur = setTimeout(()=>{
+    const q = inp.value.trim();
+    if(q.length < 2){ res.classList.add('hidden'); return; }
+    const G = rechercher(q);
+    res.innerHTML = G.length ? G.map(([t, items, n])=>`<div class="mq-gr">${t}${n>items.length?` (${items.length} sur ${n})`:''}</div>` + items.map(([js, l1, l2])=>`<button type="button" data-js="${escOrg(js)}">${escOrg(l1)}<br><small>${escOrg(l2)}</small></button>`).join('')).join('') : '<div style="padding:10px 14px;color:#6b7280;">Aucun résultat.</div>';
+    res.classList.remove('hidden');
+  }, 180);
+});
+res.addEventListener('click', e=>{
+  const b = e.target.closest('button[data-js]'); if(!b) return;
+  res.classList.add('hidden');
+  try{ (new Function(b.dataset.js))(); }catch(err){ console.error(err); }
+});
+document.addEventListener('click', e=>{ if(!e.target.closest('.mq-recherche')) res.classList.add('hidden'); });
+inp.addEventListener('keydown', e=>{ if(e.key==='Escape'){ inp.value=''; res.classList.add('hidden'); } if(e.key==='Enter'){ const b = res.querySelector('button[data-js]'); if(b) b.click(); } });
+
+}
+installerRechercheGenerale();
+
+// ---------- (5) À traiter + accès rapide aux ambulances (tableau de bord) ----------
+function aTraiter(){
+  const L = [];
+  const today = todayISO();
+  (state.sinistres||[]).filter(s=>s.declare_par_collaborateur && s.sinistre_statut==='nouveau' && !isArchivedAmbulance(s.ambulance))
+    .forEach(s=>L.push(['🚨', `Sinistre déclaré — ${s.ambulance} (${s.type||''})`, 'à prendre en compte · ' + fmtDate(s.date_evenement), `editSinistre('${jsq(s.id)}')`]));
+  (state.travaux||[]).filter(t=>t.ticket && t.ticket_statut==='nouveau' && !isArchivedAmbulance(t.ambulance))
+    .forEach(t=>L.push(['🚑', `Signalement véhicule — ${t.ambulance} : ${t.travaux||''}`, 'à prendre en compte · ' + fmtDate(t.date_debut), `editTravail('${jsq(t.id)}')`]));
+  (state.materiel_incidents||[]).filter(m=>m.declare_par_collaborateur && m.statut==='Nouveau' && !m.archive && !isArchivedAmbulance(m.ambulance))
+    .forEach(m=>L.push(['🩺', `Panne matériel — ${m.ambulance||'Base'} : ${m.equipement_concerne||''}`, (m.gravite||'') + ' · ' + fmtDate(m.date_creation), `editMaterielIncident('${jsq(m.id)}')`]));
+  (state.materiel_incidents||[]).filter(m=>!m.archive && materielRetourDepasse(m))
+    .forEach(m=>L.push(['⏰', `Retour de réparation dépassé — ${m.equipement_concerne||''}`, 'prévu le ' + fmtDate(m.date_retour_prevue), `editMaterielIncident('${jsq(m.id)}')`]));
+  (state.vehicules||[]).filter(v=>!v.archive).forEach(v=>{
+    (v.echeances||[]).forEach(e=>{ const s = echeanceComputeVeh(e.type, e.date_dernier, e.date_prochain, v.nom); if(s.level==='red') L.push(['📅', `${v.nom} — ${e.type}`, s.convocation ? s.label : 'en retard depuis le ' + fmtDate(s.prochain), `ouvrirAmb360('${jsq(v.nom)}','echeances')`]); });
+    const sv = (v.equipement||[]).find(x=>x.type==='Suivi hebdomadaire');
+    if(sv && (sv.liquides_a_ajouter||[]).length) L.push(['💧', `${v.nom} — liquide à ajouter`, sv.liquides_a_ajouter.map(x=>x.liquide).join(', '), `ouvrirBeDetail('${jsq(v.nom)}')`]);
+    const j = kmAgeJours(v);
+    if(!v.km_date || j > KM_ANCIEN_JOURS) L.push(['📏', `${v.nom} — ` + (v.km_date ? `pas de relevé km depuis ${j} jours` : 'aucun relevé km'), v.km_date ? 'dernier : ' + fmtDate(v.km_date) : '', `ouvrirAmb360('${jsq(v.nom)}')`]);
+  });
+  return L;
+}
+function renderATraiter(){
+  const zoneAT = document.getElementById('mqATraiter');
+  if(!zoneAT) return;
+  if(!orgPriv()){ zoneAT.innerHTML = ''; return; }
+  const L = aTraiter();
+  const ambs = state.vehicules.filter(v=>!v.archive).sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr',{numeric:true}));
+  zoneAT.innerHTML = `<div class="mq-acces"><b style="margin-right:4px;">📂 Tout sur :</b>${ambs.map(v=>`<button type="button" class="mq-amb" onclick="ouvrirAmb360('${jsq(v.nom)}')"><span class="mq-pastille mq-p-${statutCle(statutAmb(v.nom))}"></span>${escOrg(v.nom)}</button>`).join('')}</div>
+    <div class="mq-atraiter"><h3>✅ À traiter ${L.length ? `<span class="nav-badge">${L.length}</span>` : ''}</h3>
+    ${L.length ? L.map(([ic, quoi, detail, js])=>`<div class="mq-ligne" data-js="${escOrg(js)}"><span>${ic}</span><span class="mq-quoi"><b>${escOrg(quoi)}</b><br><small style="color:#6b7280;">${escOrg(detail)}</small></span><span class="mq-go">Ouvrir →</span></div>`).join('') : '<div style="color:#16a34a;font-weight:700;">Rien à traiter pour le moment 👍</div>'}
+    <div style="font-size:12px;color:#6b7280;margin-top:8px;">Chaque ligne disparaît d'elle-même quand elle est traitée (prise en compte, échéance faite, relevé saisi…).</div></div>`;
+}
+document.getElementById('mqATraiter').addEventListener('click', e=>{
+  const l = e.target.closest('.mq-ligne[data-js]'); if(!l) return;
+  try{ (new Function(l.dataset.js))(); }catch(err){ console.error(err); }
+});
+
+// ---------- (6) Accueil « Je veux… » pour les collaborateurs ----------
+let jvChoix = null;
+function mqJeVeux(action){
+  const tab = (typeof maTabletteVehicule==='function') ? maTabletteVehicule() : null;
+  if(action==='accident'){ mqOnglet('accident'); return; }
+  if(action==='idee'){ mqOnglet('aide'); return; }
+  if(action==='vehicule'){ openTicketModal(tab ? tab.nom : undefined); return; }
+  if(action==='materiel'){ openDeclarationMaterielModal(tab ? tab.nom : undefined); return; }
+  if(action==='carrosserie'){ openDeclarationImpactModal(tab ? tab.nom : undefined); return; }
+  if(action==='controle'){ if(tab){ ouvrirBeDetail(tab.nom); return; } jvChoix = jvChoix ? null : 'controle'; dessinerJeVeux(); return; }
+}
+function mqJeVeuxMasquer(){ localStorage.setItem('flotte_jeveux', localStorage.getItem('flotte_jeveux')==='0' ? '1' : '0'); dessinerJeVeux(); }
+function dessinerJeVeux(){
+  const jv = document.getElementById('mqJeVeux');
+  if(!jv) return;
+  const visible = isCollaborateur && !orgPriv();
+  if(!visible){ jv.innerHTML = ''; return; }
+  if(localStorage.getItem('flotte_jeveux')==='0'){ jv.innerHTML = `<div style="text-align:right;margin-bottom:8px;"><button type="button" class="btn btn-outline btn-sm" onclick="mqJeVeuxMasquer()">👋 Afficher « Je veux… »</button></div>`; return; }
+  const ambs = state.vehicules.filter(v=>!v.archive).sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr',{numeric:true}));
+  const B = (a, bg, titre, sous) => `<button type="button" style="background:${bg};" onclick="mqJeVeux('${a}')">${titre}<small>${sous}</small></button>`;
+  jv.innerHTML = `<div class="mq-jeveux"><h3>👋 Je veux… <button type="button" class="btn btn-outline btn-sm" onclick="mqJeVeuxMasquer()">Masquer</button></h3>
+    <div class="mq-gros">
+      ${B('vehicule','#1d4ed8','🚑 Signaler une panne du véhicule','moteur, freins, voyant, accessoire…')}
+      ${B('materiel','#7c3aed','🩺 Signaler une panne ou un manque de matériel','scope, radio, brancard, médicament…')}
+      ${B('carrosserie','#0f766e','🚗 Signaler un dégât de carrosserie','rayure, enfoncement, avec photo')}
+      ${B('accident','#dc2626','⚠️ Accident de circulation','procédure pas à pas + constat')}
+      ${B('controle','#15803d','✅ Faire un contrôle','suivi hebdo, désinfection, lavage, péremptions')}
+      ${B('idee','#64748b','💡 Proposer une amélioration','une idée pour le logiciel')}
+    </div>
+    ${jvChoix==='controle' ? `<div class="mq-choix-amb"><b style="align-self:center;">Quelle ambulance ?</b>${ambs.map(v=>`<button type="button" class="btn btn-outline" onclick="ouvrirBeDetail('${jsq(v.nom)}')">${escOrg(v.nom)}</button>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+// ---------- Interventions véhicules : ordre du planning (11.12.2026) ----------
+const SV_GROUPES = ['🆕 Signalements à prendre en compte', '📅 Prochaines interventions (rendez-vous pris)', '⏳ Sans rendez-vous (à surveiller, RDV à prendre, devis, pièces)', '✅ Terminées'];
+function svGroupe(t){
+  if(t.ticket && t.ticket_statut==='nouveau') return 0;
+  if(t.etat==='Intervention terminée' || t.dossier==='Clôturé') return 3;
+  if(t.etat==='RDV programmé' || t.etat==='Intervention en cours') return 1;
+  return 2;
+}
+const svCle = t => (t.date_debut||'9999-99-99') + ' ' + (t.heure_debut||'99:99');
+function trierSuiviPlanning(a, b){
+  const ga = svGroupe(a), gb = svGroupe(b);
+  if(ga !== gb) return ga - gb;
+  if(ga === 3 || ga === 0) return svCle(b).localeCompare(svCle(a));
+  return svCle(a).localeCompare(svCle(b));
+}
+// Titres des groupes dans la liste (masqués quand un tri par colonne est choisi).
+function ajouterTitresSuivi(items){
+  if(FILTRES_COMMUNS.sv && FILTRES_COMMUNS.sv.tri) return;
+  const rows = [...document.querySelectorAll('#svBody > tr')];
+  if(rows.length !== items.length) return;
+  const nCol = document.querySelectorAll('#svTable thead th').length;
+  let prec = -1;
+  rows.forEach((r, i)=>{
+    const g = svGroupe(items[i]);
+    if(g !== prec){
+      r.insertAdjacentHTML('beforebegin', `<tr class="mq-sv-titre"><td colspan="${nCol}" style="background:#f1f5f9;font-weight:800;color:#334155;padding:8px 10px;">${SV_GROUPES[g]}</td></tr>`);
+      prec = g;
+    }
+  });
+}
+
 // setTimeout : laisser d'abord le gestionnaire principal (plus bas) changer l'onglet actif.
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click', ()=>setTimeout(updateNavGroups, 0)));
 // Pas de code pour le mode collaborateur (comme aujourd'hui) : juste un clic pour
@@ -4415,6 +4864,7 @@ document.getElementById('formConnexion').addEventListener('submit', async e=>{
 });
 document.getElementById('btnCnxAnnuler').onclick = () => document.getElementById('ecranConnexion').classList.add('hidden');
 async function seDeconnecter(){
+  try{ localStorage.removeItem(LS_EN_ATTENTE); }catch(e){}
   try{ await creerClientSupabase().auth.signOut(); }catch(e){}
   try{ localStorage.removeItem(LS_BORNE_LOCK); }catch(e){}
   try{ localStorage.removeItem(LS_STATE); }catch(e){}
@@ -4430,7 +4880,15 @@ function purgerDonneesLocales(){
   try{ renderAll(); }catch(e){}
 }
 document.getElementById('btnSeConnecter').onclick = () => afficherEcranConnexion('', true);
-document.getElementById('btnDeconnexion').onclick = () => { if(confirm('Se déconnecter de ce poste ?')) seDeconnecter(); };
+document.getElementById('btnDeconnexion').onclick = () => {
+  const attente = saveErrorActive || hasLocalChanges();
+  if(confirm(attente ? '⚠️ Des modifications ne sont pas encore enregistrées sur le serveur (pas de réseau ?). Si vous vous déconnectez maintenant, elles seront perdues.\n\nSe déconnecter quand même ?' : 'Se déconnecter de ce poste ?')) seDeconnecter();
+};
+// Fermeture de la page avec des modifications pas encore envoyées : le navigateur demande
+// confirmation (elles restent de toute façon gardées sur le poste, voir LS_EN_ATTENTE).
+window.addEventListener('beforeunload', e=>{
+  if(serverLoaded && (saveErrorActive || pushInFlight || hasLocalChanges())){ e.preventDefault(); e.returnValue = ''; }
+});
 // En-tête selon le compte connecté (appelée par refreshGestionUI).
 function appliquerEnteteComptes(){
   document.getElementById('btnDeconnexion').classList.toggle('hidden', !modeComptes || profilRole === 'borne');
@@ -5144,6 +5602,133 @@ function exporterPdf(cle){
   const nom = cle === 'tout' ? `Flotte ambulances ${todayISO()}` : `Flotte ${sections[0].feuille.nom} ${todayISO()}`;
   try{ imprimerPdf(sections, nom); }
   catch(e){ console.error('export pdf', e); showToast('⚠️ Export PDF impossible : ' + (e.message||e)); }
+}
+/* ---------- Rapport de la semaine (18.12.2026, proposition E de l'audit) ----------
+   Un clic sur le tableau de bord (gestion, direction, direction op.) : résumé d'une semaine
+   (lundi → dimanche) à imprimer ou enregistrer en PDF pour la direction. Lecture seule :
+   disponibilité actuelle, tâches (dernière fois faite, faite cette semaine ou en retard),
+   signalements et interventions, pannes de matériel, sinistres, coûts (même calcul que
+   « Coûts & statistiques », date de la facture). Rien n'est enregistré. */
+function rhLundi(iso){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return toISODate(d); }
+function rhPlus(iso, n){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return toISODate(d); }
+function ouvrirRapportHebdo(){
+  if(!(isGestion || isDirection || isDirectionOp)){ showToast('Rapport réservé à la gestion et à la direction.'); return; }
+  const sel = document.getElementById('rhSemaine');
+  const lundi = rhLundi(todayISO());
+  sel.innerHTML = Array.from({length: 12}, (_, i)=>{
+    const l = rhPlus(lundi, -7 * i);
+    return `<option value="${l}">${i === 0 ? 'Cette semaine' : i === 1 ? 'Semaine dernière' : 'Il y a ' + i + ' semaines'} — du ${fmtDate(l)} au ${fmtDate(rhPlus(l, 6))}</option>`;
+  }).join('');
+  // Le lundi (et le dimanche), on veut d'habitude le bilan de la semaine qui vient de finir.
+  sel.value = new Date().getDay() === 1 ? rhPlus(lundi, -7) : lundi;
+  dessinerRapportHebdo();
+  openModal('modalRapportHebdo');
+}
+function rapportHebdoHtml(lundi){
+  const dimanche = rhPlus(lundi, 6), today = todayISO();
+  const dansSem = d => !!d && String(d).slice(0,10) >= lundi && String(d).slice(0,10) <= dimanche;
+  const e = s => escapeHtml(s == null ? '' : String(s));
+  const vehs = (state.vehicules||[]).filter(v=>!v.archive).sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr',{numeric:true}));
+  const table = (tetes, lignes, vide) => lignes.length ? `<table><thead><tr>${tetes.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${lignes.join('')}</tbody></table>` : `<div class="rh-vide">${vide}</div>`;
+  // Disponibilité (état actuel).
+  const statuts = vehs.map(v=>{ const st = boardTactileStatusInfo(v.nom); return {v, st, cle: statutCle(st)}; });
+  const nb = k => statuts.filter(x=>x.cle===k).length;
+  // Tâches de l'équipe.
+  const TACHES = [['Péremptions','Péremptions']].concat(TACHES_RAPPEL.map(t=>[t[0], t[2]]));
+  let faites = 0, enRetard = 0;
+  const lignesTaches = vehs.map(v=>`<tr><td><b>${e(v.nom)}</b></td>${TACHES.map(([type])=>{
+    const q = (v.equipement||[]).find(x=>x.type===type);
+    if(!q) return '<td class="rh-vide">—</td>';
+    const st = echeanceCompute(type, q.date_dernier, q.date_prochain);
+    const fait = dansSem(q.date_dernier);
+    if(fait) faites++;
+    const retard = st.level==='red' || (st.level==='grey' && !q.date_dernier);
+    if(retard) enRetard++;
+    const etat = retard ? `<span class="rh-retard">${q.date_dernier ? 'en retard' : 'jamais fait'}</span>` : fait ? '<span class="rh-ok">✔ faite cette semaine</span>' : st.level==='orange' ? '<span class="rh-orange">bientôt</span>' : 'en ordre';
+    return `<td>${q.date_dernier ? fmtDate(q.date_dernier) : '—'}<br><small>${etat}</small></td>`;
+  }).join('')}</tr>`);
+  // Interventions.
+  const T = state.travaux || [];
+  const signalees = T.filter(t=>t.ticket && dansSem(t.date_debut) && !isArchivedAmbulance(t.ambulance));
+  const terminees = T.filter(t=>(t.etat==='Intervention terminée' || t.dossier==='Clôturé') && dansSem(t.date_fin || t.date_debut) && !isArchivedAmbulance(t.ambulance));
+  const semSuivDeb = rhPlus(lundi, 7), semSuivFin = rhPlus(lundi, 13);
+  const aVenir = T.filter(t=>t.dossier!=='Clôturé' && t.etat!=='Intervention terminée' && t.date_debut && t.date_debut > dimanche && t.date_debut <= semSuivFin && !isArchivedAmbulance(t.ambulance)).sort((a,b)=>String(a.date_debut).localeCompare(String(b.date_debut)));
+  const ouvertes = T.filter(t=>t.dossier!=='Clôturé' && t.etat!=='Intervention terminée' && !isArchivedAmbulance(t.ambulance));
+  const ligneT = t => `<tr><td>${fmtDate(t.date_debut)}${t.heure_debut ? ' ' + e(t.heure_debut) : ''}</td><td>${e(t.ambulance)}</td><td>${e(t.travaux)}</td><td>${e(t.prestataire || '—')}</td><td>${e(t.etat)}</td></tr>`;
+  // Matériel.
+  const M = (state.materiel_incidents||[]).filter(m=>!m.archive);
+  const pDecl = M.filter(m=>dansSem(m.date_creation));
+  const pTerm = M.filter(m=>m.statut==='Résolu' && dansSem(m.date_resolution));
+  const pOuv = M.filter(m=>m.statut!=='Résolu');
+  const ligneM = m => `<tr><td>${fmtDate(m.date_creation)}</td><td>${e(m.ambulance || 'Réserve / base')}</td><td>${e(m.equipement_concerne || m.type || '')}${m.description ? '<br><small>' + e(String(m.description).slice(0,120)) + '</small>' : ''}</td><td>${e(materielGraviteTexte(m))}</td><td>${e(materielStatutLibelle(m.statut))}${m.statut==='Résolu' && m.date_resolution ? ' le ' + fmtDate(m.date_resolution) : ''}</td></tr>`;
+  // Sinistres.
+  const S = (state.sinistres||[]).filter(x=>dansSem(x.date_evenement));
+  // Coûts (date de la facture, comme « Coûts & statistiques »).
+  const C = coutLignes().filter(l=>dansSem(l.date_facture || l.date_fiche));
+  const totalC = C.reduce((a,l)=>a + l.montant, 0);
+  const parCat = {}; C.forEach(l=>{ parCat[l.cat] = (parCat[l.cat]||0) + l.montant; });
+  // Relevés km.
+  const kmVieux = vehs.filter(v=>{ const j = kmAgeJours(v); return !v.km_date || j > KM_ANCIEN_JOURS; });
+  const qui = profilNom ? ' par ' + e(profilNom) : '';
+  return `<div class="rh-doc">
+    <h2>📰 Flotte ambulances — rapport de la semaine</h2>
+    <div class="rh-sous">Du lundi ${fmtDate(lundi)} au dimanche ${fmtDate(dimanche)} · établi le ${fmtDate(today)} à ${new Date().toTimeString().slice(0,5)}${qui}</div>
+    <div class="rh-chiffres">
+      <div><b>${nb('dispo')} / ${vehs.length}</b><span>ambulances disponibles aujourd'hui</span></div>
+      <div><b>${nb('restriction')} · ${nb('indispo')}</b><span>avec restriction · indisponibles</span></div>
+      <div><b>${faites}</b><span>tâches faites dans la semaine</span></div>
+      <div><b class="${enRetard ? 'rh-retard' : ''}">${enRetard}</b><span>tâches en retard aujourd'hui</span></div>
+      <div><b>${signalees.length}</b><span>signalement(s) véhicule de la semaine</span></div>
+      <div><b>${terminees.length}</b><span>intervention(s) terminée(s)</span></div>
+      <div><b>${pDecl.length} · ${pTerm.length}</b><span>pannes de matériel signalées · terminées</span></div>
+      <div><b>${chf(totalC)} CHF</b><span>coûts de la semaine</span></div>
+    </div>
+    <h4>🚦 Disponibilité des ambulances (aujourd'hui)</h4>
+    ${table(['Ambulance','État','Où','Raison'], statuts.map(({v, st, cle})=>`<tr><td><b>${e(v.nom)}</b></td><td>${cle==='dispo' ? '<span class="rh-ok">🟢 Disponible</span>' : cle==='indispo' ? '<span class="rh-retard">🔴 Indisponible</span>' : '<span class="rh-orange">🟠 Avec restriction</span>'}</td><td>${e((()=>{ try{ return vehiculeLieuTexte(v); }catch(x){ return v.centrale || ''; } })())}</td><td>${(st.reasons||[]).map(e).join('<br>') || '—'}</td></tr>`), 'Aucune ambulance.')}
+    <h4>✅ Tâches de l'équipe (dernière fois faite)</h4>
+    ${table(['Ambulance'].concat(TACHES.map(t=>t[1])), lignesTaches, 'Aucune ambulance.')}
+    <h4>🔧 Signalements véhicule de la semaine</h4>
+    ${table(['Date','Ambulance','Problème','Prestataire','État'], signalees.map(ligneT), 'Aucun signalement cette semaine.')}
+    <h4>✔️ Interventions terminées dans la semaine</h4>
+    ${table(['Date','Ambulance','Travaux','Prestataire','État'], terminees.map(ligneT), 'Aucune intervention terminée cette semaine.')}
+    <h4>📅 Rendez-vous de la semaine suivante (${fmtDate(semSuivDeb)} → ${fmtDate(semSuivFin)})</h4>
+    ${table(['Date','Ambulance','Travaux','Prestataire','État'], aVenir.map(ligneT), 'Aucun rendez-vous programmé.')}
+    <div style="margin-top:4px;font-size:11px;color:#4b5563;">Dossiers d'intervention encore ouverts au total : <b>${ouvertes.length}</b>.</div>
+    <h4>🩺 Matériel médical</h4>
+    ${table(['Signalée le','Ambulance','Appareil / manque','Gravité','État'], pDecl.concat(pTerm.filter(m=>!pDecl.includes(m))).map(ligneM), 'Aucune panne signalée ou terminée cette semaine.')}
+    <div style="margin-top:4px;font-size:11px;color:#4b5563;">Pannes et réparations en cours au total : <b>${pOuv.length}</b>${pOuv.length ? ' (' + pOuv.map(m=>e((m.equipement_concerne || m.type || '') + ' — ' + (m.ambulance || 'réserve'))).join(' ; ') + ')' : ''}.</div>
+    <h4>🚨 Sinistres de la semaine</h4>
+    ${table(['Date','Ambulance','Type / dégâts','Statut'], S.map(x=>`<tr><td>${fmtDate(x.date_evenement)}</td><td>${e(x.ambulance)}</td><td>${e(x.type || '')} ${e(x.degats || '')}</td><td>${e(x.statut || '')}</td></tr>`), 'Aucun sinistre cette semaine.')}
+    <h4>💰 Coûts de la semaine (date de la facture)</h4>
+    ${C.length ? table(['Catégorie','Montant CHF'], Object.entries(parCat).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<tr><td>${e(coutCat(k).lib)}</td><td style="text-align:right;">${chf(m)}</td></tr>`).concat([`<tr><td><b>Total</b></td><td style="text-align:right;"><b>${chf(totalC)}</b></td></tr>`]), '') + table(['Date','Ambulance','Libellé','Prestataire','Montant CHF'], C.slice().sort((a,b)=>String(a.date_facture||a.date_fiche||'').localeCompare(String(b.date_facture||b.date_fiche||''))).map(l=>`<tr><td>${fmtDate(l.date_facture || l.date_fiche)}</td><td>${e(l.ambulance || 'Générale')}</td><td>${e(l.libelle || '')}</td><td>${e(l.prestataire || '')}</td><td style="text-align:right;">${chf(l.montant)}</td></tr>`), '') : '<div class="rh-vide">Aucune dépense datée de cette semaine.</div>'}
+    ${kmVieux.length ? `<h4>📏 Kilométrage</h4><div>Pas de relevé km depuis plus de ${KM_ANCIEN_JOURS} jours : ${kmVieux.map(v=>e(v.nom)).join(', ')}.</div>` : ''}
+    <div class="rh-pied">Disponibilité et tâches en retard : situation au moment où le rapport est établi. Les autres parties portent sur la semaine choisie. Source : logiciel de gestion de flotte.</div>
+  </div>`;
+}
+function dessinerRapportHebdo(){
+  const l = document.getElementById('rhSemaine').value;
+  try{ document.getElementById('rhApercu').innerHTML = rapportHebdoHtml(l); }
+  catch(err){ console.error('rapport hebdo', err); document.getElementById('rhApercu').innerHTML = '<div class="rh-vide">Rapport impossible à établir : ' + escapeHtml(err.message || String(err)) + '</div>'; }
+}
+function imprimerRapportHebdo(){
+  if(pdfNettoyageEnAttente) pdfNettoyageEnAttente();
+  const lundi = document.getElementById('rhSemaine').value;
+  const zone = document.getElementById('printArea');
+  zone.classList.remove('ft-impression', 'pdf-liste');
+  zone.style.zoom = ''; zone.style.width = '';
+  zone.classList.add('rh-impression');
+  zone.innerHTML = rapportHebdoHtml(lundi);
+  const st = document.createElement('style');
+  st.id = 'pdfPageStyle'; st.textContent = '@page{size:A4 portrait;margin:10mm;}';
+  document.head.appendChild(st);
+  const titreAvant = document.title;
+  document.title = 'Rapport flotte semaine du ' + fmtDate(lundi);
+  let fini = false;
+  const nettoyer = ()=>{ if(fini) return; fini = true; pdfNettoyageEnAttente = null; st.remove(); zone.classList.remove('rh-impression'); document.title = titreAvant; window.removeEventListener('afterprint', nettoyer); };
+  pdfNettoyageEnAttente = nettoyer;
+  window.addEventListener('afterprint', nettoyer);
+  try{ window.print(); }
+  finally{ setTimeout(nettoyer, 1500); }
 }
 function majBoutonsExport(){
   const ok = isGestion || isDirection || isDirectionOp;
@@ -6793,6 +7378,7 @@ function renderDashboard(){
       <div class="co-amb-val">${chf(total)} CHF</div>
     </div>`).join('') + `<div class="co-legende">${COUT_CATS.filter(c=>coutsAn.some(l=>l.cat===c.k)).map(c=>`<span><span class="dot" style="background:${c.color};"></span>${escapeHtml(c.lib)}</span>`).join('')}</div>`
     : '<div class="empty">Aucun coût sur les 12 derniers mois.</div>';
+  renderATraiter();
 }
 
 let showArchivedVeh = false;
@@ -6806,7 +7392,7 @@ function renderVehicules(){
   list.sort((a,b)=> (!!a.archive - !!b.archive) || (a.nom||'').localeCompare(b.nom||''));
   document.getElementById('vehGrid').innerHTML = list.map(v=>`
     <div class="veh-card" ${v.archive?'style="opacity:.6;"':''}>
-      <h3>${escapeHtml(v.nom)} ${v.archive?'<span class="badge badge-grey">Archivé</span>':''} <button class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="editVehicule('${jsq(v.id)}')">✏️</button></h3>
+      <h3>${escapeHtml(v.nom)} ${v.archive?'<span class="badge badge-grey">Archivé</span>':''} <button class="icon-btn gest-only ${(isGestion||isDirection||isDirectionOp)?'':'hidden'}" onclick="editVehicule('${jsq(v.id)}')">✏️</button>${orgPriv() ? ` <button type="button" class="btn btn-primary btn-sm mq-360" onclick="ouvrirAmb360('${jsq(v.nom)}')">📂 Tout sur cette ambulance</button>` : ''}</h3>
       <div class="meta">
         <div><b>Type :</b> ${escapeHtml(v.type||'—')}</div>
         <div><b>Genre :</b> ${escapeHtml(v.genre||'—')}</div>
@@ -7980,7 +8566,7 @@ function pgNomCorrespond(nomPlanning, nomCompte){
   if(!a || !b) return false;
   if(a === b) return true;
   const ta = a.split(' '), tb = b.split(' ');
-  // « P. Guye-Bergeret » : initiale du prénom + nom
+  // « P. Dupont-Martin » : initiale du prénom + nom
   if(ta[0].length === 1) return tb.length >= 2 && tb[0][0] === ta[0] && tb.slice(1).join(' ') === ta.slice(1).join(' ');
   // « Nom Prénom » au lieu de « Prénom Nom »
   return ta.length === tb.length && [...ta].sort().join(' ') === [...tb].sort().join(' ');
@@ -8562,7 +9148,7 @@ function renderBeDetail(){
   const v = state.vehicules.find(x=>x.nom===beDetailVeh && !x.archive);
   if(!v){ fermerBeDetail(); return; }
   const corps = document.getElementById('beDetailCorps');
-  corps.innerHTML = boardCentraleCard(v);
+  corps.innerHTML = (orgPriv() ? `<div style="text-align:right;margin:4px 8px;"><button type="button" class="btn btn-primary btn-sm mq-360" onclick="ouvrirAmb360('${jsq(v.nom)}')">📂 Tout sur ${escapeHtml(v.nom)}</button></div>` : '') + boardCentraleCard(v);
   wireBoardCards(corps);
 }
 function ouvrirBeDetail(vehNom){
@@ -8594,6 +9180,7 @@ function saisieFicheEnCours(){ return Date.now() - saisieFicheAt < 120000; }
 document.addEventListener('click', e=>{ if(e.target && e.target.closest && e.target.closest('.board-card button')) saisieFicheAt = 0; }, true);
 function renderBoard(){
   renderBoardMessages();
+  dessinerJeVeux();
   if(saisieFicheEnCours() && !document.getElementById('boardColumns').classList.contains('hidden') && document.querySelector('#boardColumns .board-card')) return;
   document.getElementById('boardColumns').innerHTML = boardVehicleGroups().map(g=>`
     <div class="board-col">
@@ -12981,14 +13568,7 @@ function filteredSuiviBase(){
     if(type && (t.type_intervention || classifyTypeIntervention(t.travaux, t.prestataire))!==type) return false;
     if(q && !JSON.stringify(t).toLowerCase().includes(q)) return false;
     return true;
-  }).sort((a,b)=>{
-    // Les signalements pas encore pris en compte remontent toujours en tête,
-    // pour rester "visibles de suite" comme demandé, quel que soit le tri par date.
-    const aNew = a.ticket && a.ticket_statut==='nouveau' ? 1 : 0;
-    const bNew = b.ticket && b.ticket_statut==='nouveau' ? 1 : 0;
-    if(aNew !== bNew) return bNew - aNew;
-    return (b.date_debut||'').localeCompare(a.date_debut||'');
-  });
+  }).sort(trierSuiviPlanning); // ordre du planning : signalements, avec RDV, sans RDV, terminées
 }
 function countNewSignalements(){
   return state.travaux.filter(t => t.ticket && t.ticket_statut==='nouveau' && !isArchivedAmbulance(t.ambulance)).length;
@@ -13109,6 +13689,7 @@ function renderSuivi(){
     <button ${trPage<=1?'disabled':''} onclick="trPage--;renderSuivi();">← Précédent</button>
     <span>Page ${trPage} / ${totalPages} (${all.length} dossiers)</span>
     <button ${trPage>=totalPages?'disabled':''} onclick="trPage++;renderSuivi();">Suivant →</button>`;
+  ajouterTitresSuivi(pageItems);
 }
 ['svFilterAmb','svFilterEtat','svFilterPrio','svFilterType','svSearch'].forEach(id=>{
   document.getElementById(id).addEventListener('input', ()=>{trPage=1; renderSuivi();});
@@ -17313,6 +17894,8 @@ async function init(){
   const correctionsReservees = modeComptes && (profilRole === 'collaborateur' || profilRole === 'borne');
   if(needsSave && correctionsReservees){ state = etatAvantCorrections; }
   else if(needsSave){ pushSilencieux = true; await pushState(); }
+  // Saisies faites sur ce poste sans connexion lors d'une ouverture précédente (18.12.2026).
+  await reprendreSaisiesHorsLigne();
   // Câblage une fois pour toutes des menus déroulants "Nom" alimentés par la liste du
   // personnel (voir PERSONNEL_LIST) : bascule sur la saisie libre si "Autre" est
   // choisi, et pré-remplit l'e-mail associé quand il y en a un.
@@ -17415,6 +17998,9 @@ const AIDE_FICHES = [
   {titre:'Changer la centrale d\'une ambulance', q:['deplacer une ambulance','changer de centrale','mettre au garage'], mots:'centrale deplacer changer perreard grangettes pdn bi garage', r:'Touchez l\'ambulance, puis choisissez la nouvelle centrale dans le menu « Centrale » de sa fiche.', vue:'board', guide:'flotte'},
   {titre:'Signaler une panne véhicule', q:['signaler une panne','probleme moteur','voyant allume','le vehicule ne demarre pas'], mots:'panne probleme vehicule moteur frein voyant demarre casse signaler mecanique', r:'Mode collaborateur → onglet <b>Signalements véhicules</b> → « Panne / problème véhicule ». Choisissez « Panne ou casse » puis l\'élément concerné (moteur, freins, batterie, feux, gyrophare, portes, cellule sanitaire… ou « Je ne sais pas »), ou « Défaut constaté » si c\'est seulement à surveiller. Indiquez si le véhicule peut rouler ; pour « Relèves uniquement » ou « Immobilisé », appelez d\'abord un cadre et indiquez son nom.', vue:'suivi', guide:'signaler'},
   {titre:'Modifier mon signalement', q:['modifier mon signalement','corriger une erreur dans mon signalement'], mots:'modifier corriger signalement erreur changer', r:'Tant que le responsable de flotte ne l\'a pas pris en compte, votre signalement reste modifiable depuis l\'onglet Signalements véhicules. Ensuite, contactez-le.', vue:'suivi', guide:'signaler'},
+  {titre:'Rapport de la semaine', q:['rapport hebdomadaire','rapport pour la direction','bilan de la semaine','imprimer le rapport de la semaine','resume de la semaine en pdf'], mots:'rapport semaine hebdomadaire hebdo bilan direction pdf imprimer resume taches disponibilite couts', r:'<b>Tableau de bord → « 📰 Rapport de la semaine »</b> (gestion, direction, direction opérationnelle). Choisissez la semaine (du lundi au dimanche ; le lundi, la semaine qui vient de finir est proposée d\'office) : le rapport s\'affiche, puis « 🖨️ Imprimer / enregistrer en PDF » (choisissez « Enregistrer au format PDF » comme imprimante pour l\'envoyer par e-mail). Il contient : la disponibilité de chaque ambulance aujourd\'hui, les tâches de l\'équipe (péremptions, suivi hebdo, désinfections, lavage : dernière fois faite, ✔ si faite dans la semaine, en retard), les signalements véhicule de la semaine, les interventions terminées, les rendez-vous de la semaine suivante, les pannes de matériel, les sinistres et les coûts de la semaine (même calcul que « Coûts &amp; statistiques »). Rien n\'est enregistré.'},
+  {titre:'Travailler sans réseau', q:['plus de reseau','pas de connexion','non enregistre','la tablette a perdu le wifi','mes modifications sont perdues','bandeau rouge non enregistre'], mots:'reseau connexion wifi internet hors ligne non enregistre perdu perdue sauvegarde attente tablette', r:'Si le réseau manque au moment d\'enregistrer, le logiciel affiche « Non enregistré ! » et réessaie tout seul. <b>Depuis le 18.12.2026, la modification est aussi gardée sur l\'appareil</b> : même si la page est rechargée ou la tablette éteinte, elle est renvoyée automatiquement à la prochaine ouverture (avec le même compte, dans les 7 jours) et un message le confirme. Si quelqu\'un a modifié la même fiche entre-temps, les deux modifications sont réunies champ par champ. À la déconnexion volontaire (« Se déconnecter »), le logiciel prévient s\'il reste des modifications non envoyées : elles seraient perdues.'},
+  {titre:'Organisation des onglets et recherche', q:['ou est le carnet d entretien','ou sont les reglages','ou est la procedure accident','rechercher une facture','tout sur une ambulance','ou sont les signalements vehicules','ou est l onglet pannes et reparations','je ne trouve plus un onglet'], mots:'onglet onglets categorie categories accueil ambulances reparations materiel finances recherche rechercher tout sur ambulance carnet reglages accident aide a traiter je veux organisation', r:'<b>Depuis le 18.12.2026</b>, pour la gestion et la direction, les onglets sont rangés en 5 catégories : <b>🏠 Accueil</b> (Tableau de bord, État de la flotte), <b>🚑 Ambulances</b> (Véhicules &amp; entretien, Carrosserie, Prêts), <b>🔧 Réparations</b> (Interventions véhicules — anciennement « Signalements véhicules » —, Sinistres, Pannes matériel — anciennement « Pannes &amp; réparations » —, Prestataires), <b>🩺 Matériel</b> (Contrôles &amp; matériel, Parc matériel) et <b>💰 Finances</b> (Factures, Coûts &amp; statistiques). Le <b>Carnet d\'entretien</b> est dans « Véhicules &amp; entretien » (boutons « Fiches &amp; échéances » / « Carnet d\'entretien » en haut de la page). <b>⚠️ Accident</b>, <b>❓ Aide</b> et <b>⚙️ Réglages</b> sont des boutons fixes en haut à droite. <b>📂 Tout sur une ambulance</b> : sur le tableau de bord, dans Véhicules &amp; entretien ou dans la fiche de l\'État de la flotte — une fenêtre avec tout ce qui la concerne (échéances, interventions, sinistres, matériel, carrosserie, prêts, coûts). <b>🔍 Recherche</b> (gestion et direction) : tapez une ambulance, un garage, un n° de facture ou de série. <b>✅ À traiter</b> (tableau de bord) : ce qui attend une action ; chaque ligne disparaît quand c\'est fait. Les collaborateurs ont en haut de l\'État de la flotte des gros boutons <b>« Je veux… »</b> (signaler une panne, un dégât, un accident, faire un contrôle), qu\'ils peuvent masquer.'},
   {titre:'Revenir en arrière (bouton Retour)', q:['revenir a la fiche precedente','bouton retour','je me suis trompe de reponse','question precedente','annuler une reponse','le bouton retour du telephone ferme le logiciel'], mots:'retour revenir arriere precedent precedente fiche fenetre question reponse annuler telephone tablette', r:'<b>Entre deux fenêtres</b> : quand une fenêtre en ouvre une autre (par exemple une facture qui ouvre son intervention, une ligne de Coûts &amp; statistiques, la fiche d\'un appareil qui ouvre le dossier de panne), un bouton <b>« ← Retour : … »</b> apparaît en haut de la nouvelle fenêtre : il ramène à la fenêtre de départ, avec ses données à jour — ou telle que vous l\'aviez laissée si vous aviez commencé à la modifier (rien n\'est perdu, mais rien n\'est enregistré tant que vous n\'avez pas cliqué « Enregistrer »). Si la fenêtre actuelle a été modifiée, le logiciel demande avant de la quitter. « Annuler » ferme toujours sans rien enregistrer. <b>Dans les questions une par une</b> (signalement d\'une panne de matériel, Procédure accident) : <b>« ← Question précédente »</b> annule la dernière réponse sans tout recommencer. <b>Sur téléphone, tablette ou navigateur</b> : le bouton (ou le geste) retour ferme la fenêtre ouverte, ou revient à la précédente, au lieu de quitter le logiciel.'},
   {titre:'Signaler un incident matériel', q:['scope en panne','aspiration ne marche pas','il manque du materiel','manque medicament'], mots:'materiel medical incident manque medicament scope brancard aspiration chaise extincteur panne', r:'Onglet <b>Contrôles & matériel</b> → « Signaler un incident / manque » (ou l\'icône de l\'appareil sur l\'État de la flotte). Choisissez l\'ambulance puis <b>répondez aux questions</b> : le logiciel en déduit la gravité et affiche les consignes. Appareil hors d\'usage et un appareil de <b>réserve</b> disponible : installez-le dans l\'ambulance et choisissez-le — l\'échange est enregistré et l\'ambulance reste disponible. Sinon, pour « Bloquant » ou « Relèves uniquement », appelez d\'abord un cadre et indiquez son nom. Appareil déjà signalé : ajoutez simplement une remarque au dossier existant. Pour remplacer plus tard un appareil en panne encore dans l\'ambulance : touchez son icône → « 🔄 Remplacer par un appareil de réserve », choisissez celui que vous avez installé et votre nom.', vue:'materiel', guide:'signaler'},
   {titre:'Panne d\'une radio ou d\'un téléphone', q:['la radio 2 ne marche plus','telephone casse','tablette en panne'], mots:'radio polycom telephone tablette appareil precis panne casse ne marche plus', r:'Sur l\'État de la flotte, touchez l\'ambulance, « Afficher » sur la ligne Matériel embarqué, puis l\'icône de l\'appareil (le chiffre indique 1 ou 2) → « Signaler une panne sur cet appareil » (en mode collaborateur). L\'appareil est déjà sélectionné. Sinon : onglet Contrôles & matériel, puis « Quel appareil ? ».', vue:'board', guide:'signaler'},
@@ -17777,7 +18363,7 @@ setInterval(()=>{
 // ouvert depuis le PC : pas de vérification. Si une version plus récente est en ligne : bandeau
 // « Mettre à jour » (jamais de rechargement imposé sur un poste normal) ; une borne se recharge
 // seule après 5 min sans activité, si aucune fenêtre n'est ouverte et que tout est enregistré.
-const VERSION_LOGICIEL = '20261217-170954';
+const VERSION_LOGICIEL = '20261218-180320';
 let versionEnLigne = null;
 let derniereActivitePoste = Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, ()=>{ derniereActivitePoste = Date.now(); }, {passive:true, capture:true}));
@@ -17818,6 +18404,7 @@ setTimeout(verifierVersionLogiciel, 30 * 1000);
 setInterval(verifierVersionLogiciel, 5 * 60 * 1000);
 setInterval(majBorneSiPossible, 60 * 1000);
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') verifierVersionLogiciel(); });
+
 </script>
 <div id="printArea"></div>
 </body>
